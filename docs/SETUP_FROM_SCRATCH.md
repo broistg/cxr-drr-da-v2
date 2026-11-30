@@ -116,8 +116,22 @@ python scripts/verify_splits.py --write    # CHỈ máy đã tạo fold lần đ
 ```
 Báo "LỆCH" hoặc "THIẾU": dừng, không chạy mục 9. Nguyên nhân thường gặp: bỏ sót hoặc chạy sai thứ tự một lệnh ở mục 2, 4, 6, 7; khác phiên bản mã (chưa `git pull`/áp zip mới nhất); khác revision dữ liệu. Sửa rồi kiểm lại; hoặc chép tệp fold từ máy gốc qua kênh riêng. Không dùng `--write --force` để "làm cho khớp".
 
+## 8b. BẮT BUỘC: kiểm cache DRR trước khi huấn luyện (sau khi tự sinh hoặc sau `pull`)
+Kiểm đúng như `train_cls.py` sẽ đọc cache, theo yaml fold và luật nhãn của dấu hiệu. Chạy cho từng dấu hiệu:
+```
+python scripts/qc_drr_rex.py check --sign consolidation --splits data/processed/source_splits/consolidation_Rm.yaml --vindr-dir data/processed/vindr_pcxr --manifest data/processed/drr/drr_manifest.json
+python scripts/qc_drr_rex.py check --sign pleural_effusion --splits data/processed/source_splits/pleural_effusion_Rm.yaml --vindr-dir data/processed/vindr_pcxr --manifest data/processed/drr/drr_manifest.json
+```
+(`--manifest` chỉ khi có `drr_manifest.json` từ `sync_drr_hf.py pull`; `--vindr-dir` thêm 6 ảnh thật vào bảng ảnh; `--sample 100` để chạy nhanh khi mới có một phần cache.) Kết quả ở `outputs/qc/<dấu hiệu>_<yaml>.md`, `.json` và `_sheet.png`. Script thoát mã 1 nếu có LỖI (ca thiếu/hỏng/NaN, CT âm có nhãn, CT dương không có pose nào qua luật nhãn, sha256 lệch): KHÔNG huấn luyện cho đến khi sửa. Cảnh báo (ngoại lai, AUROC đặc trưng thô ≥ 0,70, fold thiếu ca dương) cần đọc và ghi lại, không tự chặn.
+Sau đó MỞ `_sheet.png` bằng mắt: DRR phải giống X-quang ngực và cùng hướng với hàng ảnh VinDr thật (không lật trái-phải), viền đỏ của nhãn nằm trong phổi. Script không phát hiện được DRR bị lật đồng loạt.
+Kiểm tái lập (cần GPU và tải lại vài CT): render lại 3 ca vào thư mục khác rồi so với cache đang dùng.
+```
+python scripts/run_rex_stream.py --root data/rex-drr --sources consolidation_Rm --out-root data/processed/drr_recheck --limit 3
+python scripts/qc_drr_rex.py compare --a data/processed/drr --b data/processed/drr_recheck --sign consolidation
+```
+
 ## 9. Chạy thí nghiệm
-Chỉ chạy khi mục 8 đã OK.
+Chỉ chạy khi mục 8 và 8b đã OK.
 ```
 python scripts/train_cls.py --arm a0 --sign consolidation --splits data/processed/source_splits/consolidation_Rm.yaml \
   --drr-out data/processed/drr/consolidation --epochs 2 --max-train-cases 5 --select source_val \
@@ -144,6 +158,6 @@ Chỉ sau khi T1/T3 qua cổng (spec P1-NEG mục 10). Chỉ phần CT âm mới
 
 ## 11. Danh sách kiểm sau khi dựng xong
 - `pytest -q` đạt; `run_suite.py ... --dry-run` in đủ 84 và 24 run.
-- `python scripts/verify_splits.py` in "OK: mọi tệp khớp".
+- `python scripts/verify_splits.py` in "OK: mọi tệp khớp"; `qc_drr_rex.py check` không có LỖI và đã xem bảng ảnh (mục 8b).
 - `run_rex_stream.py --dry-run` báo "không còn gì để làm" khi đã xong; `failed.txt` rỗng hoặc không tồn tại.
 - Không commit gì từ `data/`, `outputs/`, `.env`, token (`.gitignore` đã chặn; kiểm bằng `git status` trước khi commit).
