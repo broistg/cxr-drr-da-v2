@@ -45,6 +45,14 @@ def load_cached(images_dir: Path, names, cache: Path) -> np.ndarray:
 
 def score_run(run_dir: Path, x: np.ndarray) -> np.ndarray:
     import torch
+    meta = run_dir / "metrics.json"
+    arm = json.loads(meta.read_text(encoding="utf8"))["args"].get("arm") if meta.exists() else None
+    if arm in ("s", "j", "null_s"):                                  # P1-T5: U-Net (train_seg.py); điểm = đầu phân loại (j) hoặc top-k
+        from drr_pipeline.seg_net import SegNet
+        ra = json.loads(meta.read_text(encoding="utf8"))["args"]
+        sn = SegNet(torch.device("cuda" if torch.cuda.is_available() else "cpu"), with_cls=arm == "j", pretrained=False, topk_frac=ra.get("topk_frac", 0.01))
+        sn.model.load_state_dict(torch.load(run_dir / "best.pt", map_location="cpu"))
+        return sn.infer(x)[0]
     from drr_pipeline.cls_net import Net
     net = Net(torch.device("cuda" if torch.cuda.is_available() else "cpu"), pretrained=False)
     net.model.load_state_dict(torch.load(run_dir / "best.pt", map_location="cpu"))

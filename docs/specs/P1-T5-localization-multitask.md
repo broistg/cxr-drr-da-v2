@@ -1,0 +1,86 @@
+# P1-T5: Định vị đông đặc bằng U-Net huấn luyện trên DRR, đơn nhiệm so với đa nhiệm (đặc tả đăng ký trước)
+
+Ngày viết: 2026-12-01  Người viết: Claude (đề xuất cho nhóm)  Người duyệt: ___ (chưa; Tiến Đạt đồng ý hướng đề xuất 2026-11-30, nhóm và thầy chưa duyệt)  Trạng thái: **nháp**
+(Viết và duyệt trước khi chạy. Sửa sau khi có số phải ghi riêng, có ngày. Quy tắc chung: `docs/PROTOCOL.md`, `docs/PLAN_PHASE1.md` Track 5. Nhánh phụ (ngẫu nhiên hóa ngoại hình, mask phổi AnyCXR, đầu giải phẫu, tràn dịch) nằm ở `docs/BACKLOG.md`, không thuộc đặc tả này.)
+
+## 0. Vì sao có thí nghiệm này
+Định vị là yêu cầu của bác sĩ Nhi Đồng 2, không phải việc phụ: mô hình đề xuất vùng tổn thương và bác sĩ chỉnh ranh giới (biên bản họp, `transcript.txt`); nhóm đã xác nhận đề tài có thể chuyển sang phân đoạn/phát hiện (`questions_advisor_clinicians.md`, cập nhật 2026-11-10, D44/D45); mô tả đề tài chính thức nêu chuyển nhãn tổn thương 3D thành nhãn 2D và phát hiện/phân vùng. Phase 1 đến nay chỉ có phân loại (T1, T3). Đặc tả này thêm nhánh định vị và trả lời câu hỏi mở số 4 của kế hoạch (một mô hình đa nhiệm hay hai mô hình riêng).
+
+## 1. Câu hỏi
+Chỉ dùng DRR và mask chiếu từ ReX:
+- **Q1.** Mô hình phân vùng huấn luyện trên DRR có chỉ đúng vùng tổn thương trên X-quang thật (VinDr-PCXR đông đặc) tốt hơn đường cơ sở không dùng tổn thương, và tốt hơn bản đồ CAM của bộ phân loại M1 không?
+- **Q2.** Mô hình đa nhiệm (một encoder, đầu phân loại và đầu phân vùng) có tốt hơn hoặc ít nhất không kém hai mô hình riêng cùng encoder, về cả phát hiện (AUROC) và định vị?
+- Giả thuyết: không đăng ký chiều hướng cho Q2 (chưa có bằng chứng đa nhiệm tốt hơn; xem mục 5 để biết mặc định khi không phân biệt được).
+
+## 2. Dữ liệu
+- **Nguồn:** y hệt T1 để so được với M1: CT-RATE + ReX nhóm 2b, âm Rm (`data/processed/source_splits/consolidation_Rm.yaml`), 4 fold nguồn theo bệnh nhân, `--val-fold` giữ lại làm `source_val`, 3 seed, N = tất cả. DRR từ cache hiện có, profile `moderate`, view `ap`, 256×256. Không sinh lại cache.
+- **Mask huấn luyện:** `SourceDRR.get(k, rng, with_mask=True)`: mask `pi2 > T2` của chính ô (w, T2) đã chọn cho ảnh; ảnh âm có mask rỗng. Không thêm luật nhãn mới. **Đã xác nhận (a) 2026-12-01:** `configs/signs/consolidation.yaml` chỉ có một ô: w = [1,1,1], T2 = 0.0, `min_mask_px` = 25, nên mask train luôn là `pi2 > 0` (mọi tia qua ≥ 1 voxel tổn thương) và một pose được giữ nếu mask ≥ 25 pixel. **[CHECK] (b) còn mở:** chạy `scripts/diag/mask_check.py` (phân bố pi2, độ nhìn thấy, bảng overlay) và xem mắt ≥ 20 cặp ảnh/mask trước khi đọc kết quả; nếu phần lớn mask nằm ở pi2 rất thấp thì ghi lại và cân nhắc biến thể T2 cao hơn (DRR4Covid dùng w2 = 3, T2 = 0,2) như một nhánh phụ, không đổi luật đã đăng ký.
+- **Đích chính định vị:** VinDr-PCXR đông đặc, **211 ảnh có hộp** (176 huấn luyện, 35 test theo cross-fit). M1/S/J không dùng nhãn đích khi huấn luyện, nên **chấm cả 211 ảnh**; âm cho phần phát hiện = "No finding". Hộp đổi sang toạ độ 256 bằng `localization.map_box_to_square` (PNG đã đệm vuông, giữa, rồi co lại).
+- **Không thuộc đặc tả này:** tràn dịch (14+3 hộp VinDr, quá ít cho chỉ số chính; xem backlog) và hộp NIH (~880 hộp cả người lớn và nhi, chưa lọc nhi).
+- Giấy phép/truy cập: như T1.
+
+## 3. Cấu hình
+| Nhánh | Mô tả | Số run |
+|---|---|---|
+| **C** | Phân loại M1 (T1, N = tất cả, cùng fold/seed). **Dùng lại kết quả T1**; nếu T1 chưa chạy thì chạy cùng cấu hình | 0 (hoặc 12) |
+| **C-CAM** | Grad-CAM của C (`scripts/diag/gradcam.py`), không huấn luyện thêm | 0 |
+| **S** | U-Net, encoder ResNet-18 (cùng khởi tạo với `cls_net`), loss chỉ trên mask | 12 |
+| **J** | Cùng U-Net, thêm đầu phân loại sau GAP trên đặc trưng sâu nhất; loss = loss mask + loss phân loại, trọng số 1:1 | 12 |
+| **Null-S** | Như S nhưng mask hoán vị ngẫu nhiên giữa các ảnh dương huấn luyện (giữ số lượng và kích thước mask, phá khớp ảnh–mask) | 12 |
+- **Loss mask:** BCE + Dice (mềm). **Loss phân loại:** BCE nhị phân (nhãn ảnh = có mask). Tối ưu, tăng cường (`Net.augment`), chọn checkpoint theo `source_val` như `train_cls.py`; không đổi trong lúc chạy.
+- **Chọn checkpoint:** S và J đều chọn theo Dice của `source_val` (một quy tắc duy nhất, để không thêm bậc tự do); J báo kèm AUROC `source_val`.
+- **Đường cơ sở định vị (không huấn luyện), tính trên cùng 211 ảnh:** (B-rand) điểm rơi đều trong ảnh, kỳ vọng = tỉ lệ diện tích hộp; (B-center) một vùng tròn cố định đặt giữa vùng ảnh thật (không phụ thuộc dữ liệu, không dùng nhãn nào).
+- **Điểm phân loại của S (cho AUROC):** trung bình top-k xác suất, k = 1% số pixel. Phụ: xác suất lớn nhất. Đăng ký k trước khi xem số.
+- Tổng số run mới: 36 (+12 nếu phải chạy lại C). Thời gian mỗi run: **chưa đo** (đường torch chưa chạy trên GPU; mã S/J chưa viết).
+
+## 4. Chỉ số
+- **Chính (Q1):** **pointing game** trên 211 ảnh dương VinDr: điểm cực đại của bản đồ xác suất (S, J) hoặc CAM (C-CAM) có nằm trong ít nhất một hộp (hộp đã đổi sang 256, nửa mở) hay không. Trung bình theo seed; ảnh là đơn vị bootstrap (manifest chưa có `patient_id`, nên CI có thể hẹp hơn thực tế).
+- **Phụ (định vị):** IoU của hộp bao ngoài thành phần liên thông lớn nhất của (xác suất > ngưỡng) với hộp thật gần nhất; ngưỡng chọn bằng Dice cực đại trên `source_val`, không chọn trên VinDr. Báo trung bình IoU và tỉ lệ IoU ≥ 0,5. **Không dùng Dice với hộp** (hộp lớn hơn tổn thương nên Dice bị chặn trên).
+- **Phụ, mô tả (đăng ký 2026-12-01, trước khi chạy suite; không có ngưỡng kết luận):** **enrichment** = tỉ lệ khối lượng xác suất nằm trong hộp / tỉ lệ diện tích hộp, trong vùng ảnh thật (1 = như phân bố đều). Báo trung vị theo ảnh và tỉ lệ ảnh có enrichment > 1 cho S, J, Null-S và đốm giữa ảnh. Lý do: hộp VinDr rất nhỏ (trung vị 1,6% vùng ảnh, 95% ảnh dưới 5,2%), nên pointing game có mức ngẫu nhiên chỉ 0,021 và khắt khe.
+- **Chính (Q2, phát hiện):** AUROC gộp trên VinDr-PCXR (dương = hộp đông đặc, âm = "No finding") và NIH nhi (gộp, PA, AP), như T1. Điểm: J dùng đầu phân loại; S dùng top-k; C như T1.
+- **Kiểm tra kỹ thuật (không dùng để kết luận):** Dice của `source_val` (DRR, độ khớp chính xác biết trước).
+- Thống kê: CI bootstrap theo ảnh; SD giữa run (3 seed × 4 fold); Δ ghép cặp theo ảnh và cùng fold/seed khi so J với S, C-CAM; "thật − null" với Null-S.
+
+## 5. Cách đọc kết quả (đăng ký trước)
+**Lưu ý trung thực:** mọi ngưỡng dưới đây do nhóm đặt trước khi có số nhưng **chưa hiệu chỉnh** bằng dữ liệu nào; chúng là mức "đủ lớn để đáng chú ý" theo ước lượng, không phải ngưỡng có cơ sở thống kê. Không đổi sau khi thấy số.
+
+**Q1, S có định vị tốt hơn không (chỉ nhìn đích chính, VinDr):**
+- **"S chỉ vùng tổn thương"** khi: cận dưới CI 95% của pointing game(S) > cận trên CI của max(B-rand, B-center), **và** pointing game(S) − pointing game(Null-S) > 0 (CI ghép cặp không chứa 0, cùng fold).
+- **"Phân vùng có ích hơn CAM"** khi thêm: pointing game(S) − pointing game(C-CAM) ≥ +0,10 ở ≥ 3/4 fold nguồn, CI ghép cặp theo ảnh không chứa 0.
+- **"Không hơn CAM"** khi: hiệu < +0,10 và CI chứa 0. Kết luận: mask ReX không thêm giá trị so với CAM; dừng hướng phân vùng riêng, giữ CAM cho demo.
+- Hiệu nằm giữa hoặc điều kiện không rõ: **"không kết luận"**; thêm seed (3 → 5) trước khi đọc lại.
+
+**Q2, đa nhiệm so với hai mô hình riêng (chỉ đọc khi Q1 cho "S chỉ vùng tổn thương" và C của T1 đã có):**
+- **"Đa nhiệm có ích"** khi một trong hai: AUROC(J) − AUROC(C) ≥ +0,02 ở ≥ 3/4 fold, CI ghép cặp không chứa 0; hoặc pointing game(J) − pointing game(S) ≥ +0,05 ở ≥ 3/4 fold, CI không chứa 0 — **và** chiều còn lại không tụt quá −0,02 (AUROC) hoặc −0,05 (pointing game) (cận dưới CI).
+- **"Đa nhiệm không kém"** khi: cận dưới CI của AUROC(J) − AUROC(C) > −0,02 và của pointing game(J) − pointing game(S) > −0,05. Mặc định chọn **một mô hình đa nhiệm** (tiết kiệm suy luận, một điểm hiệu chỉnh), ghi rõ lý do là chi phí chứ không phải độ chính xác.
+- **Còn lại:** chọn hai mô hình riêng.
+- Câu hỏi này vẫn phải đưa thầy/bác sĩ (kế hoạch mục 4, câu 4); kết quả chỉ là bằng chứng.
+
+**Điều kiện độc lập (DRR học được tổn thương, từ P1-B0 mục 4):** AUROC của C vượt cận trên CI của B0 crossfit (0,688) và thắng null. Nếu C không đạt, mọi kết luận về J chỉ nói "không có tín hiệu phát hiện", không nói về định vị.
+
+**Điều kiện dừng:** (a) Dice `source_val` của S dưới 0,30 ở > 1/2 số run (nghi lỗi nhãn hoặc huấn luyện; ngưỡng kỹ thuật, không phải ngưỡng khoa học); (b) QC mắt ≥ 20 cặp ảnh/mask thấy mask lệch hình học hoặc nằm ngoài phổi; (c) pointing game(Null-S) > pointing game(B-rand) rõ (nghi đường tắt vị trí: mask luôn ở một vùng); (d) thiếu chỗ ổ đĩa/GPU.
+
+## 6. Rủi ro, kiểm soát, việc còn thiếu
+- **Mask ReX thô, gộp đông đặc/xẹp**; nhãn 3D→2D mất thông tin (Barbosa et al.: sàn sai số 5,27% POa so với POv). Pointing game đo hướng, không đo biên.
+- **Đích là hộp của một bác sĩ** (VinDr-PCXR) và hộp thường rộng hơn tổn thương thật: pointing game dễ đạt hơn khi hộp lớn. Phải báo kèm B-rand (tỉ lệ diện tích) để diễn giải.
+- **Trẻ em:** nguồn là người lớn, đích VinDr-PCXR trung vị 1 tuổi; vị trí đông đặc trẻ nhỏ (tuyến ức, tim lớn tương đối) khác. Không suy rộng sang bác sĩ Nhi Đồng 2 trước khi có dữ liệu bệnh viện.
+- **Đường tắt:** pointing game có thể đạt nhờ tiên nghiệm vị trí (đông đặc hay ở thùy dưới); B-center và Null-S để kiểm soát.
+- **Kiểm tra mask và hộp (2026-12-01, trước khi đọc số T5; mô tả, mẫu nhỏ):**
+  - `mask_check` (80 ca, 158 pose): 98,7% pose qua luật. Trung vị pixel mask: 76% có pi2 < 0,05 và 100% có pi2 < 0,1 (tia dài, tổn thương mỏng), nên luật T2 = 0,2 kiểu DRR4Covid không dùng được với w = 1.
+  - `mask_density`: HU trung bình dọc tia trong mask có trung vị −350 (80 ca); phản thực tế (thay tổn thương bằng khí, −800 HU) đổi trung vị 5/255 mức xám. Độ nhìn thấy yếu và tăng theo độ đặc (Spearman với độ dày chỉ 0,11).
+  - `mask_hu_native` (5 ca, CT gốc): HU trong mask từ −612 đến −64; mask đặc hơn bản lật trái–phải ở 4/5 ca (không thấy lật trái–phải); lõi gần bằng mask (hiệu ứng rìa nhỏ). Lật y/z không dùng được làm đối chứng.
+  - So từng ca CT gốc với DRR (5 ca): chênh 4–62 HU (−64/−90, −336/−340, −147/−153, −612/−624, −115/−177). Bộ sinh DRR giữ HU của mask; mức mờ do nội dung mask ReX (từ đặc đến kính mờ, có ca gần như vô hình: ca −612 HU đổi 0,7 mức xám). Chỉ 5 ca.
+  - `box_check`: hộp đúng chỗ trên 24 ảnh; mức ngẫu nhiên 0,021 là thật.
+  - Hệ quả: một phần nhãn huấn luyện có tín hiệu hình ảnh yếu; S có thể học vị trí hay gặp. Giữ Null-S và đốm giữa ảnh làm kiểm soát. Nhánh phụ "S-dense" (chỉ lấy pixel có HU dọc tia ≥ ngưỡng, từ cache, không sinh lại) **chưa được quyết**; nếu chọn thì phải đăng ký ngưỡng và số run trước khi chạy.
+- **Tham khảo kiến trúc (không phải bằng chứng cho đề tài):** DRR4Covid dùng nhánh FCN trên bản đồ 8×8 (gần như 1×1 trên lưới thô) với Dice thật ≈ 0,4 trên 10 ảnh; không sao chép. TD-GAN dùng DI2I; Barbosa dùng U-Net và ensemble để giảm nhiễu nhãn.
+- **Trạng thái mã (2026-12-01):** đã viết `seg_net`, `seg_train`, `t5_summary`, `train_seg.py`, `summarize_p1_t5.py`, `diag/mask_check.py`, các hàm bản đồ xác suất trong `localization.py`, suite `p1_t5_consolidation.yaml` và test (189 test qua trên CPU). **Smoke run 2026-12-01 (2 epoch, 20 ca, J/S/Null-S, fold 0): `train_seg.py` chạy hết đường GPU và chấm VinDr không lỗi; số của run này không đọc.** **Chưa làm:** đo thời gian một run đầy đủ; chưa có script CAM theo ảnh cho arm C-CAM; siêu tham số chưa thử; kiểm `[CHECK]` (b) mục 2.
+- **Cổng chạy:** S và Null-S có thể chạy song song với T1 (không cần kết quả T1). Đọc Q2 cần C từ T1.
+
+## 7. Kết quả (điền sau khi chạy)
+Suite/REPORT: ___  Số run: ___  Ngày chạy: ___
+
+## 8. Kết luận và quyết định
+Theo mục 5; liên kết mục `D-xx` trong `docs/DECISIONS.md`.
+
+**Sửa đổi 2026-12-01 (trước khi chạy):** B-center đổi thành vùng tròn cố định giữa ảnh (không học từ dữ liệu); [CHECK] (a) đã xác nhận; mục 6 cập nhật trạng thái mã.
+**Bổ sung 2026-12-01 (trước khi chạy suite):** thêm chỉ số phụ enrichment (mục 4) và ghi kết quả kiểm mask/hộp vào mục 6; luật chính, ngưỡng mục 5 và các điều kiện dừng không đổi.

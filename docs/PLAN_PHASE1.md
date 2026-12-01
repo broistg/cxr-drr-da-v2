@@ -32,7 +32,7 @@ Với từng dấu hiệu s ∈ {đông đặc, tràn dịch} (tràn khí, tim t
 | 2 | Tràn khí | Hoãn (backlog); chờ EFA-Net hoặc nhãn mức CT | chưa |
 | 3 | Tràn dịch, đích NIH nhi | Nháp đặc tả; suite `configs/suites/p1_t3_effusion.yaml` (24 run) sẵn, chưa chạy | `docs/specs/P1-T3-effusion-nih.md` |
 | 4 | Tim to (đo hình học, CTR) | Backlog | chưa |
-| 5 | Định vị (U-Net, mask ReX) | Chưa; còn mở chỉ số và tách mô hình | chưa |
+| 5 | Định vị (U-Net, mask ReX); đơn nhiệm so với đa nhiệm | Nháp đặc tả 2026-12-01 (yêu cầu của bác sĩ); mã S/J, script chấm và suite chưa có | `docs/specs/P1-T5-localization-multitask.md` |
 | 6 | Trần và khoảng cách tuổi (NIH người lớn so với nhi, tầng PA/AP) | Thiết kế, chưa đặc tả | chưa |
 | 7 | DRR trẻ em bình thường (Pediatric-CT-SEG) | Rủi ro cao | chưa |
 | 8 | Dấu hiệu đường thở | Thăm dò, kỳ vọng thấp | chưa |
@@ -44,7 +44,7 @@ Ghi chú theo track:
 - **Track 1:** nguồn 522 CT dương ReX 2b (train 514, val 4, test 4); âm theo Rm (chính), R, N; đích VinDr-PCXR consolidation (211 ảnh, cross-fit 5 fold) và NIH nhi (115 bệnh nhân dương). Rủi ro: nhãn VinDr là hộp một bác sĩ; nguồn ReX là đông đặc/xẹp gộp; AP chiếm 79,1% ca dương NIH.
 - **Track 2:** nguồn ứng viên: EFA-Net (60 bệnh nhân, mask pixel; chưa có phản hồi), nhãn mức CT từ báo cáo CT-RATE (~109 scan; cần đọc tay). Cổng đề xuất (chưa duyệt): mở lại khi tổng CT dương có mask ≥ 60 bệnh nhân; khi đó vẫn là thí nghiệm mô tả. Đích sẵn: NIH nhi 55 bệnh nhân, SIIM-ACR (lấy từ NIH).
 - **Track 3:** nguồn ReX 2e, 154 CT dương; âm Rm; đích NIH nhi 139 bệnh nhân dương (định lượng), VinDr-PCXR 14+3 ảnh (mô tả). Hạn chế: CT nằm so với X-quang đứng/AP.
-- **Track 5:** hộp NIH chỉ ~880 ảnh nên NIH chủ yếu cho phân loại; định vị dùng hộp VinDr-PCXR.
+- **Track 5:** hộp NIH chỉ ~880 ảnh nên NIH chủ yếu cho phân loại; định vị dùng hộp VinDr-PCXR đông đặc (211 ảnh). Chỉ số chính: pointing game; so với CAM của M1 và đường cơ sở không dùng tổn thương. Tràn dịch (14+3 hộp) và nhánh phụ (ngẫu nhiên hóa ngoại hình, mask phổi AnyCXR) ở `docs/BACKLOG.md`.
 - **Track 6:** cùng mô hình huấn luyện trên DRR, chấm NIH ≥ 18 và NIH < 18, tách tầng PA/AP; NIH nhi chủ yếu từ 10 tuổi trở lên (73%), không phải nhũ nhi.
 - **Track 9:** B0 metadata (đã đo), phân tích tầng PA/AP, trọng số theo tư thế, kiểm điện cực/dây/chữ ký hiệu bên, AUROC DRR-vs-DRR giữa ca dương và âm.
 
@@ -54,6 +54,7 @@ Ghi chú theo track:
 | P1a (xong/đang làm) | Track 0, đo DRR trên GPU, chuẩn bị NIH nhi | Nhóm và thầy duyệt định nghĩa "bình thường", Rm/N, NIH |
 | P1b | `run_rex_stream.py` thử 8 ca rồi toàn bộ Rm; Track 1, Track 3 | Cổng: Track 1 cho thấy thêm CT có ích thì mở rộng; nếu không, dừng thêm CT |
 | P1c | Track 6, Track 9, M1 và B0 trên NIH nhi và VinDr-PCXR | Cần `train_cls.py` chạy được trên GPU và script đánh giá NIH |
+| P1c (song song) | Track 5 (P1-T5): S, J, Null-S trên đông đặc | Không chờ T1 để chạy S/Null-S; đọc kết luận đa nhiệm cần C từ T1. Cần khôi phục mã phân đoạn từ `archive/phase0/` |
 | Khi có điều kiện | VinDr-CXR (Track 5, 6), EFA-Net (Track 2), N ablation | Quyền PhysioNet; phản hồi tác giả |
 | Song song | Track 7, 8 | Theo nguồn lực |
 Dữ liệu Nhi Đồng 2: kế hoạch thu thập tuần 23–25/11 (ngày chưa chắc theo Whisper); thiết kế phải cho phép thêm đích bệnh viện. Đích nhũ nhi vẫn chủ yếu là VinDr-PCXR và dữ liệu bệnh viện; NIH không thay thế được.
@@ -62,7 +63,7 @@ Dữ liệu Nhi Đồng 2: kế hoạch thu thập tuần 23–25/11 (ngày chư
 1. NIH nhi (73% từ 10 tuổi, nhãn máy rút) có được chấp nhận làm đích nhi định lượng không?
 2. Ngưỡng tim to theo tuổi (CTR) và bóng tuyến ức (khi mở lại tim to).
 3. Danh sách nhãn cuối và xác nhận bỏ tràn khí khỏi Phase 1.
-4. Tách phân loại và định vị thành hai mô hình?
+4. Tách phân loại và định vị thành hai mô hình? (Đề xuất 2026-11-30, đã đồng ý ở mức hướng: thử đa nhiệm so với hai mô hình riêng cùng encoder, quy tắc đọc ở P1-T5 mục 5; chọn cuối cùng vẫn cần thầy/bác sĩ.)
 5. Dữ liệu bệnh viện: khi nào dùng để đánh giá?
 6. Xác nhận cho "bình thường" chặt (12 nhãn CXR-relevant), Rm/N, ngưỡng đặt trước (≥ 80% ghép, AUROC < 0,55, |SMD| < 0,1, nhiễm ≤ 5%); bác sĩ xem mẫu ca "bình thường".
 

@@ -69,8 +69,9 @@ def test_errors(tmp_path):
     code, res = _run(tmp_path, y, root)
     txt = "\n".join(res["errors"])
     assert code == 1
-    for key in ("p0: THIẾU", "n1: CT ÂM có nhãn", "p2: CT DƯƠNG không có pose", "p3: M_positive có NaN"):
+    for key in ("p0: THIẾU", "n1: CT ÂM có nhãn", "p3: M_positive có NaN"):
         assert key in txt, (key, txt)
+    assert "p2" in res["unusable_positive"] and any("CT dương không có pose nào" in e for e in res["errors"])   # 1/5 > 2%: lỗi
 
 
 def test_shortcut_warning_and_sample(tmp_path):
@@ -100,10 +101,36 @@ def test_compare_and_sheet(tmp_path):
     assert Q.main(args) == 0
     f = tmp_path / "B/consolidation/cache/moderate/ap/p1.npz"
     z = {k: v for k, v in np.load(f).items()}
+    good = {k: v.copy() for k, v in z.items()}
     z["M_positive"] = z["M_positive"] + 1.0
     np.savez(f, **z)
     assert Q.main(args) == 1
+    # nhiễu GPU nhỏ (1e-5 thang): lệch từng phần tử nhưng dưới ngưỡng thang và nhãn -> qua
+    noisy = {k: (v * (1 + 1e-5 * rng.standard_normal(v.shape))).astype(v.dtype) if k[:2] in ("M_", "R_") else v   # nhân: tia không qua voxel nào vẫn bằng 0
+             for k, v in good.items()}
+    np.savez(f, **noisy)
+    assert Q.main(args) == 0
     from pathlib import Path as P
     per, errs = Q.check_cases(root, "moderate", "ap", ["p0", "n0"], {"p0": "positive", "n0": "negative"}, [1.0, 1.0, 1.0], 0.0, 25)
     Q.contact_sheet(per, tmp_path / "s.png", n_each=2)
     assert (tmp_path / "s.png").stat().st_size > 1000
+
+
+def test_unusable_positive_below_threshold_is_warning(tmp_path):
+    y, root, rng = _setup(tmp_path, n=6)
+    _save(root, "p2", rng, lesion_pos=False)
+    code, res = _run(tmp_path, y, root, ["--max-unusable-frac", "0.5"])
+    assert code == 0 and "p2" in res["unusable_positive"] and any("không có pose nào" in w for w in res["warnings"])
+
+
+def test_orientation_note():
+    rng = np.random.default_rng(0)
+    consistent = rng.normal(5, 1, 100)                       # ảnh thật: 100% dấu dương
+    noise = rng.normal(0, 1, 100)                            # đặc trưng nhiễu: ~50/50
+    assert Q.orientation_note(consistent, consistent)["warning"] is None
+    assert Q.orientation_note(-consistent, consistent)["warning"] and "lật" in Q.orientation_note(-consistent, consistent)["warning"]
+    mixed = np.concatenate([consistent[:70], -consistent[:30]])
+    assert "không đồng nhất" in Q.orientation_note(mixed, consistent)["warning"]
+    n = Q.orientation_note(consistent, noise)                # ảnh thật không nhất quán: bỏ qua
+    assert n["warning"] is None and "KHÔNG phân biệt" in n["note"]
+    assert Q.orientation_note(consistent, None)["warning"] is None

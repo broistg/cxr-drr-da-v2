@@ -53,7 +53,7 @@ def fetch(name, out, order):
     if dest.exists() and dest.stat().st_size > 0:
         return name, "có sẵn", None
     last = ""
-    for fol in order:
+    for fol in list(order):          # bản sao: luồng chính đổi thứ tự `order` khi đang chạy, lặp trực tiếp sẽ bỏ sót thư mục (gây lỗi 'Not Found' sai)
         ok, msg = kaggle_get(f"{fol}/images/{name}", out)
         last = msg
         if ok and dest.exists():

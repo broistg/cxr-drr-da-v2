@@ -1,0 +1,43 @@
+# P1-T5 (docs/specs/P1-T5-localization-multitask.md): U-Net phân vùng đông đặc trên DRR: s (chỉ mask), j (đa nhiệm), null_s (mask hoán vị) x 4 fold nguồn x 3 seed = 36 run.
+# C (phân loại M1) và C-CAM dùng lại kết quả T1 (configs/suites/p1_t1_consolidation.yaml, N = tất cả); không chạy lại ở đây.
+# Chạy: python scripts/run_suite.py configs/suites/p1_t5_consolidation.yaml --dry-run   (rồi bỏ --dry-run). Thời gian mỗi run chưa đo; train_seg.py chưa chạy trên GPU thật.
+# Đích VinDr-PCXR chấm mọi ảnh (không dùng nhãn đích khi huấn luyện); NIH nhi: python scripts/eval_nih.py --sign consolidation --runs <tên run> --out-root outputs/p1_t5
+name: p1_t5_consolidation
+description: 'P1-T5: định vị đông đặc, U-Net trên DRR, đơn nhiệm so với đa nhiệm (âm Rm)'
+train-script: scripts/train_seg.py
+diagnostics: []
+summary: false
+defaults:
+  sign: consolidation
+  profile: moderate
+  views: [ap]
+  splits: data/processed/source_splits/consolidation_Rm.yaml
+  drr-out: data/processed/drr/consolidation
+  crossfit: data/processed/vindr_pcxr/crossfit.csv
+  out-dir: outputs/p1_t5
+seeds: [0, 1, 2]
+variants:
+- name: s_f0
+  args: {arm: s, val-fold: 0}
+- name: s_f1
+  args: {arm: s, val-fold: 1}
+- name: s_f2
+  args: {arm: s, val-fold: 2}
+- name: s_f3
+  args: {arm: s, val-fold: 3}
+- name: j_f0
+  args: {arm: j, val-fold: 0}
+- name: j_f1
+  args: {arm: j, val-fold: 1}
+- name: j_f2
+  args: {arm: j, val-fold: 2}
+- name: j_f3
+  args: {arm: j, val-fold: 3}
+- name: null_s_f0
+  args: {arm: null_s, val-fold: 0}
+- name: null_s_f1
+  args: {arm: null_s, val-fold: 1}
+- name: null_s_f2
+  args: {arm: null_s, val-fold: 2}
+- name: null_s_f3
+  args: {arm: null_s, val-fold: 3}

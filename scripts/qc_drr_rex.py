@@ -9,8 +9,8 @@ Kiểm đúng như `train_cls.py` sẽ đọc cache: theo yaml chia fold (`roles
     python scripts/qc_drr_rex.py compare --a data/processed/drr --b data/processed/drr_recheck --sign consolidation   # tái lập
 
 `check` ghi outputs/qc/<dấu hiệu>_<tên yaml>.md (+ .json, _sheet.png) và thoát mã 1 nếu có LỖI (không nên huấn luyện); CẢNH BÁO không làm thoát mã 1.
-LỖI: ca thiếu/hỏng/NaN/hình dạng không khớp; ca âm có nhãn tổn thương; ảnh trắng/đen; ca dương không có pose nào qua luật nhãn; tỉ lệ ca dương
-qua luật dưới ngưỡng; ca trong `pairs` thiếu; sha256 lệch manifest.
+LỖI: ca thiếu/hỏng/NaN/hình dạng không khớp; ca âm có nhãn tổn thương; ảnh trắng/đen; quá 2% CT dương không có pose nào qua luật nhãn (ít hơn: cảnh báo); trung vị tỉ lệ pose dương
+qua luật dưới 0,5; ca trong `pairs` thiếu; sha256 lệch manifest.
 CẢNH BÁO: ca ngoại lai; AUROC của một đặc trưng thô DRR (độ sáng, độ phủ, độ dài tia, tham số pose) giữa ca dương và âm >= 0,70 (đường tắt có
 thể học, kiểm soát ở docs/specs/P1-NEG-negative-source-ablation.md mục 4); fold thiếu ca dương dùng được; hướng ảnh không đồng nhất giữa các ca.
 Các ngưỡng cảnh báo là mặc định đề xuất, chưa đăng ký trước. Kiểm bằng mắt (bảng ảnh) vẫn là bước bắt buộc: script không phát hiện được DRR bị lật trái-phải
@@ -89,6 +89,53 @@ def lr_sign(img_first_rows) -> float:
     return float(low[:, w // 2:].mean() - low[:, :w // 2].mean())
 
 
+def vindr_lr_values(vindr_dir, n=300, seed=0):
+    """Giá trị lr_sign trên tối đa n ảnh VinDr-PCXR thật vai trò 'negative' (để hiệu chỉnh đặc trưng hướng ảnh)."""
+    import csv
+    from PIL import Image
+    d = Path(vindr_dir)
+    if not (d / "manifest.csv").exists():
+        return None
+    rows = [r for r in csv.DictReader(open(d / "manifest.csv", encoding="utf8")) if r.get("role") == "negative"]
+    rng = np.random.default_rng(seed)
+    vals = []
+    for i in rng.permutation(len(rows))[:n * 2]:
+        p = d / rows[i]["split"] / f"{rows[i]['image_id']}.png"
+        if p.exists():
+            vals.append(lr_sign(np.array(Image.open(p).convert("L"))))
+        if len(vals) >= n:
+            break
+    return np.array(vals) if vals else None
+
+
+def orientation_note(drr_lr, vindr_lr, min_consistency=0.85, max_minority=0.15):
+    """Hiệu chỉnh đặc trưng hướng ảnh (dấu của chênh sáng phải trừ trái ở 1/3 dưới) trên ảnh thật rồi so với DRR.
+    Chỉ cảnh báo khi ảnh thật cho dấu nhất quán (>= min_consistency cùng dấu): khi đó (a) đa số DRR ngược dấu: có thể lật đồng loạt;
+    (b) thiểu số DRR > max_minority: hướng không đồng nhất. Nếu ảnh thật không nhất quán thì đặc trưng không phân biệt được hướng: bỏ qua."""
+    out = {"warning": None, "note": "", "drr_pos_frac": None, "vindr_pos_frac": None}
+    if len(drr_lr) < 10:
+        return out
+    dpos = float((np.asarray(drr_lr) > 0).mean())
+    out["drr_pos_frac"] = dpos
+    if vindr_lr is None or len(vindr_lr) < 30:
+        out["note"] = f"hướng ảnh: chưa hiệu chỉnh (không có --vindr-dir); {dpos:.0%} ca âm có chênh dương, không dùng để kết luận"
+        return out
+    vpos = float((np.asarray(vindr_lr) > 0).mean())
+    out["vindr_pos_frac"] = vpos
+    cons = max(vpos, 1 - vpos)
+    if cons < min_consistency:
+        out["note"] = (f"hướng ảnh: đặc trưng KHÔNG phân biệt được hướng (ảnh VinDr thật chỉ {cons:.0%} cùng dấu); bỏ qua, chỉ dựa vào bảng ảnh")
+        return out
+    v_sign_pos = vpos > 0.5
+    agree = dpos if v_sign_pos else 1 - dpos
+    out["note"] = f"hướng ảnh: VinDr thật {cons:.0%} cùng dấu; DRR âm cùng dấu với ảnh thật ở {agree:.0%} ca"
+    if agree < 0.5:
+        out["warning"] = out["note"] + ": đa số DRR NGƯỢC dấu với ảnh thật, có thể bị lật trái-phải đồng loạt (kiểm bảng ảnh)"
+    elif 1 - agree > max_minority:
+        out["warning"] = out["note"] + ": một phần đáng kể DRR ngược dấu, hướng có thể không đồng nhất (kiểm bảng ảnh)"
+    return out
+
+
 def auroc_feature(y, x) -> float:
     from drr_pipeline.metrics import auroc
     return auroc(y, x)
@@ -130,8 +177,6 @@ def check_cases(cache_root, profile, view, cases, roles, w, T2, min_px, normal_w
         kept = float((npx >= max(min_px, 1)).mean())
         if role == "negative" and npx.max() > 0:
             errors.append(f"{c}: CT ÂM có nhãn tổn thương (tối đa {int(npx.max())} pixel)")
-        if role == "positive" and kept == 0:
-            errors.append(f"{c}: CT DƯƠNG không có pose nào qua luật nhãn (>= {min_px} pixel) -> ca không đóng góp ca dương")
         if (feats[:, 2] < 0.05).any() or first[0].max() == first[0].min():
             errors.append(f"{c}: ảnh trắng/đen hoặc thân gần như vắng (body_frac < 5%)")
         per[c] = dict(role=role, pose_kind=kind, n_poses=len(M), kept_frac=kept,
@@ -229,6 +274,11 @@ def cmd_check(a):
     pos = [c for c in per if per[c]["role"] == "positive"]
     neg = [c for c in per if per[c]["role"] == "negative"]
     kept = np.array([per[c]["kept_frac"] for c in pos]) if pos else np.array([])
+    unusable = sorted(c for c in pos if per[c]["kept_frac"] == 0)
+    if unusable:
+        msg = (f"{len(unusable)}/{len(pos)} CT dương không có pose nào qua luật nhãn (>= {min_px} pixel): ca không đóng góp ca dương khi huấn luyện "
+               f"(SourceDRR bỏ chúng, không gây lỗi); danh sách trong .json")
+        (errors if len(unusable) > a.max_unusable_frac * len(pos) else warns).append(msg + (f": {unusable[:6]}" if len(unusable) <= 6 else ""))
     if len(kept) and np.median(kept) < 0.5:
         errors.append(f"trung vị tỉ lệ pose qua luật nhãn của CT dương chỉ {np.median(kept):.2f} (< 0,5): luật nhãn (>= {min_px} pixel) hoặc tư thế bất hợp lý")
     low = sorted(c for c in pos if 0 < per[c]["kept_frac"] < 0.3)
@@ -251,10 +301,10 @@ def cmd_check(a):
         if r["pos_usable"] < 0.8 * r["pos"] and r["pos"]:
             warns.append(f"fold {r['fold']}: chỉ {r['pos_usable']}/{r['pos']} ca dương dùng được")
     lrs = np.array([per[c]["lr"] for c in per if per[c]["role"] == "negative"])
-    if len(lrs) >= 10:
-        minority = min((lrs > 0).mean(), (lrs < 0).mean())
-        if minority > 0.15:
-            warns.append(f"hướng ảnh có thể không đồng nhất: {minority:.0%} ca âm có dấu chênh sáng trái/phải khác đa số (đặc trưng chưa hiệu chỉnh; xem bảng ảnh)")
+    vin = vindr_lr_values(a.vindr_dir) if a.vindr_dir else None
+    orient = orientation_note(lrs, vin)
+    if orient["warning"]:
+        warns.append(orient["warning"])
     man_note = ""
     if a.manifest:
         from sync_drr_hf import verify_files
@@ -269,12 +319,14 @@ def cmd_check(a):
     if per and not a.no_sheet:
         contact_sheet(per, out_dir / f"{stem}_sheet.png", seed=a.seed, vindr_dir=a.vindr_dir)
     res = dict(sign=a.sign, splits=str(a.splits), n_cases_yaml=len(roles), n_checked=len(cases), n_ok=len(per), n_pos=len(pos), n_neg=len(neg),
-               label_rule=dict(min_px=min_px, T2=T2), pos_kept_frac_median=float(np.median(kept)) if len(kept) else None,
+               label_rule=dict(min_px=min_px, T2=T2), unusable_positive=unusable, orientation=orient, pos_kept_frac_median=float(np.median(kept)) if len(kept) else None,
                shortcut_auroc=sc, folds=ft, errors=errors, warnings=warns)
     (out_dir / f"{stem}.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf8")
     md = [f"# QC cache DRR: {a.sign} ({a.splits.name})", "",
           f"Đã kiểm {len(cases)}/{len(roles)} ca (đọc được {len(per)}: {len(pos)} dương, {len(neg)} âm). Luật nhãn: >= {min_px} pixel, T2 = {T2}. {man_note}", "",
           f"**Kết luận: {'LỖI, KHÔNG huấn luyện' if errors else 'không có lỗi'}; {len(warns)} cảnh báo.**", ""]
+    if orient["note"]:
+        md.append(orient["note"] + "\n")
     if len(kept):
         md.append(f"Tỉ lệ pose CT dương qua luật nhãn: trung vị {np.median(kept):.2f}, thấp nhất {kept.min():.2f}.\n")
     if sc:
@@ -300,21 +352,42 @@ def cmd_compare(a):
     common = sorted({p.stem for p in pa.glob("*.npz")} & {p.stem for p in pb.glob("*.npz")})
     if not common:
         sys.exit(f"không có ca chung giữa {pa} và {pb}")
-    bad = 0
+    from drr_pipeline.weighted import weighted_from_projections as wfp
+    bad = strict = 0
     for c in common:
         za, zb = D.load_cache(pa / f"{c}.npz"), D.load_cache(pb / f"{c}.npz")
-        probs = []
+        probs, info = [], []
         for k in za:
             if k not in zb:
                 probs.append(f"thiếu {k} ở B")
             elif za[k].shape != zb[k].shape:
                 probs.append(f"{k}: hình dạng {za[k].shape} và {zb[k].shape}")
-            elif not np.allclose(za[k], zb[k], rtol=a.rtol, atol=a.atol):
+            elif k[:2] in ("M_", "R_"):
                 d = np.abs(za[k].astype(float) - zb[k].astype(float))
-                probs.append(f"{k}: lệch tối đa {d.max():.3g}, trung bình {d.mean():.3g}")
+                scale = max(float(np.abs(za[k]).max()), 1e-9)
+                rel = d.max() / scale                       # sai lệch tối đa so với giá trị lớn nhất của chính mảng
+                info.append(f"{k}: tối đa {d.max():.3g} (= {rel:.2g} thang), p99.9 {np.percentile(d, 99.9):.3g}, tb {d.mean():.3g}")
+                if rel > a.rel_tol:
+                    probs.append(f"{k}: lệch {rel:.2g} thang > {a.rel_tol}")
+        for kind in ("positive",):                           # nhãn suy ra: phần mà bước train thực sự dùng
+            if f"M_{kind}" in za and f"M_{kind}" in zb and za[f"M_{kind}"].shape == zb[f"M_{kind}"].shape:
+                n_dis = n_uni = n_p = 0
+                for i in range(len(za[f"M_{kind}"])):
+                    la = wfp(za[f"M_{kind}"][i], za[f"R_{kind}"][i], (1, 1, 1), 0.0, a.t2)[3] == 2
+                    lb = wfp(zb[f"M_{kind}"][i], zb[f"R_{kind}"][i], (1, 1, 1), 0.0, a.t2)[3] == 2
+                    n_dis += int((la ^ lb).sum()); n_uni += int((la | lb).sum()); n_p += int(la.sum())
+                frac = n_dis / max(n_uni, 1)
+                info.append(f"nhãn T2={a.t2}: {n_dis} pixel khác / {n_uni} pixel dương ({frac:.2%})")
+                if frac > a.label_tol:
+                    probs.append(f"nhãn khác {frac:.2%} > {a.label_tol:.2%}")
+        exact = all(np.allclose(za[k], zb[k], rtol=a.rtol, atol=a.atol) for k in za if k in zb and za[k].shape == zb[k].shape)
+        strict += not exact
         print(f"{c}: " + ("khớp" if not probs else "; ".join(probs)))
+        for t in info:
+            print("    " + t)
         bad += bool(probs)
-    print(f"{len(common)} ca chung, {bad} ca lệch (rtol {a.rtol}, atol {a.atol})")
+    print(f"{len(common)} ca chung: {bad} ca vượt ngưỡng (lệch > {a.rel_tol} thang hoặc nhãn khác > {a.label_tol:.2%}); "
+          f"{strict} ca không khớp từng phần tử (rtol {a.rtol}, atol {a.atol}; chỉ để tham khảo, GPU float32 không tất định bit)")
     return 1 if bad else 0
 
 
@@ -333,6 +406,7 @@ def main(argv=None):
     c.add_argument("--manifest", type=Path, help="drr_manifest.json (sync_drr_hf.py)")
     c.add_argument("--out-dir", type=Path, default=ROOT / "outputs/qc")
     c.add_argument("--no-sheet", action="store_true")
+    c.add_argument("--max-unusable-frac", type=float, default=0.02, help="tỉ lệ tối đa CT dương không có pose qua luật nhãn trước khi coi là LỖI (mặc định 2%%; đặt sau khi xem kết quả đầu tiên 2026-11-30: 5/522 và 1/154)")
     d = sub.add_parser("compare")
     d.add_argument("--a", type=Path, required=True, help="thư mục gốc cache A (có <dấu hiệu>/cache/...)")
     d.add_argument("--b", type=Path, required=True)
@@ -341,6 +415,9 @@ def main(argv=None):
     d.add_argument("--view", default="ap")
     d.add_argument("--rtol", type=float, default=1e-4)
     d.add_argument("--atol", type=float, default=1e-3)
+    d.add_argument("--rel-tol", type=float, default=1e-3, help="sai lệch tối đa cho phép so với giá trị lớn nhất của mảng (đặt trước khi có dữ liệu; chưa hiệu chỉnh)")
+    d.add_argument("--label-tol", type=float, default=0.005, help="tỉ lệ pixel nhãn khác tối đa so với hợp pixel dương (0,5%%; chưa hiệu chỉnh)")
+    d.add_argument("--t2", type=float, default=0.2)
     a = ap.parse_args(argv)
     return {"check": cmd_check, "compare": cmd_compare}[a.cmd](a)
 

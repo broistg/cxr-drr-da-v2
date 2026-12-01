@@ -32,7 +32,8 @@ Luồng: **CT → DRR (cache) → huấn luyện → đánh giá → kiểm tra/
 | `cls_eval` | tên run, `evaluate_scores` (ngưỡng đặc hiệu 90% chọn trên target_val), ghi kết quả | numpy |
 | `metrics`, `overlap` | AUROC/AP, bootstrap, ghép cặp, null; kiểm tra trùng split | numpy |
 | `lmmd`, `pixel_adapt` | LMMD; FDA, khớp histogram, mờ/nhiễu DRR | torch / numpy |
-| `localization` | CAM so với hộp/mask, pointing game | numpy |
+| `localization` | CAM so với hộp/mask, pointing game, định vị từ bản đồ xác suất (`localize_rows`), B-rand/B-center | numpy |
+| `seg_net`, `seg_train`, `t5_summary` | U-Net (S) / U-Net + đầu phân loại (J) cho P1-T5, vòng huấn luyện, tổng hợp T5 | torch / numpy |
 | `probe` | hồi quy logistic, zero-shot trên đặc trưng đóng băng | numpy |
 | `suite` | đọc YAML suite, mở rộng thành lệnh | numpy |
 | `ctrate_geometry` | CT-RATE: HU = giá trị × slope + intercept, spacing từ metadata, affine `diag(-sx,-sy,sz)`, labelmap theo dấu hiệu | numpy |
@@ -49,8 +50,8 @@ Luồng: **CT → DRR (cache) → huấn luyện → đánh giá → kiểm tra/
 |---|---|
 | Dữ liệu CT/chia fold | `inspect_dataset` (EDA CT+mask), `make_splits`, `check_split_overlap`, `generate_drr`, `qc_drr`, `render_case`, `compare_resample` |
 | Dữ liệu đích | `inspect_cxr`, `prep_vindr` |
-| Chạy | `train_cls`, `run_suite` |
-| Tổng hợp | `summarize_exp1`, `method_table`, `slide_numbers` |
+| Chạy | `train_cls`, `train_seg` (P1-T5), `run_suite` |
+| Tổng hợp | `summarize_p1_t5`, `summarize_exp1`, `method_table`, `slide_numbers` |
 | Kiểm tra | `diagnose` (mã ở `scripts/diag/`) |
 | B0 / cross-fit đích | `baseline_b0.py`, `make_target_folds.py`; `b0.py`, `sign_labels.py`, `crossfit.py`, `target_crossfit.py` (chia đích theo fold cho `train_cls.py --crossfit`) |
 | Ca âm và fold nguồn (D60) | `prepare_ctrate_case.py` (`ctrate_geometry.py`: HU, spacing, affine CT-RATE), `fetch_ctrate_metadata.py`, `preview_ct_axes.py`, `select_negatives.py` (`negatives.py`), `make_source_folds.py` (yaml có `roles`, `SourceDRR(case_roles=...)`), `inspect_rex_case.py`; hướng dẫn chạy: `docs/RUNBOOK_P1_NEG.md` |
@@ -67,7 +68,7 @@ Luồng: **CT → DRR (cache) → huấn luyện → đánh giá → kiểm tra/
 COVID-19-CT-Seg, COVID-19 Radiography, QaTa-COV19 (`adult_target`, `prep_qata`, `download_qata`, `inspect_qata`, các script COVID-19 Radiography), `compare_profiles`, 35 cấu hình thí nghiệm Giai đoạn 0, nhật ký D1–D55. Ngày 2026-11-25 chuyển thêm vào archive: `seg_metrics`, `seg_model`, `seg_target`, `prior` (src) và `train_seg`, `seg_priors`, `seg_localize_vindr`, `summarize_seg`, `check_orientation`, `download_zenodo` (scripts); xoá các bản trùng của `analyze_confounds`, `gradcam_check`, `occlusion_check`, `label_sensitivity` (giữ bản ở `scripts/diag/`, gọi qua `diagnose.py`).
 
 ## Còn lại cần làm (so với kế hoạch Phase 1, `docs/PLAN_PHASE1.md`)
-- **Chưa chạy trên GPU/dữ liệu thật:** `train_cls.py` (kể cả `--target-fold all`), `eval_nih.py` (đường torch; đường `--scores-csv` đã thử với dữ liệu giả), `run_rex_stream.py` (mới thử 2 ca bằng `generate_drr.py`), `fetch_nih_images.py --all`.
+- **Chưa chạy trên GPU/dữ liệu thật:** `train_seg.py`, `diag/mask_check.py`, `train_cls.py` (kể cả `--target-fold all`), `eval_nih.py` (đường torch; đường `--scores-csv` đã thử với dữ liệu giả), `run_rex_stream.py` (mới thử 2 ca bằng `generate_drr.py`), `fetch_nih_images.py --all`.
 - **Đích NIH (D62):** `nih_eval.py` + `eval_nih.py` chấm best.pt trên NIH nhi (AUROC gộp, trọng số tư thế, riêng PA/AP, bootstrap theo bệnh nhân). Chưa có NIH trong đường huấn luyện có nhãn đích (nhánh a1/a2 cần adapter PNG + manifest kiểu `prep_vindr`); `target_data.TARGET_DIRS` còn đích Giai đoạn 0.
 - **Lưới thí nghiệm:** `configs/suites/p1_t1_consolidation.yaml` (84 run) và `p1_t3_effusion.yaml` (24 run) đã có, chưa chạy. `make_source_folds.py` ghi khoá `pairs`; yaml Rm/N đã tạo trước đó cần `--pairs-only` để bổ sung (xem RUNBOOK). `--max-train-cases` với yaml có `roles` nghĩa là số CT DƯƠNG (kèm số ca âm bằng nhau, giữ cặp nếu có).
 - **Chưa làm:** sinh pose theo vai trò trong `generate_drr.py` (cả hai kiểu pose cho mọi CT, một nửa thừa; chưa kiểm 0 pose có an toàn); đường cong N cho tràn dịch (không nằm trong P1-T3).
