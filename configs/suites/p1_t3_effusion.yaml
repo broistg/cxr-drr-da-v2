@@ -5,6 +5,7 @@
 name: p1_t3_effusion
 description: 'P1-T3: tràn dịch, M1 và null, đích NIH nhi'
 defaults:
+  patience: 20          # dừng sớm (đăng ký 2026-12-02, src/drr_pipeline/stopping.py): bỏ dòng này để chạy đủ epoch
   arm: a0
   sign: pleural_effusion
   profile: moderate

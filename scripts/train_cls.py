@@ -34,6 +34,7 @@ def main():
     ap.add_argument("--views", nargs="+", default=["ap"])
     ap.add_argument("--val-fold", type=int, default=0, help="CT fold held out as source validation")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--patience", type=int, default=None, help="dừng sớm khi chỉ tiêu chọn checkpoint không cải thiện ngần này epoch liên tiếp (đăng ký trước trong spec; mặc định tắt). Xem stopping.py")
     ap.add_argument("--epochs", type=int, default=None, help="default 60 (a0/a1: ~280 source images/epoch) or 15 (a2)")
     ap.add_argument("--gamma", type=float, default=1.0, help="A1: weight of the LMMD loss (before the ramp)")
     ap.add_argument("--warmup-epochs", type=int, default=10, help="A1: epochs of source-only training before LMMD starts")
@@ -190,7 +191,7 @@ def main():
     if a.adabn:
         extra = {"test_no_adabn": evaluate(best_state)[0], "test_last_epoch_no_adabn": evaluate(last_state)[0]}
     res = {"run": run, "args": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()},
-           "epochs": epochs, "min_pct": min_pct, "best_epoch": be["epoch"], "select": a.select,
+           "epochs": epochs, "epochs_run": len(hist), "min_pct": min_pct, "best_epoch": be["epoch"], "select": a.select,
            "source_val_auroc": be["source_val_auroc"], "target_val_auroc": be["target_val_auroc"],
            "test": test_best, "test_last_epoch": test_last, **extra, "history": hist}
     CE.write_outputs(out, res, idt, rolet, yt, st)

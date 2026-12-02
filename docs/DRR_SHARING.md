@@ -1,5 +1,7 @@
 # Chia sẻ cache DRR trong nhóm qua Hugging Face (2026-11-28)
 
+> **Trạng thái 2026-12-02:** chưa đẩy cache DRR lên nền tảng ngoài (kể cả HF private) cho đến khi tác giả CT-RATE trả lời email; trong lúc chờ, chép cache trực tiếp giữa các máy của nhóm. Chia việc chạy: `docs/ASSIGNMENTS.md`.
+
 Mục đích: một người (máy lab) tải CT và sinh DRR một lần; mọi thành viên khác kéo cache về để chạy thí nghiệm song song, không phải tải ~300 GB CT. Mã: `scripts/sync_drr_hf.py` (push / pull / verify). Chưa chạy thật với Hugging Face (chỉ test hàm manifest/kiểm sha256); lần đầu nên thử `push --dry-run`.
 
 ## 1. Giấy phép (đã đọc trên trang HF ngày 2026-11-28; đọc lại bản gốc trước khi đẩy)

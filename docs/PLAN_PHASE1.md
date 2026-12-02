@@ -1,4 +1,4 @@
-# Kế hoạch thí nghiệm Giai đoạn 1 (theo dấu hiệu, nhị phân), bản 2026-11-25
+# Kế hoạch thí nghiệm Giai đoạn 1 (theo dấu hiệu, nhị phân), bản 2026-12-02
 
 Bản đồng bộ trong Project: `claude/plan_phase1_experiments.md` (bản 2026-11-23). Căn cứ: yêu cầu thầy/bác sĩ, bài học Giai đoạn 0, số liệu EDA, nhật ký `docs/DECISIONS.md` (D56–D62). Đây là **đề xuất**, chờ nhóm và thầy duyệt; số về CT-RATE/ReX là từ lọc từ khoá và metadata, chưa đọc tay từng ca (trừ mẫu báo cáo đã gán tay, D61). Quy tắc chung: `docs/PROTOCOL.md`; mẫu đặc tả: `docs/EXPERIMENT_SPEC_TEMPLATE.md`.
 
@@ -7,7 +7,8 @@ Bản đồng bộ trong Project: `claude/plan_phase1_experiments.md` (bản 202
 2. Nguồn ca âm là nhánh có đặc tả riêng (`docs/specs/P1-NEG-negative-source-ablation.md`, D60/D61): R, **Rm** (chính; ghép cặp theo tuổi, spacing, hãng máy), N (ablation). DRR thường là mặc định (D57).
 3. Đường ống DRR đã đo trên A100: 40 pose/ca = 7 s; 1.789 ca ≈ 3,5 h GPU; điểm nghẽn là tải CT (~307 GB). Chạy theo lô bằng `scripts/run_rex_stream.py` (`docs/RUNBOOK_P1_NEG.md`).
 4. NIH ChestX-ray14 nhi (< 18 tuổi) là đích phụ cho tràn dịch và đông đặc (D62, `docs/data_cards/nih_peds.md`); tư thế PA/AP là đường tắt đã đo; quy tắc báo cáo ở mục 1, điều 9.
-5. NIH có cả người lớn và nhi cùng nguồn: Track 6 tách "khoảng cách tuổi" khỏi "khoảng cách bộ dữ liệu" mà không chờ VinDr-CXR.
+5. **Cách chạy (2026-12-02, D63–D65):** suite dừng sớm (`patience: 20`), chia run giữa thành viên bằng `run_suite.py --shard i/n` (bảng nhận phần `docs/ASSIGNMENTS.md`), gộp kết quả bằng `share_results.py pack/merge`; ảnh VinDr-PCXR và cache DRR không lên nền tảng ngoài.
+6. NIH có cả người lớn và nhi cùng nguồn: Track 6 tách "khoảng cách tuổi" khỏi "khoảng cách bộ dữ liệu" mà không chờ VinDr-CXR.
 
 ## 0. Câu hỏi nghiên cứu
 Với từng dấu hiệu s ∈ {đông đặc, tràn dịch} (tràn khí, tim to khi có nguồn): ảnh DRR sinh từ CT (có nhãn/mask) có giúp phát hiện (và định vị) dấu hiệu trên X-quang thật, trước hết ở người lớn, sau đó ở nhi, và thích nghi miền có cải thiện thêm không?
@@ -28,11 +29,11 @@ Với từng dấu hiệu s ∈ {đông đặc, tràn dịch} (tràn khí, tim t
 | Track | Nội dung | Trạng thái | Đặc tả |
 |---|---|---|---|
 | 0 | Hạ tầng: tải, chuẩn hóa, ca âm, DRR, EDA NIH | Phần lớn xong; còn chạy thử 8 ca và toàn bộ Rm, xin VinDr-CXR/PadChest, nhóm và thầy duyệt | P1-NEG (có) |
-| 1 | Đông đặc: đường cong N = 10…tất cả; đích VinDr-PCXR và NIH nhi | Nháp đặc tả; suite `configs/suites/p1_t1_consolidation.yaml` (84 run) sẵn, chưa chạy | `docs/specs/P1-T1-consolidation-ncurve.md` |
+| 1 | Đông đặc: đường cong N = 10…tất cả; đích VinDr-PCXR và NIH nhi | Nháp đặc tả; suite `configs/suites/p1_t1_consolidation.yaml` (84 run) sẵn, chưa chạy cả suite (đã thử 2 run fold 0 trên GPU: N = 10 và N = tất cả) | `docs/specs/P1-T1-consolidation-ncurve.md` |
 | 2 | Tràn khí | Hoãn (backlog); chờ EFA-Net hoặc nhãn mức CT | chưa |
 | 3 | Tràn dịch, đích NIH nhi | Nháp đặc tả; suite `configs/suites/p1_t3_effusion.yaml` (24 run) sẵn, chưa chạy | `docs/specs/P1-T3-effusion-nih.md` |
 | 4 | Tim to (đo hình học, CTR) | Backlog | chưa |
-| 5 | Định vị (U-Net, mask ReX); đơn nhiệm so với đa nhiệm | Nháp đặc tả 2026-12-01 (yêu cầu của bác sĩ); mã S/J/Null-S/S-dense, chấm định vị, suite `configs/suites/p1_t5_consolidation.yaml` (48 run) và chẩn đoán mask/hộp đã có; smoke run J/S/Null-S chạy thông trên GPU; chưa chạy suite; chưa có script C-CAM theo ảnh | `docs/specs/P1-T5-localization-multitask.md` |
+| 5 | Định vị (U-Net, mask ReX); đơn nhiệm so với đa nhiệm | Nháp đặc tả 2026-12-01 (yêu cầu của bác sĩ); mã S/J/Null-S/S-dense, chấm định vị, suite `configs/suites/p1_t5_consolidation.yaml` (48 run) và chẩn đoán mask/hộp đã có; smoke run J/S/Null-S chạy thông trên GPU; chưa chạy suite; thêm chỉ số enrichment (mô tả); chưa có script C-CAM theo ảnh | `docs/specs/P1-T5-localization-multitask.md` |
 | 6 | Trần và khoảng cách tuổi (NIH người lớn so với nhi, tầng PA/AP) | Thiết kế, chưa đặc tả | chưa |
 | 7 | DRR trẻ em bình thường (Pediatric-CT-SEG) | Rủi ro cao | chưa |
 | 8 | Dấu hiệu đường thở | Thăm dò, kỳ vọng thấp | chưa |
@@ -54,7 +55,7 @@ Ghi chú theo track:
 | P1a (xong/đang làm) | Track 0, đo DRR trên GPU, chuẩn bị NIH nhi | Nhóm và thầy duyệt định nghĩa "bình thường", Rm/N, NIH |
 | P1b | `run_rex_stream.py` thử 8 ca rồi toàn bộ Rm; Track 1, Track 3 | Cổng: Track 1 cho thấy thêm CT có ích thì mở rộng; nếu không, dừng thêm CT |
 | P1c | Track 6, Track 9, M1 và B0 trên NIH nhi và VinDr-PCXR | Cần `train_cls.py` chạy được trên GPU và script đánh giá NIH |
-| P1c (song song) | Track 5 (P1-T5): S, J, Null-S trên đông đặc | Không chờ T1 để chạy S/Null-S; đọc kết luận đa nhiệm cần C từ T1. Cần khôi phục mã phân đoạn từ `archive/phase0/` |
+| P1c (song song) | Track 5 (P1-T5): S, J, Null-S trên đông đặc | Không chờ T1 để chạy S/Null-S; đọc kết luận đa nhiệm cần C từ T1. Mã phân đoạn đã viết lại (`seg_net`, `seg_train`, `seg_data`), không còn cần khôi phục từ archive |
 | Khi có điều kiện | VinDr-CXR (Track 5, 6), EFA-Net (Track 2), N ablation | Quyền PhysioNet; phản hồi tác giả |
 | Song song | Track 7, 8 | Theo nguồn lực |
 Dữ liệu Nhi Đồng 2: kế hoạch thu thập tuần 23–25/11 (ngày chưa chắc theo Whisper); thiết kế phải cho phép thêm đích bệnh viện. Đích nhũ nhi vẫn chủ yếu là VinDr-PCXR và dữ liệu bệnh viện; NIH không thay thế được.
@@ -73,4 +74,4 @@ Dữ liệu Nhi Đồng 2: kế hoạch thu thập tuần 23–25/11 (ngày chư
 - Đường tắt: tư thế AP, điện cực/dây/chữ ký hiệu bên (NIH); khác biệt nguồn dương/âm CT (Rm AUROC 0,486/0,440, còn dư giới ở tràn dịch); FOV DRR cắt ở bụng trên; mask ReX thô.
 - Nhãn âm nhiễu: bộ lọc báo cáo đo 1/100 nhiễm, chỉ kiểm văn bản bởi người không phải bác sĩ.
 - Dung lượng: tải ~307 GB; lab còn ~1 TB (91% đầy); luồng xóa CT sau khi kiểm cache.
-- Đường torch của `train_cls.py` chưa chạy trên GPU thật; manifest VinDr-PCXR chưa có `patient_id` (fold theo ảnh có thể rò rỉ).
+- Đường torch của `train_cls.py` đã chạy thử trên GPU (2 run); siêu tham số chưa thử (run N = tất cả chọn epoch 2/60), nên các số chưa dùng để kết luận; manifest VinDr-PCXR chưa có `patient_id` (fold theo ảnh có thể rò rỉ).

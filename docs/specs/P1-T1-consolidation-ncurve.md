@@ -20,7 +20,7 @@ Thêm CT nguồn đa dạng (ReX nhóm 2b) có làm tăng AUROC phát hiện đ�
 ## 3. Cấu hình
 - Biến thể: **M1** (`train_cls.py --arm a0 --sign consolidation --splits …/consolidation_Rm.yaml --select source_val --max-train-cases N`); B0 (VinDr crossfit: `baseline_b0.py --crossfit …`; NIH: `nih_shortcut_check.py`); **null** = nhãn xáo (`--shuffle-labels`) cùng khung và fold, ≥ 12 run, chạy ở N = 10 và N = 200. DA (FDA, AdaBN, LMMD) **không** nằm trong T1 (chỉ mở khi M1 có tín hiệu; đặc tả riêng).
 - Hồ sơ: profile `moderate`, view `ap`, `resample_mm` 1,0 (D56 bàn ablation 256/384/512, không chạy ở đây), ResNet-18, mặc định `train_cls.py`.
-- Số run M1: 5 giá trị N × 3 seed × 4 fold nguồn = 60; null: 2 × 12 = 24. Thời gian mỗi run: **chưa đo** (đường torch chưa chạy trên GPU).
+- Số run M1: 5 giá trị N × 3 seed × 4 fold nguồn = 60; null: 2 × 12 = 24. Thời gian mỗi run (đo 2026-12-02, A100, ảnh dựng sẵn `SegDRR`): N = 10 ≈ 6,4 s/epoch, N = tất cả ≈ 54,2 s/epoch (≈ 54 phút nếu đủ 60 epoch); ngoại suy tuyến tính toàn suite T1 ≈ 30 giờ GPU khi chạy đủ 60 epoch, có dừng sớm (mục 8) sẽ ít hơn. Chia việc nhiều máy: `run_suite.py --shard i/n`, `docs/ASSIGNMENTS.md`.
 - Chọn checkpoint: `source_val`.
 
 ## 4. Chỉ số
@@ -42,10 +42,12 @@ Thêm CT nguồn đa dạng (ReX nhóm 2b) có làm tăng AUROC phát hiện đ�
 - **Đích VinDr:** hộp một bác sĩ; fold theo ảnh (chưa có `patient_id`) có thể rò rỉ giữa fold.
 - **NIH:** nhãn máy rút từ báo cáo; AP chiếm 79,1% ca dương so với 39,5% ca âm; điện cực, dây, chữ ký hiệu bên.
 - **Đã làm trong mã (2026-11-25):** `--max-train-cases` với yaml có `roles` là số CT DƯƠNG, kèm số CT âm bằng nhau, giữ cặp Rm nếu yaml có `pairs` và không bao giờ lấy ca ở fold validation (`train_data.subset_train_cases`; tập lồng nhau theo N khi cùng seed); `make_source_folds.py` ghi `pairs` (yaml Rm cũ: `--pairs-only`, xem RUNBOOK); `train_cls.py --target-fold all` chấm mọi ảnh đích cho M1/null (ngưỡng độ nhạy tại độ đặc hiệu 90% chọn trên một phần của chính tập chấm nên hơi lạc quan; AUROC/AP không bị ảnh hưởng); `eval_nih.py` + `nih_eval.py` cho NIH nhi; suite `configs/suites/p1_t1_consolidation.yaml` (84 run).
-- **Còn thiếu trước khi chạy:** (1) `train_cls.py` chưa chạy trên GPU thật; (2) `run_rex_stream.py` cho 522 CT dương và ca âm Rm; (3) kiểm `eval_nih.py` đường torch trên ảnh NIH thật (mới thử `--scores-csv` với dữ liệu giả); (4) QC mắt ≥ 20 ca DRR.
+- **Còn thiếu trước khi chạy cả suite** (cập nhật 2026-12-02): (1) đã có hai run thử trên GPU thật (N = 10 và N = tất cả, fold 0, seed 0) và đã chấm NIH nhi qua `eval_nih.py` đường torch; chỉ là kiểm kỹ thuật, các số chưa dùng để kết luận (một run N = tất cả chọn epoch 2/60, siêu tham số chưa thử); (2) `run_rex_stream.py` cho 522 CT dương và ca âm Rm (nếu cache chưa đủ); (4) QC mắt ≥ 20 ca DRR.
 
 ## 7. Kết quả (điền sau khi chạy)
 Suite/REPORT: ___  Số run: ___  Ngày chạy: ___
 
 ## 8. Kết luận và quyết định
 Theo mục 5; liên kết mục `D-xx` trong `docs/DECISIONS.md`.
+
+**Bổ sung 2026-12-02 (trước khi chạy suite): dừng sớm.** Mỗi run dừng khi chỉ tiêu chọn checkpoint (AUROC `source_val`) không cải thiện **20 epoch liên tiếp** (`--patience 20`, mặc định trong suite); tối đa vẫn 60 epoch. Lý do: run `nall_f0` (seed 0) chọn epoch 2/60 và run N = 10 chọn epoch 16/60 theo `source_val`; thời gian đo được 54,2 s/epoch (N = tất cả) và 6,4 s/epoch (N = 10). Quỹ đạo đến lúc dừng giống hệt run 60 epoch (lịch cosine tính theo 60 epoch), nên checkpoint chọn chỉ khác khi có đỉnh muộn sau 20 epoch không cải thiện (ví dụ khi tốc độ học giảm cuối lịch). Quy tắc chọn, ngưỡng và điều kiện dừng của đặc tả không đổi. Các run đã chạy trước bổ sung (đủ 60 epoch, không dừng sớm) được giữ; `metrics.json` ghi `args.patience` (null nếu không dừng sớm) và `epochs_run`.

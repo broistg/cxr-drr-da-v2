@@ -52,6 +52,7 @@ def main():
     ap.add_argument("suite", type=Path)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--only", nargs="+", default=None, help="run only these variant names")
+    ap.add_argument("--shard", default=None, metavar="i/n", help="chia suite cho n người và chạy phần i (1..n); chia tất định, cân bằng theo chi phí ước lượng (suite.shard_jobs). Kết hợp được với --only")
     ap.add_argument("--force", action="store_true", help="do not skip runs that already have metrics.json")
     ap.add_argument("--no-diagnostics", action="store_true")
     ap.add_argument("--no-summary", action="store_true")
@@ -61,6 +62,11 @@ def main():
 
     suite = S.load_suite(a.suite)
     jobs = S.expand(suite, a.only)
+    if a.shard:
+        si, sn = S.parse_shard(a.shard)
+        total = sum(S.job_cost(j) for j in jobs) or 1.0
+        jobs = S.shard_jobs(jobs, si, sn)
+        print(f"--shard {a.shard}: {len(jobs)} run, ~{100 * sum(S.job_cost(j) for j in jobs) / total:.0f}% chi phí ước lượng của phần được chọn")
     a.train_script = a.train_script or suite.get("train-script") or "scripts/train_cls.py"
     py = sys.executable
     print(f"suite '{suite['name']}': {len(jobs)} training runs; diagnostics {suite['diagnostics'] or 'none'}; summary {suite['summary']}")

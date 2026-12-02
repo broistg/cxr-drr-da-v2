@@ -70,3 +70,6 @@ python scripts/smoke_diffdrr.py               # DiffDRR chạy được không (
 python scripts/compare_resample.py --case <ca> --n 3 --levels 0 0.75 1.0 1.5   # khi đã có 1 CT
 ```
 Lưu ý máy chung: dữ liệu hạn chế đặt trong thư mục có quyền theo nhóm (`docs/ACCESS_VINDR_PCXR.md` mục 4); chạy `nvidia-smi` trước khi chiếm GPU; đặt `CUDA_VISIBLE_DEVICES` rõ ràng; ghi lịch dùng vào kênh nhóm.
+
+## 9. Thời gian huấn luyện đo được (A100 lab, 2026-12-02; một lần đo, chưa lặp)
+`train_cls.py` với ảnh dựng sẵn (`SegDRR`): N = 10 ≈ 6,4 s/epoch; N = tất cả ≈ 54,2 s/epoch (≈ 54 phút/60 epoch). `SourceDRR` (dựng ảnh mỗi lần `get`): ≈ 20,6 ms/ảnh huấn luyện, 6,7 ms/ảnh đánh giá. Ngoại suy tuyến tính (chi phí ≈ 6 + 49·N/390 s/epoch): T1 ≈ 30 giờ GPU, T3 ≈ 8 giờ khi chạy đủ 60 epoch; dừng sớm (`patience 20`) giảm thêm. T5 chưa đo. GPU khác nhau có thể cho số hơi lệch ở cùng seed.

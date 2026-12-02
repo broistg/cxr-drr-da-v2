@@ -1,6 +1,6 @@
 # Hướng dẫn chạy: nguồn ReX, ca âm, cross-fit (cập nhật 2026-11-22)
 
-Thứ tự các việc cần làm trên máy có dữ liệu. Mọi lệnh chạy ở thư mục gốc repo, trong môi trường Python 3.12 (PowerShell). Mã mới chỉ kiểm bằng dữ liệu tổng hợp; mã torch/DRR **chưa chạy trên GPU**.
+Thứ tự các việc cần làm trên máy có dữ liệu. Mọi lệnh chạy ở thư mục gốc repo, trong môi trường Python 3.12 (PowerShell). Mã mới chỉ kiểm bằng dữ liệu tổng hợp; đường torch (`train_cls.py`, `train_seg.py`, `eval_nih.py`) đã chạy thử trên GPU lab (2026-12-02; kiểm kỹ thuật, chưa phải kết quả thí nghiệm).
 
 ## A. Chạy được ngay (CPU, không tải thêm)
 1. Cập nhật mã từ zip, rồi `pytest -q` (kỳ vọng khoảng 144 đạt, 1 bỏ qua; số có thể lệch nếu máy còn test cũ; dán dòng lỗi nếu có).
@@ -243,7 +243,7 @@ python scripts/make_source_folds.py --sign pleural_effusion --arm Rm --mask-plan
 (nhánh N: thêm `--match-sex --age-caliper 5` và `--negatives data/rex-drr/indexes/<sign>_N/negatives.csv`.)
 
 ## Suite P1-T1 và P1-T3, chấm NIH nhi
-Trước khi chạy cả suite: `train_cls.py` và đường torch của `eval_nih.py` chưa chạy trên GPU thật. Thử một run nhỏ (vài epoch, `--max-train-cases 20`), rồi chấm NIH cho run đó, trước 84 + 24 run. `train_cls.py` dùng ảnh dựng sẵn (`seg_data.SegDRR`, lần đầu dựng `imgcache` nên chậm, các run sau nhanh; `--no-img-cache` để quay về cách cũ).
+Trước khi chạy cả suite: đã thử run nhỏ và hai run đầy đủ (N = 10, N = tất cả; fold 0, seed 0) trên GPU, gồm cả chấm NIH nhi; thời gian đo được 6,4 và 54,2 s/epoch. Suite mặc định dừng sớm (`patience: 20`). `train_cls.py` dùng ảnh dựng sẵn (`seg_data.SegDRR`, lần đầu dựng `imgcache` nên chậm, các run sau nhanh; `--no-img-cache` để quay về cách cũ).
 ```
 python scripts/run_suite.py configs/suites/p1_t1_consolidation.yaml --dry-run     # 84 run (đích VinDr-PCXR, target-fold all)
 python scripts/run_suite.py configs/suites/p1_t3_effusion.yaml --dry-run          # 24 run
@@ -254,6 +254,16 @@ python scripts/eval_nih.py --sign consolidation --all --out-root outputs/p1_t1
 python scripts/eval_nih.py --sign pleural_effusion --all --out-root outputs/p1_t3
 ```
 `eval_nih.py` ghi `outputs/nih/<dấu hiệu>/<run>.md` (AUROC gộp, gộp có trọng số tư thế, riêng PA, riêng AP; CI theo bệnh nhân) và `outputs/nih/<dấu hiệu>/_summary.csv` (một dòng mỗi run: arm, splits, fold, seed, N, AUROC gộp/PA/AP, số bệnh nhân dương PA/AP). Cần torch và ảnh NIH ở `data/raw/nih/images` (`fetch_nih_images.py --all` nếu chưa tải đủ); không có torch thì dùng `--scores-csv` (cột image, score). Khi chấm cả nhánh N sau này dùng `--out outputs/nih_N` để không đè kết quả Rm.
+
+## Chia việc giữa các thành viên và gộp kết quả
+Chi tiết và bảng nhận phần: `docs/ASSIGNMENTS.md`. Cả nhóm dùng cùng commit và cùng n; mỗi người chạy phần của mình rồi gửi gói kết quả cho người tổng hợp.
+```
+python scripts/run_suite.py configs/suites/p1_t1_consolidation.yaml --shard 2/4 --dry-run
+python scripts/run_suite.py configs/suites/p1_t1_consolidation.yaml --shard 2/4
+python scripts/share_results.py pack --roots outputs/p1_t1 --out ket_qua_ten_t1.zip --who ten
+python scripts/share_results.py merge --zips ket_qua_a_t1.zip ket_qua_b_t1.zip
+```
+Suite T1/T3/T5 có `patience: 20` (dừng sớm, `docs/specs/*` ghi bổ sung 2026-12-02); `train_cls.py` và `train_seg.py` nhận `--patience K` để thử riêng.
 
 ## Suite P1-T5 (định vị đông đặc; spec `docs/specs/P1-T5-localization-multitask.md`)
 S, J, Null-S và S-dense không cần kết quả T1; chỉ phần Q2 (đa nhiệm so với hai mô hình riêng) cần C của T1 (arm a0, N = tất cả). Mọi lệnh ở gốc repo, một dòng.
@@ -272,7 +282,7 @@ python scripts/run_suite.py configs/suites/p1_t5_consolidation.yaml
 python scripts/eval_nih.py --sign consolidation --runs <tên run> --out-root outputs/p1_t5
 python scripts/summarize_p1_t5.py --seg-dir outputs/p1_t5 --cls-dir outputs/p1_t1
 ```
-Chưa có: script Grad-CAM theo ảnh cho nhánh C-CAM (`--cam-csv` của `summarize_p1_t5.py`). Thời gian mỗi run chưa đo với `SegDRR`.
+Chưa có: script Grad-CAM theo ảnh cho nhánh C-CAM (`--cam-csv` của `summarize_p1_t5.py`). Thời gian mỗi run T5 chưa đo với `SegDRR` (lệnh đo ở spec P1-T5 mục 3).
 
 ## Thêm nhánh N (P1-NEG: Rm so với N); chỉ chạy khi qua cổng ở spec P1-NEG mục 10
 Chỉ CT âm của N không trùng với Rm là mới (cache DRR của ca đã render không bị làm lại; cache không phụ thuộc fold hay nhánh). Mọi lệnh chạy ở gốc repo; `--root data/rex-drr`.

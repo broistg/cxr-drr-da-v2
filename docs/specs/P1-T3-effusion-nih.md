@@ -39,10 +39,12 @@ DRR sinh từ CT người lớn có giúp phát hiện tràn dịch màng phổi
 - **Tuổi:** NIH nhi 73% từ 10 tuổi trở lên; không đại diện nhũ nhi (VinDr-PCXR trung vị 1 tuổi, dữ liệu bệnh viện Nhi Đồng 2 sẽ là đích nhũ nhi).
 - **Thiết bị:** điện cực, dây, chữ ký hiệu bên có trong ảnh NIH, không có trong DRR; chưa đo ảnh hưởng (Track 9).
 - **Đã làm trong mã (2026-11-25):** `eval_nih.py` + `nih_eval.py` (AUROC gộp, trọng số tư thế, riêng PA/AP, bootstrap theo bệnh nhân, cờ "KHÔNG KẾT LUẬN" khi tầng < 30 bệnh nhân dương); `configs/signs/pleural_effusion.yaml` có đích NIH; suite `configs/suites/p1_t3_effusion.yaml` (24 run).
-- **Còn thiếu:** (1) `train_cls.py` chạy GPU; (2) `run_rex_stream.py` cho 154 CT dương và âm Rm; (3) tải đủ ảnh NIH nhi (`fetch_nih_images.py --all`) và kiểm `eval_nih.py` đường torch; (4) `train_cls.py` vẫn nạp ảnh VinDr-PCXR để ghi log (không dùng chọn checkpoint).
+- **Còn thiếu** (cập nhật 2026-12-02): (1) `train_cls.py` và `eval_nih.py` đường torch đã chạy thử trên GPU với run T1 (kiểm kỹ thuật); chưa có run tràn dịch nào; (2) `run_rex_stream.py` cho 154 CT dương và âm Rm (nếu cache chưa đủ); (3) tải đủ ảnh NIH nhi (`fetch_nih_images.py --all`); chấm cả suite bằng một lệnh `eval_nih.py --sign pleural_effusion --all --out-root outputs/p1_t3`; thời gian ước tính suite T3 ≈ 8 giờ GPU (đủ 60 epoch, ngoại suy tuyến tính); (4) `train_cls.py` vẫn nạp ảnh VinDr-PCXR để ghi log (không dùng chọn checkpoint).
 
 ## 7. Kết quả (điền sau khi chạy)
 Suite/REPORT: ___  Số run: ___  Ngày chạy: ___
 
 ## 8. Kết luận và quyết định
 Theo mục 5; liên kết mục `D-xx` trong `docs/DECISIONS.md`.
+
+**Bổ sung 2026-12-02 (trước khi chạy suite): dừng sớm.** Mỗi run dừng khi chỉ tiêu chọn checkpoint (AUROC `source_val`) không cải thiện **20 epoch liên tiếp** (`--patience 20`, mặc định trong suite); tối đa vẫn 60 epoch. Lý do: run `nall_f0` (seed 0) chọn epoch 2/60 và run N = 10 chọn epoch 16/60 theo `source_val`; thời gian đo được 54,2 s/epoch (N = tất cả) và 6,4 s/epoch (N = 10). Quỹ đạo đến lúc dừng giống hệt run 60 epoch (lịch cosine tính theo 60 epoch), nên checkpoint chọn chỉ khác khi có đỉnh muộn sau 20 epoch không cải thiện (ví dụ khi tốc độ học giảm cuối lịch). Quy tắc chọn, ngưỡng và điều kiện dừng của đặc tả không đổi. Các run đã chạy trước bổ sung (đủ 60 epoch, không dừng sớm) được giữ; `metrics.json` ghi `args.patience` (null nếu không dừng sớm) và `epochs_run`.

@@ -22,6 +22,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from drr_pipeline import cls_eval as CE  # noqa: E402
+from drr_pipeline.seg_data import SegDRR  # noqa: E402
 from drr_pipeline import localization as L  # noqa: E402
 from drr_pipeline import target_data as TD  # noqa: E402
 from drr_pipeline import train_data as T  # noqa: E402
@@ -36,6 +37,7 @@ def main():
     ap.add_argument("--views", nargs="+", default=["ap"])
     ap.add_argument("--val-fold", type=int, default=0)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--patience", type=int, default=None, help="dừng sớm khi chỉ tiêu chọn checkpoint không cải thiện ngần này epoch liên tiếp (đăng ký trước trong spec; mặc định tắt). Xem stopping.py")
     ap.add_argument("--epochs", type=int, default=60)
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--lr", type=float, default=1e-4)
@@ -44,6 +46,9 @@ def main():
     ap.add_argument("--topk-frac", type=float, default=0.01, help="s, null_s: tỉ lệ pixel dùng cho điểm top-k (đăng ký 1%%)")
     ap.add_argument("--mask-t2", type=float, default=None,
                     help="CHỈ KHI ĐÃ SỬA ĐẶC TẢ: ghi đè T2 của luật nhãn (mặc định dùng T2 của configs/signs; đổi T2 cũng đổi tập pose được giữ)")
+    ap.add_argument("--dense-hu", type=float, default=None,
+                    help="CHỈ KHI ĐÃ ĐĂNG KÝ (nhánh phụ S-dense, spec mục 3): mask chỉ giữ pixel có HU trung bình dọc tia qua tổn thương >= giá trị này (ví dụ -300); ảnh không đổi")
+    ap.add_argument("--no-img-cache", action="store_true", help="không đọc/ghi imgcache (ảnh và mask dựng sẵn, xem seg_data.py)")
     ap.add_argument("--no-pretrained", action="store_true")
     ap.add_argument("--max-train-cases", type=int, default=0)
     ap.add_argument("--only-cached", action="store_true")
@@ -89,8 +94,8 @@ def main():
     if a.mask_t2 is not None:
         mk["thresholds"] = [float(a.mask_t2)]
     roles = T.load_roles(a.splits)
-    src_val = T.SourceDRR(a.drr_out, a.profile, a.views, val_cases, eval_mode=True, case_roles=roles, **mk)
-    src_tr = T.SourceDRR(a.drr_out, a.profile, a.views, train_cases, case_roles=roles, **mk)
+    src_val = SegDRR(a.drr_out, a.profile, a.views, val_cases, eval_mode=True, case_roles=roles, dense_hu=a.dense_hu, img_cache=not a.no_img_cache, **mk)
+    src_tr = SegDRR(a.drr_out, a.profile, a.views, train_cases, case_roles=roles, dense_hu=a.dense_hu, img_cache=not a.no_img_cache, **mk)
     print(f"source val: {len(src_val)} ảnh ({int(src_val.labels().sum())} dương); train: {len(src_tr)} ảnh ({int(src_tr.labels().sum())} dương, {src_tr.dropped} pose dương bị loại)")
 
     # ---- đích VinDr (chỉ để chấm) ----
@@ -123,7 +128,7 @@ def main():
     loc["threshold_from_source_val"] = thr
     import torch as _t
     _t.save(best_state, out / "best.pt")
-    res = {"run": run, "args": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}, "epochs": a.epochs, "best_epoch": be["epoch"],
+    res = {"run": run, "args": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}, "epochs": a.epochs, "epochs_run": len(hist), "best_epoch": be["epoch"],
            "select": "source_val_dice@0.5", "source_val": {k: v for k, v in be.items() if k.startswith("source_val_")},
            "test": test, "localization": loc, "history": hist}
     CE.write_outputs(out, res, idt, rolet, yt, st)

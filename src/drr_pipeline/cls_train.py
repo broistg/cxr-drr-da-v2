@@ -16,6 +16,7 @@ import torch.nn.functional as F
 
 from . import lmmd as Lm
 from . import metrics as Mx
+from .stopping import should_stop
 from . import pixel_adapt as PA
 from .cls_net import Net
 
@@ -77,7 +78,7 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
             x = d.xtr[idx]
         return net.tensor(x), torch.from_numpy(ytr[idx]).to(dev).float()
 
-    hist, best, best_state = [], -1.0, None
+    hist, best, best_state, last_improve = [], -1.0, None, -1
     for ep in range(epochs):
         model.train()
         t0, perm, tot, lm_tot, tp_tot, n_it = time.time(), rng.permutation(d.n_tr), 0.0, 0.0, 0.0, 0
@@ -124,7 +125,10 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
         hist.append(h)
         crit = h["target_val_auroc"] if a.select == "target_val" else h["source_val_auroc"]
         if crit > best:
-            best, best_state = crit, net.state()
+            best, best_state, last_improve = crit, net.state(), ep
             h["best"] = True
         print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in h.items()})
+        if should_stop(ep, last_improve, getattr(a, "patience", None), min_epoch=(a.warmup_epochs + a.patience) if d.arm == "a1" and getattr(a, "patience", None) else 0):
+            print(f"dừng sớm sau epoch {ep}: không cải thiện {a.patience} epoch (tốt nhất ở epoch {last_improve})")
+            break
     return hist, best_state, net.state()

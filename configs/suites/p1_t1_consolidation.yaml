@@ -5,6 +5,7 @@
 name: p1_t1_consolidation
 description: 'P1-T1: đường cong N, đông đặc, nguồn ReX/CT-RATE (âm Rm)'
 defaults:
+  patience: 20          # dừng sớm (đăng ký 2026-12-02, src/drr_pipeline/stopping.py): bỏ dòng này để chạy đủ epoch
   arm: a0
   sign: consolidation
   profile: moderate

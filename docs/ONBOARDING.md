@@ -9,7 +9,7 @@
 ## Buổi chiều: chạy được
 1. Thiết lập môi trường (README, "Thiết lập nhanh"; máy mới thì `docs/SETUP_FROM_SCRATCH.md`); `pytest -q` phải qua.
 2. `python scripts/probe_env.py` và dán kết quả vào `docs/COMPUTE.md` nếu là máy mới.
-3. Nhận một việc nhỏ (xem dưới), mở nhánh `feat/...`, làm theo `CONTRIBUTING.md`, mở PR.
+3. Muốn chạy thí nghiệm: xem `docs/ASSIGNMENTS.md` (phần chạy, quy tắc dữ liệu, gửi kết quả). Hoặc nhận một việc nhỏ (xem dưới), mở nhánh `feat/...`, làm theo `CONTRIBUTING.md`, mở PR.
 
 ## Việc nhỏ đầu tiên (không cần GPU, không cần dữ liệu có giấy phép)
 - Viết test cho một hàm lọc từ khoá tràn khí trên các câu báo cáo ví dụ (câu phủ định, "bleb", "post-op").

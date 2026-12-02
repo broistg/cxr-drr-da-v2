@@ -27,3 +27,10 @@ Nguồn: AnyCXR (arXiv 2512.17263v3; phân vùng 54 cấu trúc giải phẫu t�
 - **C. Đầu giải phẫu phụ (TotalSegmentator) cho đa nhiệm.** Cần chạy TotalSegmentator trên ~1.350 CT (đông đặc + tràn dịch); ReX hiện `lung_ids: []` nên chưa có mask phổi. Chỉ cân nhắc khi S/J cơ sở chạy được. Không dùng CAR (lợi ích +0,43 Dice PA, +0,81 LA trên giải phẫu; nhắm nhãn từng phần, còn mask tổn thương của nhóm đầy đủ).
 - **D. Định vị tràn dịch (S/J).** VinDr-PCXR chỉ 14+3 hộp: chỉ mô tả (không CI quyết định). Chạy sau T3 và sau khi P1-T5 đông đặc có kết quả; hộp NIH (~880, chưa lọc nhi) là đích mô tả phụ.
 - **Không làm:** đổi hình học DRR theo AnyCXR (SDD 1183, 512 px, ≈0,74 mm; nhóm đang SDD 1800, 256 px, delx 1,8, đều là giả định đã ghi ở `configs/drr.yaml`): phải sinh lại toàn bộ cache.
+
+## Việc hoãn sau 2026-12-02 (đề xuất, chưa làm)
+- **Tách huấn luyện khỏi chấm VinDr:** `--no-target-eval` cho `train_cls.py` và `eval_vindr.py --all` (như `eval_nih.py --all`), để máy không có ảnh VinDr vẫn huấn luyện được; chỉ có ý nghĩa khi nhóm cho phép chia sẻ cache DRR giữa các máy (D65).
+- **Script C-CAM theo ảnh** (`--cam-csv` của `summarize_p1_t5.py`) cho nhánh C-CAM của P1-T5.
+- **Siêu tham số `train_cls.py`:** chưa thử (run N = tất cả chọn epoch 2/60); cần đặc tả riêng trước khi chỉnh.
+- **Hỏi tác giả CT-RATE** về chia sẻ DRR phái sinh (`docs/DRR_SHARING.md`); chưa gửi.
+- **Đo thời gian một run T5** với `SegDRR` và dung lượng `imgcache` (ước ~2–4 GB).

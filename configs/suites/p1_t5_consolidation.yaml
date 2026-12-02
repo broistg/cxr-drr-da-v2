@@ -1,4 +1,4 @@
-# P1-T5 (docs/specs/P1-T5-localization-multitask.md): U-Net phân vùng đông đặc trên DRR: s (chỉ mask), j (đa nhiệm), null_s (mask hoán vị) x 4 fold nguồn x 3 seed = 36 run.
+# P1-T5 (docs/specs/P1-T5-localization-multitask.md): U-Net phân vùng đông đặc trên DRR: s (chỉ mask), j (đa nhiệm), null_s (mask hoán vị) x 4 fold nguồn x 3 seed = 36 run, cộng nhánh phụ S-dense (s với --dense-hu -300) x 4 x 3 = 12 run (spec mục 3, đăng ký 2026-12-01): 48 run.
 # C (phân loại M1) và C-CAM dùng lại kết quả T1 (configs/suites/p1_t1_consolidation.yaml, N = tất cả); không chạy lại ở đây.
 # Chạy: python scripts/run_suite.py configs/suites/p1_t5_consolidation.yaml --dry-run   (rồi bỏ --dry-run). Thời gian mỗi run chưa đo; train_seg.py chưa chạy trên GPU thật.
 # Đích VinDr-PCXR chấm mọi ảnh (không dùng nhãn đích khi huấn luyện); NIH nhi: python scripts/eval_nih.py --sign consolidation --runs <tên run> --out-root outputs/p1_t5
@@ -8,6 +8,7 @@ train-script: scripts/train_seg.py
 diagnostics: []
 summary: false
 defaults:
+  patience: 20          # dừng sớm (đăng ký 2026-12-02, src/drr_pipeline/stopping.py): bỏ dòng này để chạy đủ epoch
   sign: consolidation
   profile: moderate
   views: [ap]
@@ -41,3 +42,11 @@ variants:
   args: {arm: null_s, val-fold: 2}
 - name: null_s_f3
   args: {arm: null_s, val-fold: 3}
+- name: s_dense_f0
+  args: {arm: s, val-fold: 0, dense-hu: -300}
+- name: s_dense_f1
+  args: {arm: s, val-fold: 1, dense-hu: -300}
+- name: s_dense_f2
+  args: {arm: s, val-fold: 2, dense-hu: -300}
+- name: s_dense_f3
+  args: {arm: s, val-fold: 3, dense-hu: -300}

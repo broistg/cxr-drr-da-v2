@@ -13,6 +13,7 @@ import torch
 import torch.nn.functional as F
 
 from . import localization as L
+from .stopping import should_stop
 from . import metrics as Mx
 from .seg_net import SegNet, augment_pair, soft_dice_loss
 
@@ -25,6 +26,8 @@ def seg_run_name(a) -> str:
         s += f"_n{a.max_train_cases}"
     if a.mask_t2 is not None:
         s += f"_mt{a.mask_t2:g}"
+    if getattr(a, "dense_hu", None) is not None:
+        s += f"_dh{a.dense_hu:g}"
     return s
 
 
@@ -63,7 +66,7 @@ def fit(net: SegNet, a, src_tr, src_val, epochs: int, rng: np.random.Generator):
     scaler = torch.amp.GradScaler("cuda", enabled=dev.type == "cuda")
     n, labels = len(src_tr), src_tr.labels()
     partner = cyclic_partner(np.where(labels == 1)[0], rng) if a.arm == "null_s" else None
-    hist, best, best_state, best_thr = [], -1.0, None, 0.5
+    hist, best, best_state, best_thr, last_improve = [], -1.0, None, 0.5, -1
     for ep in range(epochs):
         model.train()
         t0, perm, tot, n_it = time.time(), rng.permutation(n), 0.0, 0
@@ -92,7 +95,10 @@ def fit(net: SegNet, a, src_tr, src_val, epochs: int, rng: np.random.Generator):
         h = {"epoch": ep, "loss": tot / max(1, n_it), **{f"source_val_{k}": r for k, r in v.items()}, "sec": round(time.time() - t0, 1)}
         hist.append(h)
         if v["dice@0.5"] > best:
-            best, best_state, best_thr = v["dice@0.5"], net.state(), v["best_thr"]
+            best, best_state, best_thr, last_improve = v["dice@0.5"], net.state(), v["best_thr"], ep
             h["best"] = True
         print({k: (round(x, 4) if isinstance(x, float) else x) for k, x in h.items()})
+        if should_stop(ep, last_improve, getattr(a, "patience", None)):
+            print(f"dừng sớm sau epoch {ep}: Dice không cải thiện {a.patience} epoch (tốt nhất ở epoch {last_improve})")
+            break
     return hist, best_state, net.state(), best_thr

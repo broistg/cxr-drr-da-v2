@@ -1,4 +1,4 @@
-# Bản đồ mã (repo v2, cập nhật 2026-11-25)
+# Bản đồ mã (repo v2, cập nhật 2026-12-02)
 
 Gói `drr_pipeline` (src/). `[numpy]` = chạy được không cần torch/GPU và có test; `[torch]` = cần torch; `[gpu]` = cần DiffDRR/GPU.
 Luồng: **CT → DRR (cache) → huấn luyện → đánh giá → kiểm tra/báo cáo**.
@@ -36,7 +36,9 @@ Luồng: **CT → DRR (cache) → huấn luyện → đánh giá → kiểm tra/
 | `seg_data` | `SegDRR`/`make_source`: ảnh/mask uint8 dựng sẵn (cache đĩa `imgcache`), mask dense theo HU dọc tia (`--dense-hu`), cùng giao diện `SourceDRR`; dùng bởi `train_seg` và `train_cls` | numpy |
 | `seg_net`, `seg_train`, `t5_summary` | U-Net (S) / U-Net + đầu phân loại (J) cho P1-T5, vòng huấn luyện, tổng hợp T5 | torch / numpy |
 | `probe` | hồi quy logistic, zero-shot trên đặc trưng đóng băng | numpy |
-| `suite` | đọc YAML suite, mở rộng thành lệnh | numpy |
+| `suite` | đọc YAML suite, mở rộng thành lệnh; `shard_jobs`/`parse_shard`/`job_cost`: chia run tất định theo chi phí cho `--shard i/n` | numpy |
+| `stopping` | `should_stop`: dừng sớm theo `--patience` (dùng ở `cls_train`, `seg_train`) | numpy |
+| `results_pack` | đóng gói/gộp kết quả giữa máy (`pack`, `merge`: sha256, chỉ ghi dưới `outputs/`, không ghi đè; mặc định không gồm id ảnh VinDr hay trọng số) | numpy |
 | `ctrate_geometry` | CT-RATE: HU = giá trị × slope + intercept, spacing từ metadata, affine `diag(-sx,-sy,sz)`, labelmap theo dấu hiệu | numpy |
 | `ctrate_normals` | định nghĩa CT-RATE "bình thường" (12 nhãn CXR-relevant), luật báo cáo theo mệnh đề (`report_status_ctrate`) | numpy |
 | `negatives` | trạng thái nhắc dấu hiệu trong báo cáo ReX, chọn ca âm nhánh R | numpy |
@@ -51,7 +53,7 @@ Luồng: **CT → DRR (cache) → huấn luyện → đánh giá → kiểm tra/
 |---|---|
 | Dữ liệu CT/chia fold | `inspect_dataset` (EDA CT+mask), `make_splits`, `check_split_overlap`, `generate_drr`, `qc_drr`, `render_case`, `compare_resample` |
 | Dữ liệu đích | `inspect_cxr`, `prep_vindr` |
-| Chạy | `train_cls`, `train_seg` (P1-T5), `run_suite` |
+| Chạy | `train_cls`, `train_seg` (P1-T5), `run_suite` (`--shard i/n`; `docs/ASSIGNMENTS.md`), `share_results` (`pack`/`merge` kết quả giữa các máy) |
 | Tổng hợp | `summarize_p1_t5`, `summarize_exp1`, chẩn đoán P1-T5 ở `scripts/diag/`: `mask_check`, `mask_density`, `mask_vis_vs_thick`, `mask_hu_native`, `box_check`, `method_table`, `slide_numbers` |
 | Kiểm tra | `diagnose` (mã ở `scripts/diag/`) |
 | B0 / cross-fit đích | `baseline_b0.py`, `make_target_folds.py`; `b0.py`, `sign_labels.py`, `crossfit.py`, `target_crossfit.py` (chia đích theo fold cho `train_cls.py --crossfit`) |
@@ -69,8 +71,8 @@ Luồng: **CT → DRR (cache) → huấn luyện → đánh giá → kiểm tra/
 COVID-19-CT-Seg, COVID-19 Radiography, QaTa-COV19 (`adult_target`, `prep_qata`, `download_qata`, `inspect_qata`, các script COVID-19 Radiography), `compare_profiles`, 35 cấu hình thí nghiệm Giai đoạn 0, nhật ký D1–D55. Ngày 2026-11-25 chuyển thêm vào archive: `seg_metrics`, `seg_model`, `seg_target`, `prior` (src) và `train_seg`, `seg_priors`, `seg_localize_vindr`, `summarize_seg`, `check_orientation`, `download_zenodo` (scripts); xoá các bản trùng của `analyze_confounds`, `gradcam_check`, `occlusion_check`, `label_sensitivity` (giữ bản ở `scripts/diag/`, gọi qua `diagnose.py`).
 
 ## Còn lại cần làm (so với kế hoạch Phase 1, `docs/PLAN_PHASE1.md`)
-- **Chưa chạy trên GPU/dữ liệu thật:** `train_seg.py`, `diag/mask_check.py`, `train_cls.py` (kể cả `--target-fold all`), `eval_nih.py` (đường torch; đường `--scores-csv` đã thử với dữ liệu giả), `run_rex_stream.py` (mới thử 2 ca bằng `generate_drr.py`), `fetch_nih_images.py --all`.
+- **Đã chạy thử trên GPU/dữ liệu thật (2026-12-01/02):** `train_seg.py` (smoke), `diag/mask_check.py`, `train_cls.py` (hai run T1 fold 0), `eval_nih.py` (đường torch, `--all` tạo `_summary.csv`). **Chưa chạy trên GPU/dữ liệu thật:** `share_results.py` (chỉ test), dừng sớm trên run thật, `SegDRR` trên dữ liệu thật (cần chạy lại smoke), `run_rex_stream.py` (mới thử 2 ca bằng `generate_drr.py`), `fetch_nih_images.py --all`.
 - **Đích NIH (D62):** `nih_eval.py` + `eval_nih.py` chấm best.pt trên NIH nhi (AUROC gộp, trọng số tư thế, riêng PA/AP, bootstrap theo bệnh nhân). Chưa có NIH trong đường huấn luyện có nhãn đích (nhánh a1/a2 cần adapter PNG + manifest kiểu `prep_vindr`); `target_data.TARGET_DIRS` còn đích Giai đoạn 0.
-- **Lưới thí nghiệm:** `configs/suites/p1_t1_consolidation.yaml` (84 run) và `p1_t3_effusion.yaml` (24 run) đã có, chưa chạy. `make_source_folds.py` ghi khoá `pairs`; yaml Rm/N đã tạo trước đó cần `--pairs-only` để bổ sung (xem RUNBOOK). `--max-train-cases` với yaml có `roles` nghĩa là số CT DƯƠNG (kèm số ca âm bằng nhau, giữ cặp nếu có).
+- **Lưới thí nghiệm:** `configs/suites/p1_t1_consolidation.yaml` (84 run) và `p1_t3_effusion.yaml` (24 run) và `p1_t5_consolidation.yaml` (48 run) đã có, chưa chạy cả suite; mặc định `patience: 20` (dừng sớm), chia máy bằng `--shard i/n`. `make_source_folds.py` ghi khoá `pairs`; yaml Rm/N đã tạo trước đó cần `--pairs-only` để bổ sung (xem RUNBOOK). `--max-train-cases` với yaml có `roles` nghĩa là số CT DƯƠNG (kèm số ca âm bằng nhau, giữ cặp nếu có).
 - **Chưa làm:** sinh pose theo vai trò trong `generate_drr.py` (cả hai kiểu pose cho mọi CT, một nửa thừa; chưa kiểm 0 pose có an toàn); đường cong N cho tràn dịch (không nằm trong P1-T3).
 - Gộp tiếp (khi thêm dataset mới): giao diện `inspect`/`prep` chung theo dataset (VinDr-PCXR, NIH); hiện mỗi dataset một cặp script.

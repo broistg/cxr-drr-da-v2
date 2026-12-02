@@ -100,3 +100,40 @@ def test_cyclic_partner_is_derangement():
     assert set(p) == set(p.values()) == set(pos.tolist()) and all(k != v for k, v in p.items())
     with pytest.raises(AssertionError):
         ST.cyclic_partner(np.array([1]), np.random.default_rng(0))
+
+
+@pytest.mark.parametrize("arm", ["s", "null_s"])
+def test_fit_on_segdrr(tmp_path, arm):
+    """Tích hợp: vòng huấn luyện chạy trên SegDRR (cache tổng hợp 32x32) giống như trên bộ dữ liệu giả."""
+    from drr_pipeline import dataset as D
+    from drr_pipeline import seg_data as SD
+    r = np.random.default_rng(0)
+    yy, xx = np.mgrid[:32, :32]
+    body = (((yy - 16) / 14.0) ** 2 + ((xx - 16) / 12.0) ** 2) < 1
+    roles = {}
+    for c in range(6):
+        for kind_pos in (True, False):
+            case = f"{'p' if kind_pos else 'n'}{c}"
+            roles[case] = "positive" if kind_pos else "negative"
+            M = np.zeros((6, 3, 32, 32), np.float32); R = np.zeros_like(M)
+            M[:, 0] = body * r.uniform(80, 100, (6, 1, 1)); R[:, 0] = M[:, 0] * (0.3 + 0.3 * xx / 32)
+            if kind_pos:
+                M[:, 2, 8:16, 8:20] = 10.0; R[:, 2] = M[:, 2] * 1.0
+            D.save_cache(D.cache_path(tmp_path, "moderate", "ap", case), {"M_normal": M, "R_normal": R, "M_positive": M, "R_positive": R})
+    kw = dict(weights=[[1.0, 1.0, 1.0]], thresholds=[0.0], normal_w=[1.0, 1.0, 1.0], min_px=5, min_pct=0.0, eval_cell=(0, 0), case_roles=roles)
+    tr = SD.SegDRR(tmp_path, "moderate", ["ap"], [c for c in roles if c[1] in "01234"], **kw)
+    va = SD.SegDRR(tmp_path, "moderate", ["ap"], [c for c in roles if c[1] == "5"], eval_mode=True, **kw)
+    torch.manual_seed(0)
+    net = SegNet(torch.device("cpu"), with_cls=False, pretrained=False, topk_frac=0.02)
+    hist, best, last, thr = ST.fit(net, _args(arm), tr, va, 2, np.random.default_rng(0))
+    assert len(hist) == 2 and all(np.isfinite(h["loss"]) for h in hist) and best is not None
+
+
+def test_patience_stops_early_and_keeps_best():
+    torch.manual_seed(0)
+    net = SegNet(torch.device("cpu"), with_cls=False, pretrained=False, topk_frac=0.02)
+    a = _args("s"); a.patience = 1
+    hist, best, last, thr = ST.fit(net, a, _FakeDS(seed=1), _FakeDS(6, 6, seed=2), 12, np.random.default_rng(0))
+    assert len(hist) < 12 and best is not None                                   # dừng trước đủ epoch
+    best_ep = max((h["epoch"] for h in hist if h.get("best")))
+    assert len(hist) - 1 - best_ep == 1                                          # dừng đúng sau `patience` epoch không cải thiện
