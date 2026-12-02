@@ -23,6 +23,7 @@ from drr_pipeline import cls_eval as CE  # noqa: E402
 from drr_pipeline import pixel_adapt as PA  # noqa: E402
 from drr_pipeline import target_data as TD  # noqa: E402
 from drr_pipeline import train_data as T  # noqa: E402
+from drr_pipeline.seg_data import make_source  # noqa: E402
 from drr_pipeline.target_data import ALL_ROLES, MAIN, TEST_ROLES, load_png_split  # noqa: E402
 
 
@@ -55,6 +56,7 @@ def main():
                     help="evaluate with BatchNorm statistics re-estimated on the unlabeled target pool (no labels, no weight change); the plain "
                          "evaluation is kept as test_no_adabn. Checkpoint selection is unchanged.")
     ap.add_argument("--skip-if-done", action="store_true", help="exit at once if outputs/<run>/metrics.json already exists (used by run_suite.py)")
+    ap.add_argument("--no-img-cache", action="store_true", help="không dùng ảnh dựng sẵn (seg_data.SegDRR, cache đĩa imgcache); quay về SourceDRR dựng lại ảnh mỗi lần lấy")
     ap.add_argument("--only-cached", action="store_true", help="CHẠY THỬ: chỉ dùng ca đã có file cache DRR trong --drr-out (mới render một phần)")
     ap.add_argument("--max-train-cases", type=int, default=0,
                     help="learning-curve control: train on a random subset of this many CT cases (chosen by --seed); 0 = all")
@@ -125,7 +127,7 @@ def main():
     case_roles = T.load_roles(a.splits)
     if case_roles:
         print(f"vai trò CT từ {a.splits.name}: {sum(v == 'positive' for v in case_roles.values())} dương, {sum(v == 'negative' for v in case_roles.values())} âm")
-    src_val = T.SourceDRR(a.drr_out, a.profile, a.views, val_cases, eval_mode=True, case_roles=case_roles, **mk)
+    src_val = (T.SourceDRR if a.no_img_cache else make_source)(a.drr_out, a.profile, a.views, val_cases, eval_mode=True, case_roles=case_roles, **mk)
     print(f"source validation (fold {a.val_fold}: {val_cases}): {len(src_val)} images, {int(src_val.labels().sum())} positive,"
           f" {src_val.dropped} positive poses dropped by the rule")
     rows = TD.read_manifest(a.vindr_dir)
@@ -152,7 +154,7 @@ def main():
     xt, yt, idt, rolet = load_png_split(a.vindr_dir, test_rows, test_roles)
     d = CT.Data(arm=a.arm, n_tr=0, ytr=None, src_val=src_val, xv=xv, yv=yv)
     if a.arm in ("a0", "a1"):
-        d.src_tr = T.SourceDRR(a.drr_out, a.profile, a.views, train_cases, case_roles=case_roles, **mk)
+        d.src_tr = (T.SourceDRR if a.no_img_cache else make_source)(a.drr_out, a.profile, a.views, train_cases, case_roles=case_roles, **mk)
         d.n_tr, d.ytr = len(d.src_tr), d.src_tr.labels()
         print(f"source train: {d.n_tr} images, {int(d.ytr.sum())} positive, {d.src_tr.dropped} positive poses dropped")
     else:

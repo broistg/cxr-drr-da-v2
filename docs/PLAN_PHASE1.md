@@ -32,7 +32,7 @@ Với từng dấu hiệu s ∈ {đông đặc, tràn dịch} (tràn khí, tim t
 | 2 | Tràn khí | Hoãn (backlog); chờ EFA-Net hoặc nhãn mức CT | chưa |
 | 3 | Tràn dịch, đích NIH nhi | Nháp đặc tả; suite `configs/suites/p1_t3_effusion.yaml` (24 run) sẵn, chưa chạy | `docs/specs/P1-T3-effusion-nih.md` |
 | 4 | Tim to (đo hình học, CTR) | Backlog | chưa |
-| 5 | Định vị (U-Net, mask ReX); đơn nhiệm so với đa nhiệm | Nháp đặc tả 2026-12-01 (yêu cầu của bác sĩ); mã S/J, script chấm và suite chưa có | `docs/specs/P1-T5-localization-multitask.md` |
+| 5 | Định vị (U-Net, mask ReX); đơn nhiệm so với đa nhiệm | Nháp đặc tả 2026-12-01 (yêu cầu của bác sĩ); mã S/J/Null-S/S-dense, chấm định vị, suite `configs/suites/p1_t5_consolidation.yaml` (48 run) và chẩn đoán mask/hộp đã có; smoke run J/S/Null-S chạy thông trên GPU; chưa chạy suite; chưa có script C-CAM theo ảnh | `docs/specs/P1-T5-localization-multitask.md` |
 | 6 | Trần và khoảng cách tuổi (NIH người lớn so với nhi, tầng PA/AP) | Thiết kế, chưa đặc tả | chưa |
 | 7 | DRR trẻ em bình thường (Pediatric-CT-SEG) | Rủi ro cao | chưa |
 | 8 | Dấu hiệu đường thở | Thăm dò, kỳ vọng thấp | chưa |

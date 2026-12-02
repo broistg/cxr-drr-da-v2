@@ -243,12 +243,36 @@ python scripts/make_source_folds.py --sign pleural_effusion --arm Rm --mask-plan
 (nhánh N: thêm `--match-sex --age-caliper 5` và `--negatives data/rex-drr/indexes/<sign>_N/negatives.csv`.)
 
 ## Suite P1-T1 và P1-T3, chấm NIH nhi
+Trước khi chạy cả suite: `train_cls.py` và đường torch của `eval_nih.py` chưa chạy trên GPU thật. Thử một run nhỏ (vài epoch, `--max-train-cases 20`), rồi chấm NIH cho run đó, trước 84 + 24 run. `train_cls.py` dùng ảnh dựng sẵn (`seg_data.SegDRR`, lần đầu dựng `imgcache` nên chậm, các run sau nhanh; `--no-img-cache` để quay về cách cũ).
 ```
 python scripts/run_suite.py configs/suites/p1_t1_consolidation.yaml --dry-run     # 84 run (đích VinDr-PCXR, target-fold all)
 python scripts/run_suite.py configs/suites/p1_t3_effusion.yaml --dry-run          # 24 run
-python scripts/eval_nih.py --sign pleural_effusion --runs <tên run> --out-root outputs/p1_t3
+python scripts/run_suite.py configs/suites/p1_t1_consolidation.yaml               # chạy thật (bỏ qua run đã có metrics.json)
+python scripts/run_suite.py configs/suites/p1_t3_effusion.yaml
+# chấm NIH nhi MỘT lệnh cho cả suite (run đã chấm bị bỏ qua; thêm --match _n100 để lọc, --force để chấm lại)
+python scripts/eval_nih.py --sign consolidation --all --out-root outputs/p1_t1
+python scripts/eval_nih.py --sign pleural_effusion --all --out-root outputs/p1_t3
 ```
-`eval_nih.py` ghi `outputs/nih/<dấu hiệu>/<run>.md` (AUROC gộp, gộp có trọng số tư thế, riêng PA, riêng AP; CI theo bệnh nhân). Cần torch và ảnh NIH ở `data/raw/nih/images`; không có torch thì dùng `--scores-csv` (cột image, score).
+`eval_nih.py` ghi `outputs/nih/<dấu hiệu>/<run>.md` (AUROC gộp, gộp có trọng số tư thế, riêng PA, riêng AP; CI theo bệnh nhân) và `outputs/nih/<dấu hiệu>/_summary.csv` (một dòng mỗi run: arm, splits, fold, seed, N, AUROC gộp/PA/AP, số bệnh nhân dương PA/AP). Cần torch và ảnh NIH ở `data/raw/nih/images` (`fetch_nih_images.py --all` nếu chưa tải đủ); không có torch thì dùng `--scores-csv` (cột image, score). Khi chấm cả nhánh N sau này dùng `--out outputs/nih_N` để không đè kết quả Rm.
+
+## Suite P1-T5 (định vị đông đặc; spec `docs/specs/P1-T5-localization-multitask.md`)
+S, J, Null-S và S-dense không cần kết quả T1; chỉ phần Q2 (đa nhiệm so với hai mô hình riêng) cần C của T1 (arm a0, N = tất cả). Mọi lệnh ở gốc repo, một dòng.
+```
+# 1. Chẩn đoán trước khi huấn luyện (đọc cache DRR, không cần GPU)
+python scripts/diag/mask_check.py --sign consolidation --splits data/processed/source_splits/consolidation_Rm.yaml --drr-out data/processed/drr/consolidation --n-cases 80 --poses-per-case 2 --sheet-n 24 --out-dir outputs/qc
+python scripts/diag/mask_density.py --sign consolidation --splits data/processed/source_splits/consolidation_Rm.yaml --drr-out data/processed/drr/consolidation --n-cases 80
+python scripts/diag/box_check.py --sign consolidation --n-sheet 24
+# 2. Smoke (không đọc số). Lần đầu dựng imgcache (ảnh/mask dựng sẵn, seg_data.py) nên chậm; chạy lại để thấy tốc độ thật
+python scripts/train_seg.py --arm s --sign consolidation --val-fold 0 --seed 0 --splits data/processed/source_splits/consolidation_Rm.yaml --drr-out data/processed/drr/consolidation --crossfit data/processed/vindr_pcxr/crossfit.csv --epochs 3 --max-train-cases 100 --bootstrap 50 --out-dir outputs/p1_t5_smoke
+# 3. Suite 48 run = 36 chính (s, j, null_s) + 12 S-dense; đo thời gian một fold đầy đủ trước
+python scripts/run_suite.py configs/suites/p1_t5_consolidation.yaml --dry-run
+python scripts/run_suite.py configs/suites/p1_t5_consolidation.yaml --only s_f0 j_f0 null_s_f0 s_dense_f0
+python scripts/run_suite.py configs/suites/p1_t5_consolidation.yaml
+# 4. AUROC trên NIH nhi (tuỳ chọn) và tổng hợp (C từ T1 ở outputs/p1_t1; không có thì bỏ phần so với C)
+python scripts/eval_nih.py --sign consolidation --runs <tên run> --out-root outputs/p1_t5
+python scripts/summarize_p1_t5.py --seg-dir outputs/p1_t5 --cls-dir outputs/p1_t1
+```
+Chưa có: script Grad-CAM theo ảnh cho nhánh C-CAM (`--cam-csv` của `summarize_p1_t5.py`). Thời gian mỗi run chưa đo với `SegDRR`.
 
 ## Thêm nhánh N (P1-NEG: Rm so với N); chỉ chạy khi qua cổng ở spec P1-NEG mục 10
 Chỉ CT âm của N không trùng với Rm là mới (cache DRR của ca đã render không bị làm lại; cache không phụ thuộc fold hay nhánh). Mọi lệnh chạy ở gốc repo; `--root data/rex-drr`.

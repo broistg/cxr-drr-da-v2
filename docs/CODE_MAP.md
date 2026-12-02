@@ -33,6 +33,7 @@ Luồng: **CT → DRR (cache) → huấn luyện → đánh giá → kiểm tra/
 | `metrics`, `overlap` | AUROC/AP, bootstrap, ghép cặp, null; kiểm tra trùng split | numpy |
 | `lmmd`, `pixel_adapt` | LMMD; FDA, khớp histogram, mờ/nhiễu DRR | torch / numpy |
 | `localization` | CAM so với hộp/mask, pointing game, định vị từ bản đồ xác suất (`localize_rows`), B-rand/B-center | numpy |
+| `seg_data` | `SegDRR`/`make_source`: ảnh/mask uint8 dựng sẵn (cache đĩa `imgcache`), mask dense theo HU dọc tia (`--dense-hu`), cùng giao diện `SourceDRR`; dùng bởi `train_seg` và `train_cls` | numpy |
 | `seg_net`, `seg_train`, `t5_summary` | U-Net (S) / U-Net + đầu phân loại (J) cho P1-T5, vòng huấn luyện, tổng hợp T5 | torch / numpy |
 | `probe` | hồi quy logistic, zero-shot trên đặc trưng đóng băng | numpy |
 | `suite` | đọc YAML suite, mở rộng thành lệnh | numpy |
@@ -51,7 +52,7 @@ Luồng: **CT → DRR (cache) → huấn luyện → đánh giá → kiểm tra/
 | Dữ liệu CT/chia fold | `inspect_dataset` (EDA CT+mask), `make_splits`, `check_split_overlap`, `generate_drr`, `qc_drr`, `render_case`, `compare_resample` |
 | Dữ liệu đích | `inspect_cxr`, `prep_vindr` |
 | Chạy | `train_cls`, `train_seg` (P1-T5), `run_suite` |
-| Tổng hợp | `summarize_p1_t5`, `summarize_exp1`, `method_table`, `slide_numbers` |
+| Tổng hợp | `summarize_p1_t5`, `summarize_exp1`, chẩn đoán P1-T5 ở `scripts/diag/`: `mask_check`, `mask_density`, `mask_vis_vs_thick`, `mask_hu_native`, `box_check`, `method_table`, `slide_numbers` |
 | Kiểm tra | `diagnose` (mã ở `scripts/diag/`) |
 | B0 / cross-fit đích | `baseline_b0.py`, `make_target_folds.py`; `b0.py`, `sign_labels.py`, `crossfit.py`, `target_crossfit.py` (chia đích theo fold cho `train_cls.py --crossfit`) |
 | Ca âm và fold nguồn (D60) | `prepare_ctrate_case.py` (`ctrate_geometry.py`: HU, spacing, affine CT-RATE), `fetch_ctrate_metadata.py`, `preview_ct_axes.py`, `select_negatives.py` (`negatives.py`), `make_source_folds.py` (yaml có `roles`, `SourceDRR(case_roles=...)`), `inspect_rex_case.py`; hướng dẫn chạy: `docs/RUNBOOK_P1_NEG.md` |

@@ -8,6 +8,8 @@ Trọng số tư thế: ca dương trọng số 1; ca âm trọng số ``share_p
 from __future__ import annotations
 
 import csv
+import json
+from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
 import numpy as np
@@ -111,3 +113,42 @@ def to_markdown(res: Dict[str, object], title: str) -> str:
     if res["flags"]:
         L += [""] + [f"- {f}" for f in res["flags"]]
     return "\n".join(L) + "\n"
+
+
+def discover_runs(out_root, sign: str, match: Optional[str] = None) -> List[str]:
+    """Tên các run trong `out_root` có best.pt và metrics.json của dấu hiệu `sign` (args.sign), lọc theo chuỗi con `match`, theo thứ tự tên."""
+    runs = []
+    for mp in sorted(Path(out_root).glob("*/metrics.json")):
+        if not (mp.parent / "best.pt").exists():
+            continue
+        try:
+            a = json.loads(mp.read_text(encoding="utf8")).get("args", {})
+        except ValueError:
+            continue
+        if a.get("sign") == sign and (match is None or match in mp.parent.name):
+            runs.append(mp.parent.name)
+    return runs
+
+
+SUMMARY_COLS = ["run", "arm", "splits", "val_fold", "seed", "max_train_cases", "shuffle_labels", "auroc", "auroc_lo", "auroc_hi",
+                "auroc_weighted", "auroc_PA", "auroc_AP", "pos_patients_PA", "pos_patients_AP"]
+
+
+def summary_rows(res_dir, out_root) -> List[dict]:
+    """Một dòng mỗi run đã chấm NIH (`<run>.json` trong `res_dir`) kèm tham số huấn luyện lấy từ `<out_root>/<run>/metrics.json`."""
+    rows = []
+    for jp in sorted(Path(res_dir).glob("*.json")):
+        if jp.name.startswith("_"):
+            continue
+        res = json.loads(jp.read_text(encoding="utf8"))
+        run, args = jp.stem, {}
+        mp = Path(out_root) / run / "metrics.json"
+        if mp.exists():
+            args = json.loads(mp.read_text(encoding="utf8")).get("args", {})
+        p, ci, c = res["point"], res["ci95"], res["counts"]
+        rows.append({"run": run, "arm": args.get("arm", ""), "splits": Path(str(args.get("splits", ""))).stem, "val_fold": args.get("val_fold", ""),
+                     "seed": args.get("seed", ""), "max_train_cases": args.get("max_train_cases", ""), "shuffle_labels": args.get("shuffle_labels", ""),
+                     "auroc": round(p["auroc"], 4), "auroc_lo": round(ci["auroc"][0], 4), "auroc_hi": round(ci["auroc"][1], 4),
+                     "auroc_weighted": round(p["auroc_weighted"], 4), "auroc_PA": round(p["auroc_PA"], 4), "auroc_AP": round(p["auroc_AP"], 4),
+                     "pos_patients_PA": c["PA"]["pos_patients"], "pos_patients_AP": c["AP"]["pos_patients"]})
+    return rows

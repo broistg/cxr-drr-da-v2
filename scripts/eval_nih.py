@@ -1,8 +1,9 @@
 """Chấm điểm một run đã huấn luyện (best.pt) trên NIH nhi và tính AUROC theo tầng tư thế (D62; P1-T1/T3).
 
   python scripts/eval_nih.py --sign pleural_effusion --runs RUN [RUN ...]            # cần torch + ảnh NIH (data/raw/nih/images)
+  python scripts/eval_nih.py --sign pleural_effusion --all --out-root outputs/p1_t3   # MỌI run của dấu hiệu trong out-root (bỏ qua run đã chấm); --match _n100 để lọc, --force để chấm lại
   python scripts/eval_nih.py --sign pleural_effusion --scores-csv preds.csv           # không cần torch: cột image, score
-Mỗi run: outputs/nih/<sign>/<run>_predictions.csv và <run>.md (AUROC gộp, gộp có trọng số tư thế, riêng PA, riêng AP; CI 95% bootstrap
+Mỗi run: outputs/nih/<sign>/<run>_predictions.csv và <run>.md; cả thư mục có `_summary.csv` (một dòng mỗi run: arm, fold, seed, N, AUROC gộp/PA/AP). Khi chấm nhiều nhánh cùng dấu hiệu (Rm, N) dùng `--out` khác nhau. Mỗi run: (AUROC gộp, gộp có trọng số tư thế, riêng PA, riêng AP; CI 95% bootstrap
 theo bệnh nhân; tầng PA/AP có < 30 bệnh nhân dương bị đánh dấu KHÔNG KẾT LUẬN). Tiền xử lý ảnh giống prep_vindr (cắt phân vị 1–99,
 đệm vuông, resize 256) và được lưu cache .npy. Mô hình không dùng nhãn NIH: chấm trên TOÀN BỘ ảnh đã chọn (không theo fold).
 """
@@ -59,6 +60,16 @@ def score_run(run_dir: Path, x: np.ndarray) -> np.ndarray:
     return net.predict(x)
 
 
+def _write_summary(a):
+    rows = N.summary_rows(a.out / a.sign, a.out_root)
+    if rows:
+        p = a.out / a.sign / "_summary.csv"
+        with open(p, "w", encoding="utf8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=N.SUMMARY_COLS)
+            w.writeheader(); w.writerows(rows)
+        print(f"bảng tóm tắt {len(rows)} run: {p}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--sign", required=True, choices=["pneumothorax", "pleural_effusion", "consolidation"])
@@ -66,6 +77,9 @@ def main():
     ap.add_argument("--images", type=Path, default=Path("data/raw/nih/images"))
     ap.add_argument("--cache", type=Path, default=Path("data/processed/nih_peds/x256.npz"))
     ap.add_argument("--runs", nargs="+", default=[])
+    ap.add_argument("--all", action="store_true", help="chấm mọi run có best.pt của --sign trong --out-root (bỏ qua run đã chấm, trừ khi --force)")
+    ap.add_argument("--match", default=None, help="với --all: chỉ các run có tên chứa chuỗi này (ví dụ _n100, a0_)")
+    ap.add_argument("--force", action="store_true", help="với --all: chấm lại cả run đã có kết quả")
     ap.add_argument("--out-root", type=Path, default=Path("outputs/exp1"), help="thư mục chứa <run>/best.pt")
     ap.add_argument("--scores-csv", type=Path, help="điểm có sẵn (cột image, score), bỏ qua torch")
     ap.add_argument("--only-available", action="store_true", help="CHẠY THỬ: bỏ ảnh chưa tải (không dùng cache x256; kết quả không có giá trị kết luận)")
@@ -73,8 +87,16 @@ def main():
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--out", type=Path, default=Path("outputs/nih"))
     a = ap.parse_args()
+    if a.all:
+        found = N.discover_runs(a.out_root, a.sign, a.match)
+        done = {p.stem for p in (a.out / a.sign).glob("*.json")} if not a.force else set()
+        a.runs = list(a.runs) + [r for r in found if r not in done and r not in a.runs]
+        print(f"--all: {len(found)} run của {a.sign} trong {a.out_root}; chấm mới {len(a.runs)}, bỏ qua {len(found) - len([r for r in a.runs if r in found])} đã có kết quả")
+        if not a.runs and not a.scores_csv:
+            _write_summary(a)
+            return
     if not a.runs and not a.scores_csv:
-        ap.error("cần --runs hoặc --scores-csv")
+        ap.error("cần --runs, --all hoặc --scores-csv")
     rows = N.select(N.read_manifest(a.manifest), a.sign, a.max_age)
     if a.only_available:
         rows = [r for r in rows if (a.images / r["image"]).exists()]
@@ -107,6 +129,7 @@ def main():
         (out / f"{run}.md").write_text(md, encoding="utf8")
         (out / f"{run}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf8")
         print(md)
+    _write_summary(a)
 
 
 if __name__ == "__main__":
