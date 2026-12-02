@@ -252,7 +252,11 @@ python scripts/run_suite.py configs/suites/p1_t3_effusion.yaml
 # chấm NIH nhi MỘT lệnh cho cả suite (run đã chấm bị bỏ qua; thêm --match _n100 để lọc, --force để chấm lại)
 python scripts/eval_nih.py --sign consolidation --all --out-root outputs/p1_t1
 python scripts/eval_nih.py --sign pleural_effusion --all --out-root outputs/p1_t3
+# tổng hợp theo quy tắc đăng ký trước (spec mục 5); chưa đủ 12 cặp thì ghi TẠM
+python scripts/summarize_p1_t1.py --out outputs/p1_t1/_summary_t1.md
+python scripts/summarize_p1_t3.py --out outputs/p1_t3/_summary_t3.md
 ```
+`summarize_p1_t1.py` in đường cong N (AUROC trung bình theo run, CI theo ảnh), Δ ghép cặp so với N = 10 theo fold, thật − null, điều kiện độc lập so với B0 (0,688), điều kiện dừng và phần NIH mô tả; `summarize_p1_t3.py` đọc `outputs/nih/pleural_effusion/<run>_predictions.csv` (CI theo bệnh nhân). Ngưỡng chép từ spec, không sửa sau khi thấy số.
 `eval_nih.py` ghi `outputs/nih/<dấu hiệu>/<run>.md` (AUROC gộp, gộp có trọng số tư thế, riêng PA, riêng AP; CI theo bệnh nhân) và `outputs/nih/<dấu hiệu>/_summary.csv` (một dòng mỗi run: arm, splits, fold, seed, N, AUROC gộp/PA/AP, số bệnh nhân dương PA/AP). Cần torch và ảnh NIH ở `data/raw/nih/images` (`fetch_nih_images.py --all` nếu chưa tải đủ); không có torch thì dùng `--scores-csv` (cột image, score). Khi chấm cả nhánh N sau này dùng `--out outputs/nih_N` để không đè kết quả Rm.
 
 ## Chia việc giữa các thành viên và gộp kết quả
@@ -279,10 +283,12 @@ python scripts/run_suite.py configs/suites/p1_t5_consolidation.yaml --dry-run
 python scripts/run_suite.py configs/suites/p1_t5_consolidation.yaml --only s_f0 j_f0 null_s_f0 s_dense_f0
 python scripts/run_suite.py configs/suites/p1_t5_consolidation.yaml
 # 4. AUROC trên NIH nhi (tuỳ chọn) và tổng hợp (C từ T1 ở outputs/p1_t1; không có thì bỏ phần so với C)
-python scripts/eval_nih.py --sign consolidation --runs <tên run> --out-root outputs/p1_t5
-python scripts/summarize_p1_t5.py --seg-dir outputs/p1_t5 --cls-dir outputs/p1_t1
+python scripts/eval_nih.py --sign consolidation --all --out-root outputs/p1_t5
+# C-CAM: pointing game của CAM của M1 (T1, N = tất cả) trên cùng 211 ảnh; cần ảnh VinDr (chỉ máy đã ký DUA)
+python scripts/cam_pointing.py --sign consolidation --all --match nall --out-root outputs/p1_t1 --out outputs/p1_t5/cam_pointing.csv
+python scripts/summarize_p1_t5.py --seg-dir outputs/p1_t5 --cls-dir outputs/p1_t1 --cam-csv outputs/p1_t5/cam_pointing.csv
 ```
-Chưa có: script Grad-CAM theo ảnh cho nhánh C-CAM (`--cam-csv` của `summarize_p1_t5.py`). Thời gian mỗi run T5 chưa đo với `SegDRR` (lệnh đo ở spec P1-T5 mục 3).
+`cam_pointing.py` chỉ chạy được sau khi T1 có run N = tất cả (`best.pt`); ra `cam_pointing.csv` (image_id, hit trung bình qua run) và `_per_run.csv`. Thời gian mỗi run T5 chưa đo với `SegDRR` (lệnh đo ở spec P1-T5 mục 3).
 
 ## Thêm nhánh N (P1-NEG: Rm so với N); chỉ chạy khi qua cổng ở spec P1-NEG mục 10
 Chỉ CT âm của N không trùng với Rm là mới (cache DRR của ca đã render không bị làm lại; cache không phụ thuộc fold hay nhánh). Mọi lệnh chạy ở gốc repo; `--root data/rex-drr`.

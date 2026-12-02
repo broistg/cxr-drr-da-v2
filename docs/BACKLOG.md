@@ -30,7 +30,6 @@ Nguồn: AnyCXR (arXiv 2512.17263v3; phân vùng 54 cấu trúc giải phẫu t�
 
 ## Việc hoãn sau 2026-12-02 (đề xuất, chưa làm)
 - **Tách huấn luyện khỏi chấm VinDr:** `--no-target-eval` cho `train_cls.py` và `eval_vindr.py --all` (như `eval_nih.py --all`), để máy không có ảnh VinDr vẫn huấn luyện được; chỉ có ý nghĩa khi nhóm cho phép chia sẻ cache DRR giữa các máy (D65).
-- **Script C-CAM theo ảnh** (`--cam-csv` của `summarize_p1_t5.py`) cho nhánh C-CAM của P1-T5.
 - **Siêu tham số `train_cls.py`:** chưa thử (run N = tất cả chọn epoch 2/60); cần đặc tả riêng trước khi chỉnh.
 - **Hỏi tác giả CT-RATE** về chia sẻ DRR phái sinh (`docs/DRR_SHARING.md`); chưa gửi.
 - **Đo thời gian một run T5** với `SegDRR` và dung lượng `imgcache` (ước ~2–4 GB).

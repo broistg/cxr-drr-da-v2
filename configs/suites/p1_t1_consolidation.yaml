@@ -1,7 +1,7 @@
 # P1-T1 (docs/specs/P1-T1-consolidation-ncurve.md): M1 (arm a0) theo N CT dương x 4 fold nguồn x 3 seed + null (nhãn xáo) ở N = 10, 200.
 # max-train-cases = số CT DƯƠNG (kèm số CT âm bằng nhau; yaml có roles). 'all' = không giới hạn. Đích: VinDr-PCXR, mọi ảnh (target-fold all).
-# Chạy: python scripts/run_suite.py configs/suites/p1_t1_consolidation.yaml --dry-run   (rồi bỏ --dry-run). 84 run; thời gian mỗi run chưa đo.
-# Đích NIH nhi: python scripts/eval_nih.py --sign consolidation --runs <tên run> (không cần crossfit).
+# Chạy: python scripts/run_suite.py configs/suites/p1_t1_consolidation.yaml --dry-run   (rồi bỏ --dry-run). 84 run; đo 2026-12-02: N = 10 ≈ 6,4 s/epoch, N = tất cả ≈ 54,2 s/epoch; dừng sớm patience 20; chia máy: --shard i/n (docs/ASSIGNMENTS.md).
+# Đích NIH nhi: python scripts/eval_nih.py --sign consolidation --all --out-root outputs/p1_t1 (không cần crossfit). Tổng hợp theo quy tắc đăng ký: python scripts/summarize_p1_t1.py
 name: p1_t1_consolidation
 description: 'P1-T1: đường cong N, đông đặc, nguồn ReX/CT-RATE (âm Rm)'
 defaults:

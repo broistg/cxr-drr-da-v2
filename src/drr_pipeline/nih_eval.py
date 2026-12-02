@@ -38,15 +38,11 @@ def weighted_auroc(y, s, w=None) -> float:
     order = np.argsort(s, kind="mergesort")
     s, y, w = s[order], y[order], w[order]
     # gom theo giá trị điểm (hoà): với mỗi nhóm, dương thắng mọi âm có điểm thấp hơn và hoà 0,5 với âm cùng điểm
-    uniq, start = np.unique(s, return_index=True)
-    neg_below = 0.0
-    total = 0.0
-    bounds = list(start) + [len(s)]
-    for a, b in zip(bounds[:-1], bounds[1:]):
-        gp = w[a:b][y[a:b] == 1].sum()
-        gn = w[a:b][y[a:b] == 0].sum()
-        total += gp * (neg_below + 0.5 * gn)
-        neg_below += gn
+    _, start = np.unique(s, return_index=True)
+    gp = np.add.reduceat(w * (y == 1), start)
+    gn = np.add.reduceat(w * (y == 0), start)
+    neg_below = np.cumsum(gn) - gn
+    total = float(np.sum(gp * (neg_below + 0.5 * gn)))
     return float(total / (wp * wn))
 
 

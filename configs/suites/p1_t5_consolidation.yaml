@@ -1,6 +1,6 @@
 # P1-T5 (docs/specs/P1-T5-localization-multitask.md): U-Net phân vùng đông đặc trên DRR: s (chỉ mask), j (đa nhiệm), null_s (mask hoán vị) x 4 fold nguồn x 3 seed = 36 run, cộng nhánh phụ S-dense (s với --dense-hu -300) x 4 x 3 = 12 run (spec mục 3, đăng ký 2026-12-01): 48 run.
 # C (phân loại M1) và C-CAM dùng lại kết quả T1 (configs/suites/p1_t1_consolidation.yaml, N = tất cả); không chạy lại ở đây.
-# Chạy: python scripts/run_suite.py configs/suites/p1_t5_consolidation.yaml --dry-run   (rồi bỏ --dry-run). Thời gian mỗi run chưa đo; train_seg.py chưa chạy trên GPU thật.
+# Chạy: python scripts/run_suite.py configs/suites/p1_t5_consolidation.yaml --dry-run   (rồi bỏ --dry-run). Thời gian mỗi run T5 chưa đo với SegDRR (smoke đã chạy thông trên GPU); dừng sớm patience 20; chia máy: --shard i/n.
 # Đích VinDr-PCXR chấm mọi ảnh (không dùng nhãn đích khi huấn luyện); NIH nhi: python scripts/eval_nih.py --sign consolidation --runs <tên run> --out-root outputs/p1_t5
 name: p1_t5_consolidation
 description: 'P1-T5: định vị đông đặc, U-Net trên DRR, đơn nhiệm so với đa nhiệm (âm Rm)'
