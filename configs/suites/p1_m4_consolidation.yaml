@@ -1,0 +1,66 @@
+# P1-M4 (docs/specs/P1-M4-adabn-consolidation.md): Thích nghi miền không nhãn đích bằng AdaBN cho đông đặc:
+#   - M4: AdaBN          x 4 fold nguồn x 5 fold đích cross-fit x 3 seed = 60 run
+#   - Null-M4 (nhãn xáo) x 4 fold nguồn x 5 fold đích cross-fit x 1 seed = 20 run (>= 12 run theo PROTOCOL)
+# Tổng: 80 run. M1 đối chiếu lấy từ test_no_adabn của M4 và outputs/p1_t1 (nall_f0..f3).
+# LƯU Ý: CẤM dùng --target-fold all khi bật AdaBN (tránh rò rỉ pool đích không nhãn).
+# Kiểm tra trước khi chạy: python scripts/run_suite.py configs/suites/p1_m4_consolidation.yaml --dry-run
+# Chia máy: python scripts/run_suite.py configs/suites/p1_m4_consolidation.yaml --shard i/n
+name: p1_m4_consolidation
+description: 'P1-M4: M4 (AdaBN) trên đông đặc, đích VinDr-PCXR cross-fit 5 fold (âm Rm)'
+defaults:
+  patience: 20
+  arm: a0
+  sign: consolidation
+  profile: moderate
+  views: [ap]
+  select: source_val
+  splits: data/processed/source_splits/consolidation_Rm.yaml
+  drr-out: data/processed/drr/consolidation
+  crossfit: data/processed/vindr_pcxr/crossfit.csv
+  out-dir: outputs/p1_m4
+seeds: [0, 1, 2]
+variants:
+# ---- M4: M1 + AdaBN (60 run: 4 fold nguồn x 5 fold đích x 3 seed) ----
+- {name: m4_f0_cf0, args: {val-fold: 0, target-fold: 0, adabn: true}}
+- {name: m4_f0_cf1, args: {val-fold: 0, target-fold: 1, adabn: true}}
+- {name: m4_f0_cf2, args: {val-fold: 0, target-fold: 2, adabn: true}}
+- {name: m4_f0_cf3, args: {val-fold: 0, target-fold: 3, adabn: true}}
+- {name: m4_f0_cf4, args: {val-fold: 0, target-fold: 4, adabn: true}}
+- {name: m4_f1_cf0, args: {val-fold: 1, target-fold: 0, adabn: true}}
+- {name: m4_f1_cf1, args: {val-fold: 1, target-fold: 1, adabn: true}}
+- {name: m4_f1_cf2, args: {val-fold: 1, target-fold: 2, adabn: true}}
+- {name: m4_f1_cf3, args: {val-fold: 1, target-fold: 3, adabn: true}}
+- {name: m4_f1_cf4, args: {val-fold: 1, target-fold: 4, adabn: true}}
+- {name: m4_f2_cf0, args: {val-fold: 2, target-fold: 0, adabn: true}}
+- {name: m4_f2_cf1, args: {val-fold: 2, target-fold: 1, adabn: true}}
+- {name: m4_f2_cf2, args: {val-fold: 2, target-fold: 2, adabn: true}}
+- {name: m4_f2_cf3, args: {val-fold: 2, target-fold: 3, adabn: true}}
+- {name: m4_f2_cf4, args: {val-fold: 2, target-fold: 4, adabn: true}}
+- {name: m4_f3_cf0, args: {val-fold: 3, target-fold: 0, adabn: true}}
+- {name: m4_f3_cf1, args: {val-fold: 3, target-fold: 1, adabn: true}}
+- {name: m4_f3_cf2, args: {val-fold: 3, target-fold: 2, adabn: true}}
+- {name: m4_f3_cf3, args: {val-fold: 3, target-fold: 3, adabn: true}}
+- {name: m4_f3_cf4, args: {val-fold: 3, target-fold: 4, adabn: true}}
+
+# ---- Null-M4: nhãn xáo + AdaBN (20 run: 4 fold nguồn x 5 fold đích x seed 0) ----
+- {name: null_m4_f0_cf0, seeds: [0], args: {val-fold: 0, target-fold: 0, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f0_cf1, seeds: [0], args: {val-fold: 0, target-fold: 1, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f0_cf2, seeds: [0], args: {val-fold: 0, target-fold: 2, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f0_cf3, seeds: [0], args: {val-fold: 0, target-fold: 3, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f0_cf4, seeds: [0], args: {val-fold: 0, target-fold: 4, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f1_cf0, seeds: [0], args: {val-fold: 1, target-fold: 0, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f1_cf1, seeds: [0], args: {val-fold: 1, target-fold: 1, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f1_cf2, seeds: [0], args: {val-fold: 1, target-fold: 2, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f1_cf3, seeds: [0], args: {val-fold: 1, target-fold: 3, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f1_cf4, seeds: [0], args: {val-fold: 1, target-fold: 4, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f2_cf0, seeds: [0], args: {val-fold: 2, target-fold: 0, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f2_cf1, seeds: [0], args: {val-fold: 2, target-fold: 1, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f2_cf2, seeds: [0], args: {val-fold: 2, target-fold: 2, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f2_cf3, seeds: [0], args: {val-fold: 2, target-fold: 3, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f2_cf4, seeds: [0], args: {val-fold: 2, target-fold: 4, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f3_cf0, seeds: [0], args: {val-fold: 3, target-fold: 0, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f3_cf1, seeds: [0], args: {val-fold: 3, target-fold: 1, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f3_cf2, seeds: [0], args: {val-fold: 3, target-fold: 2, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f3_cf3, seeds: [0], args: {val-fold: 3, target-fold: 3, adabn: true, shuffle-labels: true}}
+- {name: null_m4_f3_cf4, seeds: [0], args: {val-fold: 3, target-fold: 4, adabn: true, shuffle-labels: true}}
+summary: false
