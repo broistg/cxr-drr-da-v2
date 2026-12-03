@@ -44,10 +44,30 @@ Thêm CT nguồn đa dạng (ReX nhóm 2b) có làm tăng AUROC phát hiện đ�
 - **Đã làm trong mã (2026-11-25):** `--max-train-cases` với yaml có `roles` là số CT DƯƠNG, kèm số CT âm bằng nhau, giữ cặp Rm nếu yaml có `pairs` và không bao giờ lấy ca ở fold validation (`train_data.subset_train_cases`; tập lồng nhau theo N khi cùng seed); `make_source_folds.py` ghi `pairs` (yaml Rm cũ: `--pairs-only`, xem RUNBOOK); `train_cls.py --target-fold all` chấm mọi ảnh đích cho M1/null (ngưỡng độ nhạy tại độ đặc hiệu 90% chọn trên một phần của chính tập chấm nên hơi lạc quan; AUROC/AP không bị ảnh hưởng); `eval_nih.py` + `nih_eval.py` cho NIH nhi; suite `configs/suites/p1_t1_consolidation.yaml` (84 run); `scripts/summarize_p1_t1.py` (2026-12-03) áp mục 5 lên kết quả: Δ N=200 − N=10 ghép cặp theo fold/seed (CI theo ảnh), ≥ 3/4 fold, thật − null, điều kiện độc lập và điều kiện dừng; ngưỡng chép từ spec, không sửa sau khi thấy số; thiếu run thì ghi TẠM.
 - **Còn thiếu trước khi chạy cả suite** (cập nhật 2026-12-02): (1) đã có hai run thử trên GPU thật (N = 10 và N = tất cả, fold 0, seed 0) và đã chấm NIH nhi qua `eval_nih.py` đường torch; chỉ là kiểm kỹ thuật, các số chưa dùng để kết luận (một run N = tất cả chọn epoch 2/60, siêu tham số chưa thử); (2) `run_rex_stream.py` cho 522 CT dương và ca âm Rm (nếu cache chưa đủ); (4) QC mắt ≥ 20 ca DRR.
 
-## 7. Kết quả (điền sau khi chạy)
-Suite/REPORT: ___  Số run: ___  Ngày chạy: ___
+## 7. Kết quả (điền 2026-12-03)
+Suite `configs/suites/p1_t1_consolidation.yaml`, 84 run (7 ô x 12 cặp fold x seed), chạy đủ trên một máy, cấu hình mặc định (`patience 20`). Tổng hợp: `scripts/summarize_p1_t1.py` (`outputs/p1_t1/_summary_t1.md`), NIH: `eval_nih.py --all`. CI VinDr bootstrap theo ảnh (1000 lần) nên KHÔNG tính dao động giữa run (SD giữa run 0,04–0,06).
 
-## 8. Kết luận và quyết định
-Theo mục 5; liên kết mục `D-xx` trong `docs/DECISIONS.md`.
+| N | AUROC VinDr [CI95] | AP | epoch chọn (TB) | Δ so với N=10 [CI95 theo ảnh] | AUROC NIH trọng số (PA) |
+|---|---|---|---|---|---|
+| 10 | 0,590 [0,564; 0,616] | 0,052 | 9,8 | | 0,577 (0,591) |
+| 30 | 0,601 [0,578; 0,625] | 0,054 | 14,0 | +0,011 [−0,002; +0,024] | 0,602 (0,613) |
+| 100 | 0,575 [0,551; 0,599] | 0,049 | 15,2 | −0,015 [−0,037; +0,005] | 0,587 (0,640) |
+| 200 | 0,551 [0,527; 0,576] | 0,045 | 13,9 | −0,039 [−0,067; −0,012] | 0,594 (0,666) |
+| tất cả | 0,615 [0,588; 0,642] | 0,068 | 2,8 | +0,025 [+0,004; +0,046] | 0,639 (0,701) |
+| null N=10 | 0,504 [0,492; 0,518] | 0,038 | | | 0,528 (0,491) |
+| null N=200 | 0,528 [0,515; 0,541] | 0,043 | | | 0,553 (0,548) |
+
+Thật − null: N=10 +0,086 [+0,061; +0,108]; N=200 +0,023 [−0,007; +0,055]. Số fold có Δ(200 − 10) ≥ +0,03: 0/4. Tầng PA của NIH có ≥ 48 bệnh nhân dương.
+Thống kê mô tả ở mức run, tính sau khi thấy kết quả từ `_summary.csv` của NIH (không đổi kết luận): Δ AUROC PA (N=200 − 10) = +0,075 (11/12 cặp dương), (tất cả − 10) = +0,110 (12/12); AUROC trọng số (200 − 10) = +0,016 (7/12). AUROC NIH chưa trọng số của null dao động 0,37–0,71 (SD 0,10), trong khi chỉ số trọng số 0,43–0,60: điểm số lẫn với tư thế, nên chỉ đọc chỉ số trọng số và theo tầng.
+Mức run trên VinDr (mô tả, `summarize_p1_t1.py` bản 2026-12-03; trung bình ± SE [CI bootstrap theo run], số cặp dương): Δ(200 − 10) −0,039 ± 0,016 [−0,067; −0,006], 2/12; Δ(30 − 10) +0,011 ± 0,010, 9/12; Δ(100 − 10) −0,015 ± 0,017, 8/12; Δ(tất cả − 10) +0,025 ± 0,015 [−0,004; +0,052], 9/12; thật − null N=10 +0,086 ± 0,014 [+0,058; +0,110], 11/12; N=200 +0,023 ± 0,021 [−0,015; +0,064], 8/12.
+
+## 8. Kết luận và quyết định (2026-12-03; theo mục 5, ngưỡng không đổi)
+- **Đường cong N: không kết luận.** Δ(200 − 10) = −0,039 không đạt ≥ +0,03 (0/4 fold), và CI theo ảnh nằm dưới 0 nên cũng không thoả định nghĩa "bão hoà" (cần CI chứa 0). Hành động đăng ký cho trường hợp này: thêm seed (3 → 5) trước khi đọc lại. Đường cong không đơn điệu (0,590; 0,601; 0,575; 0,551; 0,615); trong bằng chứng này không có cơ sở nói thêm CT làm tăng AUROC trên VinDr.
+- **Điều kiện độc lập (DRR học được tổn thương): không đạt.** AUROC(N = tất cả) 0,615 < 0,688 (cận trên B0 crossfit). Điều kiện dừng (b) không kích hoạt (null 0,504 và 0,528).
+- **NIH nhi (xác nhận):** tầng PA đủ bệnh nhân (≥ 30) nhưng chiều Δ(200 − 10) ngược VinDr, nên "không xác nhận". AUROC trọng số N=tất cả 0,639 chưa vượt B0 metadata của NIH (0,672; cận trên 0,708).
+- **Mức run (mô tả):** kết quả tiêu cực ở N=200 vững khi tính cả dao động giữa run (2/12 cặp dương, CI theo run vẫn dưới 0); lợi ích của N=tất cả so với N=10 thì không vững (CI theo run chứa 0, 9/12 cặp dương); thật − null ở N=200 không phân biệt được với 0.
+- **QC mắt (điều kiện dừng a):** Claude xem hai bảng ảnh 2026-12-03 (12 DRR dương, 12 DRR âm, 6 ảnh VinDr thật mỗi dấu hiệu): không thấy lỗi lật trái–phải hay trước/sau (vòm gan bên trái ảnh, hơi dạ dày/ruột bên phải như ảnh thật), nhưng nhiều viền mask không có vùng tăng đậm độ nhìn thấy (đã biết ở D64) và đây không phải xác nhận của nhóm hay bác sĩ; DRR khác ảnh VinDr thật rõ về khung hình (thấy cả vú, cánh tay, bụng trên) và độ tương phản xương sườn. Nhóm/bác sĩ cần xác nhận.
+- **Chưa kiểm:** giả thuyết (chưa kiểm) rằng mask ReX nhạt (D64) và hộp VinDr nhỏ làm tín hiệu yếu; giả thuyết NIH nhi lớn tuổi gần người lớn hơn VinDr (trung vị 1 tuổi).
+- Quyết định về thêm seed và hướng tiếp: nhóm. Ghi nhận ở `docs/DECISIONS.md` D66.
 
 **Bổ sung 2026-12-02 (trước khi chạy suite): dừng sớm.** Mỗi run dừng khi chỉ tiêu chọn checkpoint (AUROC `source_val`) không cải thiện **20 epoch liên tiếp** (`--patience 20`, mặc định trong suite); tối đa vẫn 60 epoch. Lý do: run `nall_f0` (seed 0) chọn epoch 2/60 và run N = 10 chọn epoch 16/60 theo `source_val`; thời gian đo được 54,2 s/epoch (N = tất cả) và 6,4 s/epoch (N = 10). Quỹ đạo đến lúc dừng giống hệt run 60 epoch (lịch cosine tính theo 60 epoch), nên checkpoint chọn chỉ khác khi có đỉnh muộn sau 20 epoch không cải thiện (ví dụ khi tốc độ học giảm cuối lịch). Quy tắc chọn, ngưỡng và điều kiện dừng của đặc tả không đổi. Các run đã chạy trước bổ sung (đủ 60 epoch, không dừng sớm) được giữ; `metrics.json` ghi `args.patience` (null nếu không dừng sớm) và `epochs_run`.

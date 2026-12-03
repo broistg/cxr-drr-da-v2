@@ -57,6 +57,19 @@ def bootstrap(stat: Callable[[np.ndarray], float], size: int, n: int = 1000, see
     return {"point": point, "lo": float(np.quantile(vals, alpha / 2)), "hi": float(np.quantile(vals, 1 - alpha / 2)), "n_valid": len(vals)}
 
 
+def run_level(diffs, n_boot: int = 5000, seed: int = 0) -> Dict[str, float]:
+    """Thống kê MÔ TẢ ở mức run cho các hiệu ghép cặp (fold, seed): trung bình, SE, CI bootstrap theo run và số cặp dương. Khác CI theo ảnh/bệnh nhân
+    ở chỗ tính cả dao động giữa các run huấn luyện; KHÔNG dùng để đổi kết luận đăng ký trước (spec chỉ định CI ghép cặp theo mẫu đánh giá)."""
+    d = np.asarray(diffs, dtype=float)
+    n = len(d)
+    if n < 2:
+        return {"n": n, "mean": float(d.mean()) if n else float("nan"), "se": float("nan"), "lo": float("nan"), "hi": float("nan"), "n_pos": int((d > 0).sum())}
+    rng = np.random.default_rng(seed)
+    bs = np.array([rng.choice(d, n).mean() for _ in range(n_boot)])
+    return {"n": n, "mean": float(d.mean()), "se": float(d.std(ddof=1) / np.sqrt(n)), "lo": float(np.quantile(bs, 0.025)),
+            "hi": float(np.quantile(bs, 0.975)), "n_pos": int((d > 0).sum())}
+
+
 def _mean_stat(metric, y, S, aux=None):
     """stat(idx) = trung bình theo run của metric trên mẫu idx."""
     def f(idx):
@@ -187,7 +200,8 @@ def t1_analysis(runs: Sequence[dict], loader: Callable[[dict], tuple] = lambda r
             ix = [i for i, k in enumerate(keys) if k[0] == f]
             per_fold[f] = float(np.mean([Mx.auroc(y, A[i]) - Mx.auroc(y, B[i]) for i in ix]))
         out["deltas"].append({"n": n, "n_pairs": len(keys), "diff": d["point"], "lo": d["lo"], "hi": d["hi"], "per_fold": per_fold,
-                              "folds_ge": int(sum(v >= delta_min for v in per_fold.values())), "n_folds": len(folds)})
+                              "folds_ge": int(sum(v >= delta_min for v in per_fold.values())), "n_folds": len(folds),
+                              "run_level": run_level([Mx.auroc(y, a) - Mx.auroc(y, b) for a, b in zip(A, B)])})
     for n in null_ns:
         r_, z_ = cell(runs, n, False), cell(runs, n, True)
         keys = matched(r_, z_)
@@ -197,7 +211,8 @@ def t1_analysis(runs: Sequence[dict], loader: Callable[[dict], tuple] = lambda r
         _, Z = st.stack(z_, keys)
         stat = lambda idx: float(np.mean([Mx.auroc(y[idx], s[idx]) for s in A]) - np.mean([Mx.auroc(y[idx], s[idx]) for s in Z]))  # noqa: E731
         d = bootstrap(stat, len(y), n_boot, seed)
-        out["paired_null"].append({"n": n, "n_pairs": len(keys), "diff": d["point"], "lo": d["lo"], "hi": d["hi"]})
+        out["paired_null"].append({"n": n, "n_pairs": len(keys), "diff": d["point"], "lo": d["lo"], "hi": d["hi"],
+                                   "run_level": run_level([Mx.auroc(y, a) - Mx.auroc(y, z) for a, z in zip(A, Z)])})
     out["verdict"] = t1_verdict(out, b0_upper, delta_min)
     return out
 
@@ -287,13 +302,15 @@ def t1_markdown(res: dict, nih_rows: Optional[list] = None) -> str:
     for c in res["curve"]:
         L.append(f"| {c['n']} | {'null' if c['null'] else 'thật'} | {c['n_runs']} | {c['auroc']:.3f} [{c['lo']:.3f}, {c['hi']:.3f}] | "
                  f"{c['sd_runs']:.3f} | {c['ap']:.3f} | {_f(c['sens_spec90'])} | {_f(c['best_epoch_mean'], 1)} | {_f(c['epochs_run_mean'], 1)} |")
-    L += ["", "## Δ AUROC so với N = 10 (ghép cặp theo fold, seed)", "", "| N | cặp | Δ [CI95] | Δ theo fold | fold có Δ ≥ +0,03 |", "|---|---|---|---|---|"]
+    L += ["", "## Δ AUROC so với N = 10 (ghép cặp theo fold, seed)", "",
+          "CI95 theo ảnh là CI của quy tắc đăng ký (chỉ tính lấy mẫu ảnh đánh giá). Cột 'mức run' tính cả dao động giữa các run (mô tả, không đổi kết luận).", "",
+          "| N | cặp | Δ [CI95 theo ảnh] | mức run: TB ± SE [CI95], cặp dương | Δ theo fold | fold có Δ ≥ +0,03 |", "|---|---|---|---|---|---|"]
     for d in res["deltas"]:
         pf = ", ".join(f"f{k}: {x:+.3f}" for k, x in sorted(d["per_fold"].items()))
-        L.append(f"| {d['n']} | {d['n_pairs']} | {d['diff']:+.3f} [{d['lo']:+.3f}, {d['hi']:+.3f}] | {pf} | {d['folds_ge']}/{d['n_folds']} |")
-    L += ["", "## Thật − null (ghép cặp)", "", "| N | cặp | thật − null [CI95] |", "|---|---|---|"]
+        L.append(f"| {d['n']} | {d['n_pairs']} | {d['diff']:+.3f} [{d['lo']:+.3f}, {d['hi']:+.3f}] | {_rl(d.get('run_level'))} | {pf} | {d['folds_ge']}/{d['n_folds']} |")
+    L += ["", "## Thật − null (ghép cặp)", "", "| N | cặp | thật − null [CI95 theo ảnh] | mức run: TB ± SE [CI95], cặp dương |", "|---|---|---|---|"]
     for d in res["paired_null"]:
-        L.append(f"| {d['n']} | {d['n_pairs']} | {d['diff']:+.3f} [{d['lo']:+.3f}, {d['hi']:+.3f}] |")
+        L.append(f"| {d['n']} | {d['n_pairs']} | {d['diff']:+.3f} [{d['lo']:+.3f}, {d['hi']:+.3f}] | {_rl(d.get('run_level'))} |")
     L += ["", "## Kết luận theo quy tắc đăng ký trước", "",
           f"- **{'[TẠM, chưa đủ 12 cặp] ' if v['provisional'] else ''}{v['status']}**"]
     L += [f"- {n}" for n in v["notes"]] + [f"- **{s}**" for s in v["stops"]]
@@ -309,6 +326,12 @@ def t1_markdown(res: dict, nih_rows: Optional[list] = None) -> str:
                      f"{r['auroc_PA']:.3f} | {r['auroc_AP']:.3f} | {r['pa_pos_patients']} |")
         L += ["", f"- {nih_confirmation(res, nih_rows)}"]
     return "\n".join(L) + "\n"
+
+
+def _rl(r):
+    if not r:
+        return "-"
+    return f"{r['mean']:+.3f} ± {_f(r['se'])} [{r['lo']:+.3f}, {r['hi']:+.3f}], {r['n_pos']}/{r['n']}"
 
 
 def _f(x, d=3):
@@ -389,7 +412,9 @@ def t3_analysis(runs: Sequence[dict], nih_dir, n_boot: int = 1000, seed: int = 0
             d = bootstrap(lambda idx: float(np.mean([met(y[idx], s[idx], v[idx]) for s in A]) - np.mean([met(y[idx], s[idx], v[idx]) for s in Z])),
                           len(y), n_boot, seed, groups=p)
             zper = np.array([met(y, s, v) for s in Z])
-            out["paired_null"][key] = {"n_pairs": len(keys_n), "diff": d["point"], "lo": d["lo"], "hi": d["hi"], "null_mean": float(zper.mean())}
+            rper = [met(y, s, v) for s in A]
+            out["paired_null"][key] = {"n_pairs": len(keys_n), "diff": d["point"], "lo": d["lo"], "hi": d["hi"], "null_mean": float(zper.mean()),
+                                       "run_level": run_level(np.array(rper) - zper)}
     out["verdict"] = t3_verdict(out, b0_upper, b0_lower)
     return out
 
@@ -441,9 +466,9 @@ def t3_markdown(res: dict) -> str:
     c = res["counts"]
     L += ["", f"Bệnh nhân dương: tất cả {c['all']['pos_patients']}, PA {c['PA']['pos_patients']}, AP {c['AP']['pos_patients']}.", ""]
     if res["paired_null"]:
-        L += ["| thật − null (ghép cặp) | cặp | Δ [CI95] | AUROC null |", "|---|---|---|---|"]
+        L += ["| thật − null (ghép cặp) | cặp | Δ [CI95 theo bệnh nhân] | mức run: TB ± SE [CI95], cặp dương (mô tả) | AUROC null |", "|---|---|---|---|---|"]
         for k, d in res["paired_null"].items():
-            L.append(f"| {names[k]} | {d['n_pairs']} | {d['diff']:+.3f} [{_f(d['lo'])}, {_f(d['hi'])}] | {d['null_mean']:.3f} |")
+            L.append(f"| {names[k]} | {d['n_pairs']} | {d['diff']:+.3f} [{_f(d['lo'])}, {_f(d['hi'])}] | {_rl(d.get('run_level'))} | {d['null_mean']:.3f} |")
         L.append("")
     L += ["## Kết luận theo quy tắc đăng ký trước", "", f"- **{'[TẠM, chưa đủ 12 cặp] ' if v['provisional'] else ''}{v['status']}**"]
     L += [f"- **{f}**" for f in v["flags"]] + [f"- {n}" for n in v["notes"]]

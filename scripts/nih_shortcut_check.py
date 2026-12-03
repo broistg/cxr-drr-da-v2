@@ -11,7 +11,10 @@ import argparse
 import csv
 from pathlib import Path
 
+import sys
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 SIGNS = ["pneumothorax", "pleural_effusion", "consolidation"]
 SETS = {"tuổi": ["age", "age2"], "tuổi+giới": ["age", "age2", "female"], "tuổi+giới+tư thế": ["age", "age2", "female", "ap"]}
@@ -58,6 +61,39 @@ def patient_bootstrap(y, s, pids, n=1000, seed=0):
     return float(np.percentile(out, 2.5)), float(np.percentile(out, 97.5))
 
 
+def weighted_auc(y, s, views):
+    """AUROC có trọng số tư thế (cùng chỉ số chính của T1/T3: ca âm được đánh trọng số để tỉ lệ AP/PA bằng ca dương)."""
+    from drr_pipeline import nih_eval as NE
+    return NE.weighted_auroc(y.astype(int), s, NE.view_weights(views, y.astype(int)))
+
+
+def patient_bootstrap_weighted(y, s, pids, views, n=1000, seed=0):
+    rng = np.random.default_rng(seed)
+    uniq = np.unique(pids)
+    idx = {p: np.where(pids == p)[0] for p in uniq}
+    out = []
+    for _ in range(n):
+        pick = np.concatenate([idx[p] for p in rng.choice(uniq, len(uniq))])
+        if 0 < y[pick].sum() < len(pick):
+            out.append(weighted_auc(y[pick], s[pick], views[pick]))
+    return float(np.percentile(out, 2.5)), float(np.percentile(out, 97.5))
+
+
+def analyse_weighted(rows, sign, cols, n_boot=1000):
+    """Như ``analyse`` nhưng AUROC có trọng số tư thế (bộ đoán chỉ dựa tư thế phải ra ~0,5 theo cấu tạo)."""
+    sub = [r for r in rows if r[sign] in ("positive", "negative")]
+    if not any(r[sign] == "positive" for r in sub) or not any(r[sign] == "negative" for r in sub):
+        return None
+    y = np.array([1.0 if r[sign] == "positive" else 0.0 for r in sub])
+    X = np.array([[r[c] for c in cols] for r in sub])
+    folds = np.array([r["fold"] for r in sub])
+    pids = np.array([r["patient_id"] for r in sub])
+    views = np.array([r["view"] for r in sub])
+    s = oof_scores(X, y, folds)
+    lo, hi = patient_bootstrap_weighted(y, s, pids, views, n_boot)
+    return weighted_auc(y, s, views), lo, hi
+
+
 def analyse(rows, sign, cols, n_boot=1000):
     sub = [r for r in rows if r[sign] in ("positive", "negative")]
     if not any(r[sign] == "positive" for r in sub) or not any(r[sign] == "negative" for r in sub):
@@ -89,6 +125,13 @@ def main():
                 continue
             auc, lo, hi, p, n = res
             L.append(f"| {sg} | {name} | {auc:.3f} [{lo:.3f}, {hi:.3f}] | {p} | {n} |")
+    L += ["", "## B0 metadata có trọng số tư thế (cùng chỉ số chính của T1/T3; thêm 2026-12-03, sau khi thấy kết quả T1/T3)", "",
+          "Cùng điểm dự đoán ngoài fold như bảng trên; AUROC đánh trọng số ca âm theo tư thế. Bộ đoán chỉ dựa tư thế phải ra ~0,5 theo cấu tạo.", "",
+          "| dấu hiệu | đặc trưng | AUROC có trọng số [CI95] |", "|---|---|---|"]
+    for sg in SIGNS:
+        for name, cols in SETS.items():
+            res = analyse_weighted(rows, sg, cols, a.boot)
+            L.append(f"| {sg} | {name} | " + (f"{res[0]:.3f} [{res[1]:.3f}, {res[2]:.3f}] |" if res else "không đủ ca dương/âm |"))
     L += ["", "Tỉ lệ ảnh AP theo nhóm (nếu dương lệch AP so với âm, tư thế là đường tắt):", "",
           "| dấu hiệu | AP trong dương | AP trong âm |", "|---|---|---|"]
     for sg in SIGNS:

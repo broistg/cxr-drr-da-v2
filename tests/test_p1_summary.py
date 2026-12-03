@@ -182,3 +182,21 @@ def test_nih_t1_cells_reads_jsons(tmp_path):
                                                           "counts": {"PA": {"pos_patients": 35}}}), encoding="utf8")
     rows = S.nih_t1_cells(runs, tmp_path)
     assert rows[0]["n_runs"] == 2 and rows[0]["auroc_weighted"] == pytest.approx(0.65) and rows[0]["pa_pos_patients"] == 35
+
+
+def test_run_level_stats():
+    r = S.run_level([0.1, 0.2, 0.3, -0.1])
+    assert r["n"] == 4 and r["n_pos"] == 3 and r["mean"] == pytest.approx(0.125) and r["lo"] < r["mean"] < r["hi"] and r["se"] > 0
+    assert np.isnan(S.run_level([0.1])["se"])
+
+
+def test_run_level_reported_in_t1_and_t3_without_changing_verdict(tmp_path):
+    _make_t1(tmp_path / "a", {(10, False): 0.2, (200, False): 1.2, (10, True): 0.0, (200, True): 0.0})
+    res = S.t1_analysis(S.discover(tmp_path / "a", "consolidation"), n_boot=60)
+    d = next(d for d in res["deltas"] if d["n"] == 200)
+    assert d["run_level"]["n"] == 12 and d["run_level"]["n_pos"] >= 11
+    assert "mức run" in S.t1_markdown(res) and res["verdict"]["status"] == "CT thêm có ích"
+    runs = _make_t3(tmp_path / "b", 1.5, 1.5)
+    r3 = S.t3_analysis(runs, tmp_path / "b" / "nih", n_boot=40)
+    assert r3["paired_null"]["auroc_weighted"]["run_level"]["n_pos"] == 12
+    assert "mức run" in S.t3_markdown(r3)

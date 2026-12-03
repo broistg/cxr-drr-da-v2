@@ -256,6 +256,8 @@ python scripts/eval_nih.py --sign pleural_effusion --all --out-root outputs/p1_t
 python scripts/summarize_p1_t1.py --out outputs/p1_t1/_summary_t1.md
 python scripts/summarize_p1_t3.py --out outputs/p1_t3/_summary_t3.md
 ```
+Các bảng tổng hợp có thêm cột "mức run" (trung bình ± SE, CI bootstrap theo run, số cặp dương; mô tả, không đổi kết luận đăng ký). B0 metadata trọng số tư thế cho NIH nhi: `python scripts/nih_shortcut_check.py` (thêm bảng "B0 metadata có trọng số tư thế" vào `outputs/eda/nih_shortcut.md`).
+
 `summarize_p1_t1.py` in đường cong N (AUROC trung bình theo run, CI theo ảnh), Δ ghép cặp so với N = 10 theo fold, thật − null, điều kiện độc lập so với B0 (0,688), điều kiện dừng và phần NIH mô tả; `summarize_p1_t3.py` đọc `outputs/nih/pleural_effusion/<run>_predictions.csv` (CI theo bệnh nhân). Ngưỡng chép từ spec, không sửa sau khi thấy số.
 `eval_nih.py` ghi `outputs/nih/<dấu hiệu>/<run>.md` (AUROC gộp, gộp có trọng số tư thế, riêng PA, riêng AP; CI theo bệnh nhân) và `outputs/nih/<dấu hiệu>/_summary.csv` (một dòng mỗi run: arm, splits, fold, seed, N, AUROC gộp/PA/AP, số bệnh nhân dương PA/AP). Cần torch và ảnh NIH ở `data/raw/nih/images` (`fetch_nih_images.py --all` nếu chưa tải đủ); không có torch thì dùng `--scores-csv` (cột image, score). Khi chấm cả nhánh N sau này dùng `--out outputs/nih_N` để không đè kết quả Rm.
 
