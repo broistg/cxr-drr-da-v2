@@ -15,9 +15,9 @@ app với modal 1.7.0 và chạy thử `train_cls.py` trên CPU với dữ liệ
 ```
 pip install -e ".[cloud]"          # cài modal
 modal setup                        # đăng nhập trình duyệt; token lưu ở ~/.modal.toml (không gửi cho ai)
-modal secret create huggingface HF_TOKEN=<token HF đọc được repo private hk261-cxr-drr/drr-cache>
+modal secret create huggingface HF_TOKEN=<token HF đọc được repo private cxr-drr-capstone/drr-cache>
 ```
-Token HF: tạo ở https://huggingface.co/settings/tokens, loại "Read" (hoặc fine-grained có quyền đọc repo của tổ chức `hk261-cxr-drr`).
+Token HF: tạo ở https://huggingface.co/settings/tokens, loại "Read" (hoặc fine-grained có quyền đọc repo của tổ chức `cxr-drr-capstone`).
 Token đăng nhập kiểu OAuth của `hf auth login` có thể không thấy repo private của tổ chức (trả 404).
 
 ## 2. Dữ liệu lên Volume

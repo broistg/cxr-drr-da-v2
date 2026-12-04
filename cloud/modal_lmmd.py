@@ -30,7 +30,7 @@ import modal
 REPO = Path(__file__).resolve().parents[1]
 APP_NAME = "cxr-drr-lmmd"
 DATA_VOL, OUT_VOL = "cxr-drr-data", "cxr-drr-outputs"
-HF_REPO = os.environ.get("LMMD_HF_REPO", "hk261-cxr-drr/drr-cache")
+HF_REPO = os.environ.get("LMMD_HF_REPO", "cxr-drr-capstone/drr-cache")
 GPU = os.environ.get("LMMD_GPU", "L4")
 MAX_PAR = int(os.environ.get("LMMD_MAX_PAR", "8"))
 HF_SECRET = "huggingface"                     # modal secret create huggingface HF_TOKEN=<token đọc được repo private>

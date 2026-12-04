@@ -16,21 +16,21 @@ Mục đích: một người (máy lab) tải CT và sinh DRR một lần; mọi
 - Cache dự kiến ~20–25 GB cho Rm (1.789 ca; ~12 MB mỗi ca mỗi dấu hiệu) và ~30 GB nếu thêm N: vừa gói miễn phí. Bố cục `<dấu hiệu>/cache/<profile>/<view>/` có vài nghìn tệp mỗi thư mục (dưới 10 nghìn). Nếu thêm profile/view mới thì tính lại.
 
 ## 3. Tên tổ chức đề xuất
-Tổ chức: **`hk261-cxr-drr`**; repo dataset: **`hk261-cxr-drr/drr-cache`** (private). Phương án dự phòng nếu tên bị trùng: `bk-cxr-drr-da`, `cxr-drr-capstone`. Tôi chưa xác minh tên còn trống (sandbox không truy cập được huggingface.co); thử tạo trên https://huggingface.co/organizations/new. Người tạo là chủ tổ chức; mời 4 thành viên với vai trò "write" (người sinh DRR) hoặc "read" (người chỉ kéo về).
+Tổ chức: **`cxr-drr-capstone`**; repo dataset: **`cxr-drr-capstone/drr-cache`** (private). Phương án dự phòng nếu tên bị trùng: `bk-cxr-drr-da`, `cxr-drr-capstone`. Tôi chưa xác minh tên còn trống (sandbox không truy cập được huggingface.co); thử tạo trên https://huggingface.co/organizations/new. Người tạo là chủ tổ chức; mời 4 thành viên với vai trò "write" (người sinh DRR) hoặc "read" (người chỉ kéo về).
 
 ## 4. Quy trình
 Người sinh DRR (máy lab), sau khi `run_rex_stream.py` xong một đợt:
 ```
 hf auth login
-python scripts/sync_drr_hf.py push --repo hk261-cxr-drr/drr-cache --dry-run      # xem số tệp cần đẩy
-python scripts/sync_drr_hf.py push --repo hk261-cxr-drr/drr-cache
+python scripts/sync_drr_hf.py push --repo cxr-drr-capstone/drr-cache --dry-run      # xem số tệp cần đẩy
+python scripts/sync_drr_hf.py push --repo cxr-drr-capstone/drr-cache
 ```
 Chỉ tệp cache đọc được và hữu hạn (cùng kiểm với `run_rex_stream`) được đẩy. Lần đẩy sau gộp với manifest cũ; nếu cấu hình DRR đã đổi so với lần trước thì `push` DỪNG (không trộn cache khác cấu hình; dùng repo/tag mới).
 Thành viên khác:
 ```
 hf auth login
 git pull    # hoặc áp zip mới nhất: cấu hình phải khớp lúc sinh
-python scripts/sync_drr_hf.py pull --repo hk261-cxr-drr/drr-cache --signs consolidation pleural_effusion
+python scripts/sync_drr_hf.py pull --repo cxr-drr-capstone/drr-cache --signs consolidation pleural_effusion
 python scripts/sync_drr_hf.py verify
 ```
 `pull` dừng nếu mã băm `configs/drr.yaml`, `configs/data.yaml`, `configs/signs/<dấu hiệu>.yaml`, `configs/rex_sources.json` khác manifest, rồi kiểm sha256 từng tệp sau khi tải. Commit mã sinh khác thì chỉ cảnh báo (cấu hình khớp thì vẫn dùng được). Sau `pull`, chạy `scripts/qc_drr_rex.py check ... --manifest data/processed/drr/drr_manifest.json` (mục 8b của `SETUP_FROM_SCRATCH.md`) và xem bảng ảnh; cache chỉ được dùng khi không có LỖI. Bỏ qua mục 5 của `SETUP_FROM_SCRATCH.md`; vẫn phải làm mục 2, 4, 6, 7, 8 (fold nguồn, VinDr-PCXR, NIH, kiểm fold) vì cache không kèm các tệp đó.
