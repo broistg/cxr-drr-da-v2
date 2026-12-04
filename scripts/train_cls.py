@@ -7,7 +7,9 @@
 
 Cần: cache DRR (generate_drr.py), PNG + manifest đích (prep_*.py), torch + torchvision.
 Chọn checkpoint: mặc định target_val (dùng nhãn đích, lạc quan): giao thức Giai đoạn 1 dùng --select source_val (docs/PROTOCOL.md).
-Đầu ra: outputs/<out-dir>/<run>/{metrics.json, predictions_test.csv, best.pt}
+Đầu ra: outputs/<out-dir>/<run>/{metrics.json, predictions_test.csv và best.pt (epoch được chọn), predictions_test_last.csv và last.pt (epoch cuối)}.
+Trong lúc chạy: <run>/resume.pt (checkpoint tiếp tục, ghi mỗi --ckpt-every epoch). Chạy lại ĐÚNG lệnh cũ sau khi bị ngắt thì tiếp từ epoch kế
+(--no-resume để bỏ qua); resume.pt bị xoá sau khi metrics.json đã ghi (--keep-resume để giữ). metrics.json là dấu "đã xong" của --skip-if-done.
 CHƯA chạy trên GPU sau khi tách mô-đun: dán traceback nếu có.
 """
 import argparse
@@ -58,6 +60,10 @@ def main():
                          "evaluation is kept as test_no_adabn. Checkpoint selection is unchanged.")
     ap.add_argument("--skip-if-done", action="store_true", help="exit at once if outputs/<run>/metrics.json already exists (used by run_suite.py)")
     ap.add_argument("--no-img-cache", action="store_true", help="không dùng ảnh dựng sẵn (seg_data.SegDRR, cache đĩa imgcache); quay về SourceDRR dựng lại ảnh mỗi lần lấy")
+    ap.add_argument("--no-resume", action="store_true", help="không đọc <run>/resume.pt (chạy lại từ epoch 0; tệp cũ bị ghi đè)")
+    ap.add_argument("--ckpt-every", type=int, default=1, help="ghi <run>/resume.pt sau mỗi N epoch (0 = không ghi)")
+    ap.add_argument("--keep-resume", action="store_true", help="giữ resume.pt sau khi xong (mặc định xoá: ~180 MB mỗi run)")
+    ap.add_argument("--workers", type=int, default=4, help="số luồng nạp + dựng sẵn ảnh DRR uint8 lúc khởi tạo (không đổi kết quả)")
     ap.add_argument("--only-cached", action="store_true", help="CHẠY THỬ: chỉ dùng ca đã có file cache DRR trong --drr-out (mới render một phần)")
     ap.add_argument("--max-train-cases", type=int, default=0,
                     help="learning-curve control: train on a random subset of this many CT cases (chosen by --seed); 0 = all")
@@ -107,6 +113,10 @@ def main():
         print("already done, skipping:", out)
         return
     out.mkdir(parents=True, exist_ok=True)
+    from drr_pipeline import provenance as PV      # PROTOCOL mục 6: config, commit, mã băm đầu vào, môi trường cạnh mỗi run
+    PV.write_start(out, vars(a), {"splits": a.splits, "crossfit": a.crossfit, "drr_manifest": a.drr_out.parent / "drr_manifest.json",
+                                  "drr_config": a.drr_config, "vindr_dir": a.vindr_dir, "annotations_train": a.annotations_train,
+                                  "annotations_test": a.annotations_test})
     print("run:", run, "| device:", dev, "| epochs:", epochs, "| min_pct:", min_pct)
 
     # ---- dữ liệu ----
@@ -128,7 +138,12 @@ def main():
     case_roles = T.load_roles(a.splits)
     if case_roles:
         print(f"vai trò CT từ {a.splits.name}: {sum(v == 'positive' for v in case_roles.values())} dương, {sum(v == 'negative' for v in case_roles.values())} âm")
-    src_val = (T.SourceDRR if a.no_img_cache else make_source)(a.drr_out, a.profile, a.views, val_cases, eval_mode=True, case_roles=case_roles, **mk)
+    def SRC(*args, **kw):      # mặc định SegDRR (ảnh dựng sẵn, cache đĩa); --no-img-cache: SourceDRR dựng sẵn trong RAM
+        if a.no_img_cache:
+            return T.SourceDRR(*args, precompute=True, workers=a.workers, **kw)
+        return make_source(*args, **kw)
+
+    src_val = SRC(a.drr_out, a.profile, a.views, val_cases, eval_mode=True, case_roles=case_roles, **mk)
     print(f"source validation (fold {a.val_fold}: {val_cases}): {len(src_val)} images, {int(src_val.labels().sum())} positive,"
           f" {src_val.dropped} positive poses dropped by the rule")
     rows = TD.read_manifest(a.vindr_dir)
@@ -155,7 +170,7 @@ def main():
     xt, yt, idt, rolet = load_png_split(a.vindr_dir, test_rows, test_roles)
     d = CT.Data(arm=a.arm, n_tr=0, ytr=None, src_val=src_val, xv=xv, yv=yv)
     if a.arm in ("a0", "a1"):
-        d.src_tr = (T.SourceDRR if a.no_img_cache else make_source)(a.drr_out, a.profile, a.views, train_cases, case_roles=case_roles, **mk)
+        d.src_tr = SRC(a.drr_out, a.profile, a.views, train_cases, case_roles=case_roles, **mk)
         d.n_tr, d.ytr = len(d.src_tr), d.src_tr.labels()
         print(f"source train: {d.n_tr} images, {int(d.ytr.sum())} positive, {d.src_tr.dropped} positive poses dropped")
     else:
@@ -174,7 +189,11 @@ def main():
 
     # ---- huấn luyện ----
     net = Net(dev, pretrained=not a.no_pretrained)
-    hist, best_state, last_state = CT.fit(net, a, d, epochs, rng)
+    ckpt = out / "resume.pt" if a.ckpt_every > 0 else None
+    if ckpt is not None and a.no_resume and ckpt.exists():
+        ckpt.unlink()
+    meta = {"run": run, "epochs": epochs, "n_tr": int(d.n_tr), "n_src_val": len(src_val), "n_test": int(len(yt))}
+    hist, best_state, last_state = CT.fit(net, a, d, epochs, rng, ckpt_path=ckpt, ckpt_meta=meta, ckpt_every=a.ckpt_every)
 
     # ---- đánh giá: checkpoint đã chọn (chính) và epoch cuối (phụ) ----
     def evaluate(state, adabn=False):
@@ -184,17 +203,22 @@ def main():
         return CE.evaluate_scores(yv, net.predict(xv), yt, net.predict(xt), rolet, a.bootstrap, a.seed), net.predict(xt)
 
     be = max((h for h in hist if h.get("best")), key=lambda h: h["epoch"])
-    torch.save(best_state, out / "best.pt")
+    CT.save_atomic(best_state, out / "best.pt")
+    CT.save_atomic(last_state, out / "last.pt")
     test_best, st = evaluate(best_state, a.adabn)
-    test_last, _ = evaluate(last_state, a.adabn)
+    test_last, st_last = evaluate(last_state, a.adabn)
     extra = {}
     if a.adabn:
         extra = {"test_no_adabn": evaluate(best_state)[0], "test_last_epoch_no_adabn": evaluate(last_state)[0]}
     res = {"run": run, "args": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()},
            "epochs": epochs, "epochs_run": len(hist), "min_pct": min_pct, "best_epoch": be["epoch"], "select": a.select,
            "source_val_auroc": be["source_val_auroc"], "target_val_auroc": be["target_val_auroc"],
+           "selected_target_pseudo_pos_rate": be.get("target_pseudo_pos_rate"), "last_target_pseudo_pos_rate": hist[-1].get("target_pseudo_pos_rate"),
            "test": test_best, "test_last_epoch": test_last, **extra, "history": hist}
-    CE.write_outputs(out, res, idt, rolet, yt, st)
+    CE.write_outputs(out, res, idt, rolet, yt, st, last_scores=st_last)
+    if ckpt is not None and ckpt.exists() and not a.keep_resume:
+        ckpt.unlink()
+    PV.write_sums(out)                              # niêm phong: SHA256SUMS (kiểm độc lập bằng `sha256sum -c`)
     t, lo, hi = test_best, *test_best["auroc_ci95"]
     print(f"\nLAST EPOCH TEST AUROC {test_last['auroc']:.4f} | AP {test_last['average_precision']:.4f}")
     print(f"SELECTED (epoch {be['epoch']}, by {a.select}) TEST AUROC {t['auroc']:.4f} (95% CI {lo:.4f}-{hi:.4f}) | AP {t['average_precision']:.4f}"

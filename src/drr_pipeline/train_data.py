@@ -129,35 +129,79 @@ class SourceDRR:
     Validation (eval_mode True): a positive pose is kept only if `eval_cell` = (weight_index, T2_index) passes the
     rule, and `get(k)` without rng uses that weight set, so the evaluation set is fixed and deterministic.
     Positive poses that fail are dropped (counted in `.dropped`).
+
+    precompute=True (train_cls.py): every image that `get` can return (one per normal pose, one per usable weight set of a
+    positive pose) is rendered to uint8 ONCE at construction and the float projections are released (`.arr` stays empty), so
+    RAM is ~64 KB per image instead of ~30 MB per CT, and a draw is a lookup. Same images, same labels, same rng draws as
+    precompute=False; only `with_mask=True` needs the projections (use precompute=False there). `workers` > 1 loads/renders
+    CTs in threads (order of items unchanged).
     """
 
     def __init__(self, cache_root: Path, profile: str, views: Sequence[str], cases: Sequence[str], weights,
                  thresholds, normal_w, T1: float = 0.0, min_px: int = 1, min_pct: float = 0.1,
                  eval_cell: Tuple[int, int] = (6, 5), eval_mode: bool = False,
-                 case_roles: Optional[Dict[str, str]] = None):
+                 case_roles: Optional[Dict[str, str]] = None, precompute: bool = False, workers: int = 1):
         self.weights, self.thresholds, self.normal_w, self.T1 = weights, list(thresholds), normal_w, T1
-        self.eval_cell, self.eval_mode = eval_cell, eval_mode
+        self.eval_cell, self.eval_mode, self.precompute = eval_cell, eval_mode, precompute
+        self.min_px, self.min_pct = min_px, min_pct
         self.arr: Dict[Tuple[str, str], Dict[str, np.ndarray]] = {}
         self.items: List[Tuple[str, str, str, int]] = []
         self.kept: Dict[Tuple[str, str, int], np.ndarray] = {}
+        self.img: Dict[Tuple[int, int], np.ndarray] = {}           # (item index, weight index; -1 = normal) -> uint8, precompute only
         self.dropped = 0
+        jobs = []
         for case in cases:
             role = case_roles.get(case) if case_roles else None
             assert case_roles is None or role is not None, f"ca {case} không có trong roles"
-            for view in views:
-                z = D.load_cache(D.cache_path(cache_root, profile, view, case))
+            jobs += [(case, view, role, D.cache_path(cache_root, profile, view, case)) for view in views]
+        if workers > 1 and len(jobs) > 1:
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(workers) as ex:              # np.load (zlib) và phép numpy lớn nhả GIL
+                results = list(ex.map(self._process, jobs))
+        else:
+            results = [self._process(j) for j in jobs]
+        for (case, view, _, _), (z, local, imgs, dropped) in zip(jobs, results):
+            if z is not None:
                 self.arr[(case, view)] = z
-                # case_roles (D60): CT dương chỉ cho tư thế dương (không dùng ảnh "thường" tạo bằng trọng số), CT âm chỉ cho tư thế
-                # "thường" render bằng đúng trọng số của dấu hiệu (plain: cùng trọng số với dương).
-                for i in range(len(z["M_normal"]) if role != "positive" else 0):
-                    self.items.append((case, view, "normal", i))
-                for i in range(len(z["M_positive"]) if role != "negative" else 0):
-                    k = kept_cells(z["M_positive"][i], z["R_positive"][i], weights, self.thresholds, T1, min_px, min_pct)
-                    if (k[eval_cell] if eval_mode else k.any()):
-                        self.kept[(case, view, i)] = k
-                        self.items.append((case, view, "positive", i))
-                    else:
-                        self.dropped += 1
+            self.dropped += dropped
+            for (kind, i, kept), im in zip(local, imgs):
+                k = len(self.items)
+                self.items.append((case, view, kind, i))
+                if kept is not None:
+                    self.kept[(case, view, i)] = kept
+                for wi, x in im.items():
+                    self.img[(k, wi)] = x
+
+    def _process(self, job):
+        """(projections or None, [(kind, pose, kept cells or None)], [{weight index: uint8}], number dropped) of one (CT, view)."""
+        case, view, role, path = job
+        z = D.load_cache(path)
+        local, imgs, dropped = [], [], 0
+        # case_roles (D60): CT dương chỉ cho tư thế dương (không dùng ảnh "thường" tạo bằng trọng số), CT âm chỉ cho tư thế
+        # "thường" render bằng đúng trọng số của dấu hiệu (plain: cùng trọng số với dương).
+        for i in range(len(z["M_normal"]) if role != "positive" else 0):
+            local.append(("normal", i, None))
+            imgs.append({-1: self._render(z, "normal", i, None)[0]} if self.precompute else {})
+        for i in range(len(z["M_positive"]) if role != "negative" else 0):
+            k = kept_cells(z["M_positive"][i], z["R_positive"][i], self.weights, self.thresholds, self.T1, self.min_px, self.min_pct)
+            if (k[self.eval_cell] if self.eval_mode else k.any()):
+                local.append(("positive", i, k))
+                if self.precompute:
+                    wis = [self.eval_cell[0]] if self.eval_mode else np.flatnonzero(k.any(axis=1)).tolist()
+                    imgs.append({int(wi): self._render(z, "positive", i, int(wi))[0] for wi in wis})
+                else:
+                    imgs.append({})
+            else:
+                dropped += 1
+        return (None if self.precompute else z), local, imgs, dropped
+
+    def _render(self, z, kind: str, i: int, wi: Optional[int]):
+        """(uint8 image, pi2) of one pose; wi = weight index for positive poses."""
+        if kind == "normal":
+            p, _, pi2, _ = weighted_from_projections(z["M_normal"][i], z["R_normal"][i], tuple(self.normal_w), self.T1, 0.2)
+        else:
+            p, _, pi2, _ = weighted_from_projections(z["M_positive"][i], z["R_positive"][i], tuple(self.weights[wi]), self.T1, 0.2)
+        return D.to_uint8(p), pi2
 
     def __len__(self):
         return len(self.items)
@@ -169,10 +213,12 @@ class SourceDRR:
         """(uint8 image, label) or, with `with_mask`, (image, label, uint8 lesion mask pi2 > T2 of the SAME (w, T2) cell; zeros for
         normal poses). The random draw (one call of rng.integers per positive pose) is the same with and without the mask."""
         case, view, kind, i = self.items[k]
-        z = self.arr[(case, view)]
+        if with_mask and self.precompute:
+            raise ValueError("with_mask cần mảng chiếu: tạo SourceDRR với precompute=False")
         if kind == "normal":
-            p, _, _, _ = weighted_from_projections(z["M_normal"][i], z["R_normal"][i], tuple(self.normal_w), self.T1, 0.2)
-            img = D.to_uint8(p)
+            if self.precompute:
+                return self.img[(k, -1)], 0
+            img, _ = self._render(self.arr[(case, view)], "normal", i, None)
             return (img, 0, np.zeros(img.shape, np.uint8)) if with_mask else (img, 0)
         if rng is None:
             wi, ti = self.eval_cell
@@ -180,6 +226,7 @@ class SourceDRR:
             cells = np.argwhere(self.kept[(case, view, i)])
             c = cells[rng.integers(len(cells))]
             wi, ti = int(c[0]), int(c[1])
-        p, _, pi2, _ = weighted_from_projections(z["M_positive"][i], z["R_positive"][i], tuple(self.weights[wi]), self.T1, 0.2)
-        img = D.to_uint8(p)
+        if self.precompute:
+            return self.img[(k, wi)], 1
+        img, pi2 = self._render(self.arr[(case, view)], "positive", i, wi)
         return (img, 1, (pi2 > self.thresholds[ti]).astype(np.uint8)) if with_mask else (img, 1)

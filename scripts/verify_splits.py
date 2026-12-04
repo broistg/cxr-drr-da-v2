@@ -2,6 +2,7 @@
 
     python scripts/verify_splits.py --write     # trên máy đã tạo fold: ghi configs/split_checksums.json (commit tệp này; chỉ có mã băm, không tên ca)
     python scripts/verify_splits.py             # trên máy khác sau khi dựng/chép fold: so khớp; thoát mã 1 nếu lệch hoặc thiếu
+    python scripts/verify_splits.py --only consolidation_Rm.yaml crossfit.csv     # chỉ kiểm các tệp thí nghiệm này cần (khớp theo đuôi đường dẫn)
 
 Tệp được băm sau khi đổi CRLF -> LF (Windows ghi CRLF). --write không ghi đè mục đã có trừ khi có --force
 (chia lại fold sau khi thấy kết quả là phá giao thức, docs/PROTOCOL.md).
@@ -32,7 +33,11 @@ def main(argv=None):
     ap.add_argument("--checksums", type=Path, default=None, help="mặc định <root>/configs/split_checksums.json")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--force", action="store_true", help="cho --write ghi đè mục đã có")
+    ap.add_argument("--only", nargs="+", default=None,
+                    help="chỉ kiểm các tệp này (tên tệp hoặc đường dẫn tương đối), khi máy chỉ dựng dữ liệu cho một thí nghiệm")
     a = ap.parse_args(argv)
+    if a.only and a.write:
+        ap.error("--only chỉ dùng khi kiểm, không dùng với --write")
     store = a.checksums or a.root / "configs/split_checksums.json"
     known = json.loads(store.read_text(encoding="utf8")) if store.exists() else {}
     files = {p.relative_to(a.root).as_posix(): sha256(p) for p in find(a.root)}
@@ -49,6 +54,13 @@ def main(argv=None):
         return 0
     if not known:
         sys.exit(f"chưa có {store}; chạy --write trên máy đã tạo fold")
+    if a.only:
+        matches = {o: [k for k in known if k == o or k.endswith("/" + o)] for o in a.only}
+        unknown = [o for o, m in matches.items() if not m]
+        if unknown:
+            sys.exit(f"không có mã băm đã ghi cho: {unknown}; các tệp đã ghi: {sorted(known)}")
+        known = {k: known[k] for m in matches.values() for k in m}
+        files = {k: v for k, v in files.items() if k in known}
     bad = 0
     for k, v in sorted(known.items()):
         p = a.root / k
@@ -61,7 +73,7 @@ def main(argv=None):
     extra = sorted(set(files) - set(known))
     for k in extra:
         print(f"chưa ghi mã băm: {k}")
-    print("OK: mọi tệp khớp" if not bad else f"{bad} tệp thiếu hoặc lệch: KHÔNG chạy thí nghiệm chính")
+    print((f"OK: {len(known)} tệp được chọn khớp" if a.only else "OK: mọi tệp khớp") if not bad else f"{bad} tệp thiếu hoặc lệch: KHÔNG chạy thí nghiệm chính")
     return 1 if bad else 0
 
 

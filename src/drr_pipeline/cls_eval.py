@@ -54,11 +54,19 @@ def evaluate_scores(yv, tv, yt, st, roles: Sequence[str], n_boot: int = 2000, se
             "auroc_positive_vs_airway": Mx.auroc(np.r_[np.ones(len(pos)), np.zeros(len(al))], np.r_[pos, al]) if len(al) else None}
 
 
-def write_outputs(out: Path, result: dict, ids, roles, y, scores) -> None:
+def write_outputs(out: Path, result: dict, ids, roles, y, scores, last_scores=None) -> None:
+    """CSV điểm trước, metrics.json SAU CÙNG và nguyên tử: metrics.json là dấu "đã xong" (--skip-if-done, tổng hợp).
+    predictions_test.csv = epoch được chọn; predictions_test_last.csv = epoch cuối (khi có ``last_scores``)."""
+    import os
     out.mkdir(parents=True, exist_ok=True)
-    (out / "metrics.json").write_text(json.dumps(result, indent=1), encoding="utf8")
-    with open(out / "predictions_test.csv", "w", newline="", encoding="utf8") as f:
-        wr = csv.writer(f)
-        wr.writerow(["image_id", "role", "label", "score"])
-        for i, r, yy, ss in zip(ids, roles, y, scores):
-            wr.writerow([i, r, int(yy), f"{ss:.6f}"])
+    for name, sc in (("predictions_test.csv", scores), ("predictions_test_last.csv", last_scores)):
+        if sc is None:
+            continue
+        with open(out / name, "w", newline="", encoding="utf8") as f:
+            wr = csv.writer(f)
+            wr.writerow(["image_id", "role", "label", "score"])
+            for i, r, yy, ss in zip(ids, roles, y, sc):
+                wr.writerow([i, r, int(yy), f"{ss:.6f}"])
+    tmp = out / "metrics.json.tmp"
+    tmp.write_text(json.dumps(result, indent=1), encoding="utf8")
+    os.replace(tmp, out / "metrics.json")

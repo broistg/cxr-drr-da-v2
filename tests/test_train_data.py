@@ -164,3 +164,22 @@ def test_split_cases_available(tmp_path):
                                  "roles": {"a": "positive", "b": "negative", "c": "positive", "d": "negative", "e": "positive"}}))
     val, tr = T.split_cases(p, 0, 1, 0, available={"a", "c", "d"})
     assert val == ["a"] and set(tr) == {"c", "d"}                                    # chỉ ca có cache; tập con chọn trong số đó
+
+
+def test_precompute_same_images_labels_and_draws(tmp_path):
+    """precompute=True (train_cls.py) trả đúng ảnh/nhãn và tiêu thụ rng y như precompute=False, ở cả chế độ huấn luyện và đánh giá."""
+    for c, sd in (("c1", 0), ("c2", 1), ("c3", 2)):
+        _cache(tmp_path, c, seed=sd)
+    roles = {"c1": "positive", "c2": "negative", "c3": "positive"}
+    for eval_mode in (False, True):
+        kw = dict(min_pct=0.0, eval_cell=(1, 1), eval_mode=eval_mode, case_roles=roles)
+        a = T.SourceDRR(tmp_path, "moderate", ["ap"], ["c1", "c2", "c3"], WEIGHTS, THR, [24, 24, 1], **kw)
+        b = T.SourceDRR(tmp_path, "moderate", ["ap"], ["c1", "c2", "c3"], WEIGHTS, THR, [24, 24, 1], precompute=True, workers=3, **kw)
+        assert a.items == b.items and a.dropped == b.dropped and np.array_equal(a.labels(), b.labels())
+        assert not b.arr and b.img
+        ra, rb = np.random.default_rng(5), np.random.default_rng(5)
+        for _ in range(3):
+            for k in range(len(a)):
+                (ia, la), (ib, lb) = a.get(k, None if eval_mode else ra), b.get(k, None if eval_mode else rb)
+                assert la == lb and np.array_equal(ia, ib)
+        assert ra.integers(10 ** 9) == rb.integers(10 ** 9)

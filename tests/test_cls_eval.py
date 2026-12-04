@@ -30,6 +30,10 @@ def test_evaluate_scores_threshold_from_val_only(tmp_path):
     assert 0 <= d["airway_false_positive_rate_at_that_threshold"] <= 1
     CE.write_outputs(tmp_path / "r", {"x": 1}, [f"i{k}" for k in range(90)], roles, yt, st)
     assert (tmp_path / "r" / "metrics.json").exists() and len((tmp_path / "r" / "predictions_test.csv").read_text().splitlines()) == 91
+    assert not (tmp_path / "r" / "predictions_test_last.csv").exists()
+    CE.write_outputs(tmp_path / "r2", {"x": 1}, [f"i{k}" for k in range(90)], roles, yt, st, last_scores=1 - st)
+    a, b = [(tmp_path / "r2" / f).read_text().splitlines() for f in ("predictions_test.csv", "predictions_test_last.csv")]
+    assert len(a) == len(b) == 91 and a[1] != b[1] and a[1].split(",")[:3] == b[1].split(",")[:3]
 
 
 def test_load_boxes_reads_vindr_csv(tmp_path):

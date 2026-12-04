@@ -15,6 +15,7 @@ render = ["diffdrr"]
 dev = ["pytest"]
 cxr = ["pydicom"]
 rex = ["huggingface-hub>=1,<2"]
+cloud = ["modal>=1.0"]                 # cloud/modal_lmmd.py (docs/MODAL.md)
 
 [tool.setuptools.packages.find]
 where = ["src"]
