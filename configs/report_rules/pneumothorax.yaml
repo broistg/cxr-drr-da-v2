@@ -1,0 +1,82 @@
+# Luật đọc báo cáo CT-RATE cho tràn khí màng phổi (src/drr_pipeline/report_rules.py, scripts/find_ptx_reports.py).
+# Viết TRƯỚC khi chạy trên dữ liệu thật (2026-12-01). Mọi regex không phân biệt hoa/thường.
+# Đây là bộ đề cử ca để người đọc xem lại, KHÔNG phải nhãn: nhãn âm chỉ là trạng thái "negated" (câu phủ định rõ), "not_mentioned" không phải âm.
+columns: [Findings_EN, Impressions_EN]
+keywords:                       # thuật ngữ tràn khí (mỗi mục là một regex)
+  - '\b(?:hydro|hemo|haemo)?pneumothora(?:x|ces)\b'
+  - '\bair in the pleural spaces?\b'
+  - '\bpleural air\b'
+  # THÊM SAU KHI CHẠY (2026-12-01, lần 2): phát hiện khi đối chiếu 2 ca ReX 2g có báo cáo bị xếp not_mentioned. Chỉ tăng độ nhạy;
+  # chưa sửa luật trạng thái. Lỗi chính tả có thật trong CT-RATE (đếm trên toàn bộ báo cáo): hydropnomothorax 6, pneumthorax 2.
+  - '\bhydropnomothorax\b|\bpneumthorax\b'
+  # "free air ... right hemithorax / pleural space / between the pleural leaves" (cùng câu, ≤ 150 ký tự; khí ổ bụng không khớp)
+  #   chỉ "free air" hoặc "air between/within/in the ... pleura": tránh "air trapping", "air bronchogram"
+  - '\bfree air\b(?=[^.;]{0,150}\b(?:hemithora\w*|pleural (?:space|cavity|leaves|layers|sinus)|between the (?:\w+ )?pleura\w*)\b)'
+  - '\bair (?:between|within|in) the (?:\w+ )?pleura\w*'
+# Thứ tự ưu tiên khi một câu/volume có nhiều trạng thái (đầu danh sách thắng). Không có câu nào khớp từ khoá -> not_mentioned.
+# Lý do: đây là bộ tìm ca dương, nên mọi câu khẳng định còn tràn khí thắng; mâu thuẫn present + negated được đánh cờ "conflict" để xem tay.
+priority: [present, uncertain, historical_or_postop, negated]
+# Trạng thái một mệnh đề xét theo thứ tự (xem docstring report_rules.py): hedge(cửa sổ) -> uncertain; resolved(cửa sổ) -> historical_or_postop;
+# phủ định -> negated; current(cửa sổ) -> present; resolved(mệnh đề) hoặc history mà không current -> historical_or_postop; còn lại present.
+hedge:                          # trong cửa sổ quanh thuật ngữ (đoạn giữa hai dấu phẩy / "and") -> uncertain
+  - '\b(?:possible|possibly|probable|probably|suspicious|suspected|suspect|questionable|equivocal|likely|presumed)\b'
+  - '\b(?:cannot|can not|could not|can''t) be (?:excluded|ruled out|distinguished|differentiated)\b'
+  - '\bnot (?:be )?(?:excluded|ruled out)\b'
+  - '\b(?:may|might|could) (?:be|represent|indicate|correspond)\b'
+  - '\b(?:rule out|r/o|differential|versus|vs\.?)\b'
+  - '\b(?:suggestive of|suggesting|suspicion of)\b'
+  - '\?'
+  # THÊM SAU KHI NGƯỜI ĐỌC DUYỆT 257 câu (2026-12-03): khí trong ổ dịch/mủ màng phổi hoặc nghi rò phế quản-màng phổi, và "PTX hay bóng khí".
+  - '\bair in the (?:\w+ )?(?:pleural )?effusion\b|\bempyema containing\b|\bbronchopleural fistula\b'
+  - '\bor (?:blebs?|bleps?|bullae?|bullous)\b'
+# cụm "không thay đổi" phải KHÔNG bị hiểu là phủ định ("no change in the pneumothorax" vẫn là còn tràn khí)
+no_change:
+  - '\bno\s+(?:significant\s+|marked\s+|obvious\s+|apparent\s+|evident\s+)?(?:change|increase|progression|difference|decrease|regression)\b'
+  - '\b(?:is|are|was|were|has|have|had|did|does)\s+not\s+(?:been\s+)?(?:change|changed|increase|increased|decrease|decreased|progress|progressed|regress|regressed)\b'
+resolved:                       # tràn khí đã hết -> historical_or_postop
+  - '\b(?:resolved|resolution|disappeared|no longer|not seen anymore|not observed anymore)\b'
+  - '\b(?:completely|totally|fully|entirely)\s+(?:regressed|resolved|disappeared)\b'
+  - '\b(?:regressed|resolved|disappeared)\s+(?:completely|totally|fully|entirely)\b'
+  # THÊM SAU KHI NGƯỜI ĐỌC DUYỆT (2026-12-03): "completely resorbed", "total regression", "... observed in the previous examination ... not detected
+  # in the current examination" (mệnh đề quan hệ nên phủ định bị cắt bởi dấu phẩy; ca này là tràn khí CŨ đã hết, không phải câu phủ định thường)
+  - '\b(?:resorb\w*|resorption)\b'
+  - '\b(?:total|complete|full)\s+(?:regression|resolution|resorption|disappearance)\b'
+  - '\b(?:observed|seen|detected|described|present)\b[^.;,]{0,80}?\b(?:is|are|was|were)\s+not\s+(?:detected|seen|observed|identified|visualized)\b[^.;]{0,20}\b(?:current|today|this)\b'
+  - '\b(?:previous|prior)\b[^.;]{0,100}?\bnot\s+(?:be\s+)?(?:detected|seen|observed|identified|visualized)\b[^.;]{0,20}\bcurrent\b'
+history:                        # tiền sử: historical_or_postop TRỪ KHI có từ "hiện tại" (current) trong cùng mệnh đề
+  # "previous/previously described" KHÔNG ở đây: CT-RATE hay viết "compared to the previous examination ..." cho tràn khí hiện tại
+  - '\b(?:history of|known history|old|sequela|sequelae|in the past|had (?:a )?(?:history of )?(?:right |left |bilateral )?pneumothora\w*)\b'
+  - '\b(?:previous|prior) (?:right |left |bilateral )?(?:hydro)?pneumothora(?:x|ces)\b'
+  - '\b(?:is|are|was|were)\b[^,.;()]{0,80}\bin the (?:previous|prior) (?:examination|exam|study)\b'   # "there are pneumothorax and thoracic tubes in the previous examination" (không khớp "7mm (14mm in the previous examination) were observed")
+history_strong:                 # trên cả mệnh đề, xét SAU hedge/resolved và TRƯỚC phủ định: bệnh sử phẫu thuật/theo dõi, không phải tràn khí hiện tại
+  - '\bunderwent\b[^.;]{0,150}\b(?:due to|because of|for)\b[^.;]{0,40}pneumothora'
+  - '\bfollowed(?: up)? for\b[^.;]{0,30}pneumothora'
+current:                        # còn tràn khí ở lần chụp này
+  - '\b(?:still|persist\w*|residual|remain\w*|continu\w*|ongoing|current\w*|unchanged|stable|decreas\w*|reduc\w*|increas\w*|partial\w*|regress\w*|minimal|small|mild|large|apical|anterior)\b'
+# câu khẳng định còn tràn khí: KHÔNG đổi trạng thái vì những từ này, chỉ đặt cờ cho câu (thay cho luật gốc "chest tube/drain/... -> historical_or_postop")
+sentence_flags:
+  postop: '\b(?:post[- ]?op\w*|postoperative|operated|operation|surgery|surgical|pneumonectomy|lobectomy|segmentectomy|wedge resection|thoracotomy|vats|sternotomy)\b'
+  drain: '\b(?:chest tube|thora(?:x|cic) tubes?|thoracostomy|tube thoracostomy|drain|drains|drainage|drainage catheter|pleural catheter|pigtail)\b'
+  regressing: '\b(?:regress\w*|decreas\w*|reduc\w*|diminish\w*|smaller)\b'
+side:
+  bilateral: '\b(?:bilateral|bilaterally|both|right and left|left and right|bilateral hemithora\w*)\b'
+  right: '\bright\b'
+  left: '\bleft\b'
+severity:                       # nhiều giá trị, nối bằng "|"
+  minimal: '\b(?:minimal|minimally|minimum|trace|tiny)\b'
+  small: '\b(?:small|mild|slight|slightly)\b'
+  apical: '\b(?:apical|apex|apices|apically)\b'
+  anterior: '\b(?:anterior|anteriorly)\b'
+  large: '\b(?:large|massive|extensive|marked)\b'
+# Cờ mức volume (toàn báo cáo, CHỈ tính mệnh đề khẳng định, dùng cùng luật phủ định ctrate_normals.clause_negated)
+volume_flags:
+  pneumomediastinum: '\bpneumomediastinum\b|\bmediastinal (?:free )?air\b|\bmediastinal emphysema\b'
+  subcutaneous_emphysema: '\bsubcutaneous (?:emphysema|air)\b|\bsubcutaneous tissue emphysema\b'
+  emphysema_bulla: '(?<!subcutaneous )(?<!mediastinal )\bemphysema(?:tous)?\b|\bbullae?\b|\bbullous\b|\bblebs?\b'
+  effusion: '\bpleural effusions?\b|\b(?:pleural )?fluid in the pleural\b|\bhydropneumothorax\b'
+  chest_tube: '\b(?:chest tube|thora(?:x|cic) tubes?|thoracostomy tube|tube thoracostomy|chest drain|thoracic drain|pleural drain|pleural catheter|drainage tube|drainage catheter)\b'
+  postop_thorax: '\b(?:pneumonectomy|lobectomy|segmentectomy|wedge resection|thoracotomy|vats)\b'
+review:
+  seed: 42
+  n_negated: 100
+  include_all: [present, uncertain, historical_or_postop]   # đề bài yêu cầu present + uncertain; thêm historical_or_postop vì đây là nhóm dễ mất ca dương

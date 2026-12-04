@@ -1,0 +1,80 @@
+# Mask giả tràn khí màng phổi 3D cho CT-RATE (src/drr_pipeline/masks/pneumothorax.py).
+# PTX = khoang màng phổi (lồng sườn - trung thất, tách phải/trái) ∩ HU < ngưỡng ∖ phổi ∖ đường thở/thực quản/dạ dày,
+# rồi lọc thành phần liên thông theo tiếp xúc thành ngực.
+# CHƯA hiệu chỉnh trên ReX 2g: mọi ngưỡng dưới đây là giá trị khởi đầu, sẽ chỉnh ở giai đoạn kiểm chứng (ghi lại mọi lần đổi).
+# Trục mảng: (phải->trái, trước->sau, chân->đầu), HU đã đổi bằng slope/intercept CT-RATE (ctrate_geometry.py).
+version: 1
+work_spacing_mm: 1.5          # tính ở lưới đẳng hướng này rồi trả nhãn về lưới gốc (nearest)
+smooth_sigma_mm: 1.0          # Gaussian trước khi lấy ngưỡng (giảm nhiễu CT liều thấp); 0 = tắt
+
+body:
+  hu: -500                    # cơ thể = HU > ngưỡng, thành phần lớn nhất, lấp lỗ từng lát
+
+cage:                         # lồng sườn dựng theo bán kính trong cùng của xương theo góc, từng lát trục
+  bone_hu: 200
+  min_bone_component_ml: 0.5  # bỏ cụm xương nhỏ (vôi hoá mạch/vành) để không làm lõm lồng sườn
+  n_angle_bins: 180
+  r_min_mm: 30.0              # bỏ xương gần tâm lát
+  min_angle_coverage: 0.5     # lát có xương ở < 50% góc thì coi là ngoài lồng ngực
+  fill_z_gaps: true           # lát thiếu xương nằm GIỮA hai lát hợp lệ: nội suy bán kính theo z (sửa lỗi lồng sườn vỡ lát, ca thật đầu tiên)
+  # kéo dài lồng sườn XUỐNG DƯỚI lát hợp lệ thấp nhất (góc sườn hoành, nơi sườn chỉ còn ở sau-bên);
+  # dừng khi phủ < extend_min_coverage hoặc quá extend_max_mm. null/0 = tắt. Giá trị khởi đầu, chưa hiệu chỉnh.
+  # (sửa lỗi ở 2 ca ReX 2g thật: tràn khí ở góc sườn hoành nằm ngoài khoang; 2 ca này không còn là số đo độc lập)
+  extend_min_coverage: 0.2
+  extend_max_mm: 100.0
+  angle_median_bins: 9        # lọc trung vị theo góc (vòng)
+  z_median_slices: 5          # lọc trung vị theo trục z giữa các lát hợp lệ
+  margin_mm: 0.0              # co vào trong so với mặt trong của xương
+
+mediastinum:
+  soft_hu: -400               # mô mềm trong lồng sườn
+  open_mm: 8.0                # mở hình thái để tách mạch máu/dải xơ khỏi trung thất
+  midline_band_mm: 20.0       # thành phần mô mềm phải chạm dải giữa này
+
+thoracic_air:                 # khí trong lồng ngực = thành phần khí nối với phổi (loại khí dạ dày/đại tràng dưới cơ hoành)
+  hu: -400
+  erode_vox: 1                # cắt cầu nối mỏng do thể tích từng phần qua cơ hoành
+  min_volume_ml: 100.0
+  top_frac: 0.6               # thành phần phải lên tới >= 60% chiều cao lồng ngực (phổi chạm đỉnh, dạ dày thì không)
+
+candidate:
+  air_hu: -950                # khí tự do
+
+lung:
+  source: hu                  # hu (dựa vào kết cấu: nhu mô có mạch máu) | totalseg (file TotalSegmentator dựng trước)
+  air_mean_mm: 4.0            # bán kính lọc trung bình
+  air_mean_hu: -950           # trung bình cục bộ < ngưỡng: không phải nhu mô
+  vessel_radius_mm: 2.0       # lọc max: có mạch/mô kẽ trong bán kính này thì là phổi
+  vessel_max_hu: -600         # null = tắt tiêu chí mạch máu
+  totalseg_lung: [lung_upper_lobe_left, lung_lower_lobe_left, lung_upper_lobe_right, lung_middle_lobe_right, lung_lower_lobe_right]
+  totalseg_margin_mm: 0.0     # giãn mask phổi TotalSegmentator trước khi trừ
+  # ts_envelope (thử nghiệm, chưa duyệt): phổi TotalSegmentator làm VỎ BAO khí màng phổi (ca thật đầu tiên: 95,7% voxel ReX 2g
+  # nằm trong phổi TS, nên trừ phổi TS là xoá luôn tràn khí); phổi để trừ vẫn theo kết cấu như nguồn hu
+  envelope_margin_mm: 2.0
+
+totalseg:                     # chạy TotalSegmentator NGAY trong vòng lặp từng ca (CT bị xoá sau ca), make_ptx_masks.py --lung-sources ... totalseg
+  exe: TotalSegmentator       # tên lệnh hoặc đường dẫn; tìm trong Scripts/ của env Python đang chạy trước PATH
+  device: cpu                 # cpu | gpu (máy 6 GB) ; Modal dùng gpu
+  fast: false                 # true = mô hình 3 mm (nhanh, thô hơn)
+  extra_args: []
+  exclude_in_hu: true         # nguồn hu cũng chạy TotalSegmentator để trừ exclude_organs (đúng phương pháp đã chọn);
+                              # false = nguồn hu thuần numpy, không trừ cơ quan
+
+exclude_organs: [trachea, esophagus, stomach, colon, small_bowel, duodenum]   # chỉ dùng khi có file TotalSegmentator
+
+components:
+  open_vox: 1                 # mở hình thái trên ứng viên trước khi gán nhãn thành phần
+  min_volume_ml: 1.0
+  wall_band_mm: 4.0           # dải sát thành trong của lồng sườn
+  wall_band_extra_vox: 2      # cộng thêm N voxel lưới tính: thể tích từng phần với xương/cơ liên sườn + bước mở đẩy ứng viên lùi ~2 voxel
+  min_wall_contact_frac: 0.1  # tỉ lệ voxel BỀ MẶT của thành phần nằm trong dải thành ngực
+  grow_mm: 3.0                # mọc lại sau khi lọc, trong khí lồng ngực trừ cơ quan loại trừ; 0 = tắt
+  grow_hu: -900               # chỉ mọc vào voxel thấp hơn ngưỡng này (nhu mô ~-850 không bị lấn)
+
+output:
+  right: 1
+  left: 2
+
+validation:
+  rex_category: "2g"
+  sign: pneumothorax

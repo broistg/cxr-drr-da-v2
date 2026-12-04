@@ -1,0 +1,18 @@
+# Nhãn trạng thái scan do người đọc quyết định, ghi đè kết quả luật (src/drr_pipeline/report_rules.py) trong scripts/find_ptx_reports.py.
+# Duyệt 2026-12-03 sau khi đọc toàn văn báo cáo. Người đọc không phải bác sĩ. Hợp lệ: present | uncertain | historical_or_postop | negated.
+# Cột ptx_candidates.csv: status (đã ghi đè), status_auto (luật), manual_override (1), override_reason.
+overrides:
+  # Câu phủ định bị dịch hỏng/cắt chữ "not"; không chỗ nào khác trong báo cáo nhắc tràn khí.
+  train_18342_a: {status: negated, reason: "Câu phủ định bị dịch hỏng ('...pneumothorax or no finding compatible with pneumonia were observed')"}
+  train_3922_a: {status: negated, reason: "Danh sách phủ định bị mất 'not' ('Contusion, pleural effusion or pneumothorax is observed'); impression không nhắc tràn khí"}
+  train_7341_a: {status: negated, reason: "Câu bị cắt cụt ('Bilateral pleural effusion, pneumothorax or.'); impression không nhắc tràn khí"}
+  train_3375_a: {status: negated, reason: "Mảnh không động từ 'Bilateral pleural effusion-pneumothorax'; impression không nhắc tràn khí. Ít chắc nhất trong 4 ca này"}
+  # Tràn khí cũ đã thoái lui, findings/impression không mô tả tràn khí hiện tại.
+  train_17508_a: {status: historical_or_postop, reason: "Impression: 'Pneumothorax observed in previous examinations is regressed'; findings không mô tả tràn khí. 'regressed' có thể là giảm một phần"}
+  train_18247_a: {status: historical_or_postop, reason: "Findings: 'The pneumothorax observed in the previous examination disappeared'; luật bị sai vì từ 'Regression' ở impression"}
+  # Sau cắt phổi, khoang chứa dịch đặc có khí; cùng loại với train_1308_a.
+  train_15893_a: {status: uncertain, reason: "Khoang sau cắt phổi trái chứa dịch đặc kèm 'free air values in places', cùng loại train_1308_a"}
+  # Chỉ ghi đè BÊN (luật chỉ lấy bên của câu có trạng thái thắng; người duyệt tính cả bên nghi ngờ).
+  train_1730_a: {side: bilateral, reason: "Phải: PTX 15 mm (chắc); trái: khí đỉnh phổi 7 mm 'may be compatible with pneumothorax' (nghi). Người duyệt gán bilateral"}
+  train_8380_b: {side: bilateral, reason: "Câu uncertain nhắc khí ở thùy giữa phải và thùy trên trái; người duyệt gán bilateral"}
+  train_9703_a: {side: left, reason: "Bên không có trong câu tràn khí; impression ghi tràn dịch/khí phổi trái"}

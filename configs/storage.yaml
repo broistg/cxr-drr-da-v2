@@ -1,0 +1,8 @@
+# Ràng buộc ổ đĩa cho các pipeline chạy theo dòng chảy (src/drr_pipeline/masks/storage.py, scripts/make_ptx_masks.py).
+# Mọi đường dẫn tương đối tính từ $DRR_DATA_ROOT (nếu đặt), nếu không thì từ data/ trong repo (đã .gitignore).
+data_root_default: data
+rex_root: rex-drr             # chỉ ĐỌC: manifests/rex_download_plan.json, raw/ct-rate/dataset/metadata, CT/mask đã có sẵn. Không bao giờ xoá ở đây.
+work_dir: ptx_masks           # mọi file pipeline tạo ra; chỉ xoá file nằm trong đây VÀ được ghi trong state là do pipeline tạo
+min_free_gb: 10.0             # luôn chừa lại sau khi tải (nâng từ 5, người dùng duyệt 2026-12-01)
+download_safety_factor: 1.5   # nhân dung lượng tải (CT + mask nén) để chừa chỗ cho tệp tạm/đầu ra
+keep_raw: false               # true: giữ CT/mask đã tải sau khi xử lý xong

@@ -1,0 +1,8 @@
+# Tiêu chí đánh giá mask giả tràn khí, viết TRƯỚC khi chạy đối chứng (docs/specs/PTX_MASK_EVAL.md).
+# Tách khỏi pneumothorax.yaml để đổi tiêu chí không làm tính lại mask. Đổi giá trị thì ghi lý do vào spec.
+detect_min_tp_ml: 1.0       # ca ReX dương "phát hiện" nếu mask trùng ReX >= 1 mL (không dùng Dice: ReX 2g có thể vẽ thiếu)
+control_fp_ml: 1.0          # ca đối chứng "dương giả" nếu mask >= 1 mL
+min_detect_frac: 0.5        # dùng được nếu phát hiện >= 50% ca ReX độc lập ...
+max_control_fp_frac: 0.2    # ... VÀ dương giả <= 20% ca đối chứng
+controls_per_group: 10      # plain + hard (báo cáo khẳng định khí thũng/bóng khí/bleb)
+controls_seed: 0
