@@ -43,7 +43,8 @@ CT (CT-RATE) + mask (ReXGroundingCT / mask giả)
 2. **Bỏ hoàn toàn dữ liệu COVID** (COVID-19-CT-Seg, COVID-19 Radiography, QaTa): lõi không còn đích/nguồn COVID; Giai đoạn 1 là thí nghiệm làm lại từ đầu trên CT-RATE/ReX và đích VinDr-PCXR, SIIM, ...
 3. `train_cls.py` tách thành `cls_net.py`, `cls_train.py`, `cls_eval.py` (đã bỏ cờ oracle-pseudo, prior-correct, seg-weight).
 4. Thêm `ctrate.py`, `rex.py`, `splits.py`, `boxes.py`; kiểm tra sau huấn luyện gộp vào `scripts/diagnose.py`.
-Chưa làm: `signs/` (sổ đăng ký dấu hiệu), `masks/` (mask giả tràn khí), đích SIIM/VinDr-CXR, và **chạy thử huấn luyện trên GPU** sau khi tách (sandbox không có torch; chưa kiểm).
+Cập nhật 2026-12-01: `masks/` (mask giả tràn khí) đã làm và đánh giá (D66), chưa nối vào DRR.
+Chưa làm: `signs/` (sổ đăng ký dấu hiệu), đích SIIM/VinDr-CXR, và **chạy thử huấn luyện trên GPU** sau khi tách (sandbox không có torch; chưa kiểm).
 Quyết định: **không** cần tái lập M1 Giai đoạn 0 (làm lại từ đầu trên dữ liệu khác).
 
 ## 5. Nguyên tắc mã

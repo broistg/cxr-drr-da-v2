@@ -1,0 +1,186 @@
+name: p1_lmmd_consolidation_Rm
+description: 'M1/M5/M5c/B1 cho consolidation, nguồn Rm, ghép fold ''paired''. Spec:
+  docs/specs/P1-LMMD-m5-v2.md. Thư mục DRR: data/processed/drr/consolidation.'
+defaults:
+  sign: consolidation
+  profile: moderate
+  views:
+  - ap
+  select: source_val
+  splits: data/processed/source_splits/consolidation_Rm.yaml
+  drr-out: data/processed/drr/consolidation
+  crossfit: data/processed/vindr_pcxr/crossfit.csv
+  vindr-dir: data/processed/vindr_pcxr
+  out-dir: outputs/p1_lmmd
+seeds:
+- 0
+- 1
+- 2
+variants:
+- name: M1_f0_cf0
+  args:
+    arm: a0
+    val-fold: 0
+    target-fold: 0
+- name: M1_f1_cf1
+  args:
+    arm: a0
+    val-fold: 1
+    target-fold: 1
+- name: M1_f2_cf2
+  args:
+    arm: a0
+    val-fold: 2
+    target-fold: 2
+- name: M1_f3_cf3
+  args:
+    arm: a0
+    val-fold: 3
+    target-fold: 3
+- name: M1_f0_cf4
+  args:
+    arm: a0
+    val-fold: 0
+    target-fold: 4
+- name: M5_f0_cf0
+  args:
+    arm: a1
+    gamma: 1
+    warmup-epochs: 10
+    val-fold: 0
+    target-fold: 0
+- name: M5_f1_cf1
+  args:
+    arm: a1
+    gamma: 1
+    warmup-epochs: 10
+    val-fold: 1
+    target-fold: 1
+- name: M5_f2_cf2
+  args:
+    arm: a1
+    gamma: 1
+    warmup-epochs: 10
+    val-fold: 2
+    target-fold: 2
+- name: M5_f3_cf3
+  args:
+    arm: a1
+    gamma: 1
+    warmup-epochs: 10
+    val-fold: 3
+    target-fold: 3
+- name: M5_f0_cf4
+  args:
+    arm: a1
+    gamma: 1
+    warmup-epochs: 10
+    val-fold: 0
+    target-fold: 4
+- name: M5c_f0_cf0
+  args:
+    arm: a1
+    gamma: 0
+    warmup-epochs: 10
+    val-fold: 0
+    target-fold: 0
+- name: M5c_f1_cf1
+  args:
+    arm: a1
+    gamma: 0
+    warmup-epochs: 10
+    val-fold: 1
+    target-fold: 1
+- name: M5c_f2_cf2
+  args:
+    arm: a1
+    gamma: 0
+    warmup-epochs: 10
+    val-fold: 2
+    target-fold: 2
+- name: M5c_f3_cf3
+  args:
+    arm: a1
+    gamma: 0
+    warmup-epochs: 10
+    val-fold: 3
+    target-fold: 3
+- name: M5c_f0_cf4
+  args:
+    arm: a1
+    gamma: 0
+    warmup-epochs: 10
+    val-fold: 0
+    target-fold: 4
+- name: B1_f0_cf0
+  args:
+    arm: a0
+    shuffle-labels: true
+    val-fold: 0
+    target-fold: 0
+- name: B1_f1_cf1
+  args:
+    arm: a0
+    shuffle-labels: true
+    val-fold: 1
+    target-fold: 1
+- name: B1_f2_cf2
+  args:
+    arm: a0
+    shuffle-labels: true
+    val-fold: 2
+    target-fold: 2
+- name: B1_f3_cf3
+  args:
+    arm: a0
+    shuffle-labels: true
+    val-fold: 3
+    target-fold: 3
+- name: B1_f0_cf4
+  args:
+    arm: a0
+    shuffle-labels: true
+    val-fold: 0
+    target-fold: 4
+- name: B1_M5_f0_cf0
+  args:
+    arm: a1
+    gamma: 1
+    warmup-epochs: 10
+    shuffle-labels: true
+    val-fold: 0
+    target-fold: 0
+- name: B1_M5_f1_cf1
+  args:
+    arm: a1
+    gamma: 1
+    warmup-epochs: 10
+    shuffle-labels: true
+    val-fold: 1
+    target-fold: 1
+- name: B1_M5_f2_cf2
+  args:
+    arm: a1
+    gamma: 1
+    warmup-epochs: 10
+    shuffle-labels: true
+    val-fold: 2
+    target-fold: 2
+- name: B1_M5_f3_cf3
+  args:
+    arm: a1
+    gamma: 1
+    warmup-epochs: 10
+    shuffle-labels: true
+    val-fold: 3
+    target-fold: 3
+- name: B1_M5_f0_cf4
+  args:
+    arm: a1
+    gamma: 1
+    warmup-epochs: 10
+    shuffle-labels: true
+    val-fold: 0
+    target-fold: 4
+diagnostics: []
+summary: false

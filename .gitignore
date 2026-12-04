@@ -32,3 +32,5 @@ __pycache__/
 # Cấu hình cục bộ / khoá truy cập
 .env
 *.token
+# Tệp duyệt tay chứa câu báo cáo CT-RATE (CC BY-NC-SA) và mã bệnh nhân: không commit (D67)
+review_scans*.csv
