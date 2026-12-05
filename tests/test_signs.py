@@ -10,6 +10,9 @@ def test_shipped_signs_load_and_are_plain():
     assert {"consolidation", "pleural_effusion", "pneumothorax", "cardiomegaly"} <= set(names)
     for n in names:
         cfg = S.load_sign(n)
+        if n.endswith("_w113"):                                   # P1-M1b: ablation trọng số đã đăng ký, kind weighted
+            assert cfg["drr"]["kind"] == "weighted" and S.drr_weights(cfg) == (1.0, 1.0, 3.0)
+            continue
         assert cfg["drr"]["kind"] == "plain" and len(set(S.drr_weights(cfg))) == 1
 
 

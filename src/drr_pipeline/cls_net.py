@@ -13,6 +13,10 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torchvision
 
+# Tham số của Net.augment_strong (P1-M1b, đăng ký 2026-12-05): đổi sau khi thấy số = viết bản sửa đổi có ngày trong spec.
+STRONG_AUG = dict(rot_deg=8.0, scale_x=(0.85, 1.15), scale_y=(0.9, 1.1), shift=0.1, gamma=(0.7, 1.5), blur_sigma=(0.3, 1.5), sharpen_amount=(0.5, 1.5),
+                  p_blur=0.5, p_sharpen=0.25, contrast=0.35, brightness=0.15, noise=0.03)
+
 MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
 
@@ -55,6 +59,44 @@ class Net:
         x = (x - 0.5) * c + 0.5 + b
         x = x + torch.randn_like(x) * (torch.rand(B, 1, 1, 1, device=dev) * 0.02)
         return x.clamp(0, 1)
+
+    def augment_strong(self, x: torch.Tensor) -> torch.Tensor:
+        """Tăng cường mạnh hơn cho P1-M1b `m1_onepose` (tham số cố định ``STRONG_AUG``, đăng ký trước, không chỉnh sau khi thấy số): co giãn khác nhau theo
+        chiều rộng/cao (tỉ lệ thân), gamma, mờ hoặc làm nét, tương phản/độ sáng/nhiễu rộng hơn ``augment``."""
+        dev, B, A = self.dev, x.shape[0], STRONG_AUG
+        u = lambda lo, hi, *shape: lo + (hi - lo) * torch.rand(B, *shape, device=dev)      # noqa: E731
+        flip = torch.rand(B, device=dev) < 0.5
+        x = torch.where(flip.view(B, 1, 1, 1), x.flip(-1), x)
+        ang = u(-1, 1) * math.radians(A["rot_deg"])
+        sx, sy = u(*A["scale_x"]), u(*A["scale_y"])
+        tx, ty = u(-A["shift"], A["shift"]), u(-A["shift"], A["shift"])
+        th = torch.stack([torch.stack([sx * torch.cos(ang), -sy * torch.sin(ang), tx], 1),
+                          torch.stack([sx * torch.sin(ang), sy * torch.cos(ang), ty], 1)], 1)
+        x = F.grid_sample(x, F.affine_grid(th, x.shape, align_corners=False), padding_mode="zeros", align_corners=False)
+        x = x.clamp(1e-4, 1) ** torch.exp(u(math.log(A["gamma"][0]), math.log(A["gamma"][1]), 1, 1, 1))
+        mode = torch.rand(B, device=dev)
+        sig = u(*A["blur_sigma"])
+        blurred = self._gauss(x, sig)
+        amt = u(*A["sharpen_amount"]).view(B, 1, 1, 1)
+        x = torch.where((mode < A["p_blur"]).view(B, 1, 1, 1), blurred,
+                        torch.where(((mode >= A["p_blur"]) & (mode < A["p_blur"] + A["p_sharpen"])).view(B, 1, 1, 1),
+                                    x + amt * (x - self._gauss(x, torch.full((B,), 1.0, device=dev))), x))
+        c = 1 + u(-A["contrast"], A["contrast"], 1, 1, 1)
+        b = u(-A["brightness"], A["brightness"], 1, 1, 1)
+        x = (x - 0.5) * c + 0.5 + b
+        x = x + torch.randn_like(x) * u(0.0, A["noise"], 1, 1, 1)
+        return x.clamp(0, 1)
+
+    @staticmethod
+    def _gauss(x: torch.Tensor, sigma: torch.Tensor, size: int = 9) -> torch.Tensor:
+        """Làm mờ Gauss tách được, độ lệch chuẩn riêng cho từng ảnh trong batch (conv theo nhóm)."""
+        B, _, H, W = x.shape
+        r = torch.arange(size, device=x.device, dtype=x.dtype) - size // 2
+        k = torch.exp(-(r.view(1, -1) ** 2) / (2 * sigma.clamp_min(1e-3).view(-1, 1) ** 2))
+        k = (k / k.sum(1, keepdim=True)).view(B, 1, 1, size)
+        y = F.conv2d(F.pad(x.reshape(1, B, H, W), (size // 2, size // 2, 0, 0), mode="reflect"), k, groups=B)
+        y = F.conv2d(F.pad(y, (0, 0, size // 2, size // 2), mode="reflect"), k.view(B, 1, size, 1), groups=B)
+        return y.reshape(B, 1, H, W)
 
     def tensor(self, x_uint8: np.ndarray) -> torch.Tensor:
         return torch.from_numpy(x_uint8).to(self.dev).float().div(255).unsqueeze(1)

@@ -35,6 +35,8 @@ def main():
     ap.add_argument("--val-fold", type=int, default=0, help="CT fold held out as source validation")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--patience", type=int, default=None, help="dừng sớm khi chỉ tiêu chọn checkpoint không cải thiện ngần này epoch liên tiếp (đăng ký trước trong spec; mặc định tắt). Xem stopping.py")
+    ap.add_argument("--poses-per-case", type=int, default=0, help="P1-M1b m1_onepose: mỗi epoch lấy ngần này tư thế cho MỖI CT (0 = mọi tư thế, mặc định cũ). Chỉ nhánh a0; epoch rất ngắn nên đặt --epochs/--patience lớn hơn (xem spec)")
+    ap.add_argument("--aug", choices=["default", "strong"], default="default", help="strong = Net.augment_strong (tham số STRONG_AUG đăng ký trước, P1-M1b)")
     ap.add_argument("--epochs", type=int, default=None, help="default 60 (a0/a1: ~280 source images/epoch) or 15 (a2)")
     ap.add_argument("--gamma", type=float, default=1.0, help="A1: weight of the LMMD loss (before the ramp)")
     ap.add_argument("--warmup-epochs", type=int, default=10, help="A1: epochs of source-only training before LMMD starts")

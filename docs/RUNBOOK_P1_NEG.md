@@ -287,7 +287,7 @@ python scripts/run_suite.py configs/suites/p1_t5_consolidation.yaml
 # 4. AUROC trên NIH nhi (tuỳ chọn) và tổng hợp (C từ T1 ở outputs/p1_t1; không có thì bỏ phần so với C)
 python scripts/eval_nih.py --sign consolidation --all --out-root outputs/p1_t5
 # C-CAM: pointing game của CAM của M1 (T1, N = tất cả) trên cùng 211 ảnh; cần ảnh VinDr (chỉ máy đã ký DUA)
-python scripts/cam_pointing.py --sign consolidation --all --match nall --out-root outputs/p1_t1 --out outputs/p1_t5/cam_pointing.csv
+python scripts/cam_pointing.py --sign consolidation --all --out-root outputs/p1_t1 --out outputs/p1_t5/cam_pointing.csv
 python scripts/summarize_p1_t5.py --seg-dir outputs/p1_t5 --cls-dir outputs/p1_t1 --cam-csv outputs/p1_t5/cam_pointing.csv
 ```
 `cam_pointing.py` chỉ chạy được sau khi T1 có run N = tất cả (`best.pt`); ra `cam_pointing.csv` (image_id, hit trung bình qua run) và `_per_run.csv`. Thời gian mỗi run T5 chưa đo với `SegDRR` (lệnh đo ở spec P1-T5 mục 3).

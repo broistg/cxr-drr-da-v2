@@ -23,9 +23,13 @@ def main():
     ap.add_argument("--sign", default="consolidation")
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--b0-upper", type=float, default=S.B0_VINDR_UPPER, help="cận trên CI B0 crossfit đã đăng ký (0,688); không đổi sau khi thấy số")
+    ap.add_argument("--seeds", type=int, nargs="+", default=None, help="chỉ dùng các seed này (ví dụ --seeds 0 1 2 = 12 cặp đã đăng ký; mặc định mọi seed, "
+                    "kể cả seed 3, 4 bổ sung ở N tất cả: kết quả khi đó là PHỤ, không thay kết luận đã đăng ký)")
     ap.add_argument("--out", type=Path, default=None, help="ghi markdown vào tệp này (mặc định chỉ in)")
     a = ap.parse_args()
     runs = S.discover(a.dir, a.sign)
+    if a.seeds is not None:
+        runs = [r for r in runs if r["seed"] in set(a.seeds)]
     if not runs:
         sys.exit(f"không có run a0 của dấu hiệu {a.sign} trong {a.dir}")
     res = S.t1_analysis(runs, n_boot=a.n_boot, b0_upper=a.b0_upper)

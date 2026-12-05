@@ -26,6 +26,10 @@ def run_name(a) -> str:
             s += f"_k{a.seed_labels}" + ("_sup" if a.seed_supervised else "") + (f"_sf{round(100 * a.seed_frac)}" if a.seed_frac else "")
     if a.max_train_cases:
         s += f"_n{a.max_train_cases}"
+    if getattr(a, "poses_per_case", 0):
+        s += f"_pp{a.poses_per_case}"
+    if getattr(a, "aug", "default") != "default":
+        s += f"_aug{a.aug}"
     if a.pixel_adapt != "none":
         s += f"_pa{a.pixel_adapt}" + (f"{round(100 * a.fda_beta)}" if a.pixel_adapt == "fda" else "")
     if a.drr_blur > 0:

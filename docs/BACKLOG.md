@@ -33,3 +33,9 @@ Nguồn: AnyCXR (arXiv 2512.17263v3; phân vùng 54 cấu trúc giải phẫu t�
 - **Siêu tham số `train_cls.py`:** chưa thử (run N = tất cả chọn epoch 2/60); cần đặc tả riêng trước khi chỉnh.
 - **Hỏi tác giả CT-RATE** về chia sẻ DRR phái sinh (`docs/DRR_SHARING.md`); chưa gửi.
 - **Đo thời gian một run T5** với `SegDRR` và dung lượng `imgcache` (ước ~2–4 GB).
+
+## Hướng cải thiện M1 sau chẩn đoán 2026-12-04 (đề xuất, chờ nhóm duyệt)
+- **Làm được ngay (không GPU hoặc chỉ suy luận):** `diagnose.py m1-history`, `m1-strata`, `scripts/eval_adabn.py` (thăm dò, không phải M4). Mô tả sau khi thấy số, không đổi cổng 0,688.
+- **Spec nháp `docs/specs/P1-M1b-source-side-variants.md`:** `m1_w113`, `m1_vis`, `m1_onepose`, `m1_vis_onepose` (48 run + null cho biến thể đạt), Bonferroni 4 biến thể, NIH nhi làm đích độc lập. Mã đã viết (chưa chạy thật): dấu hiệu `consolidation_w113`/`_vis`, `--poses-per-case`/`--aug strong`, suite 80 run, `summarize_p1_m1b.py`. Việc còn lại: Vinh xác nhận T2 của `m1_vis`; chạy thử 1 run `m1_onepose` đo thời gian; nhóm duyệt spec.
+- **Chưa mở (cần nhóm/TS. Sách):** cắt vùng phổi + profile `upright` (cần mô hình phân đoạn phổi, dựng lại cache); backbone huấn luyện trên X-quang thật (kiểm dữ liệu huấn luyện không chứa VinDr-PCXR/NIH; đổi câu hỏi nghiên cứu); đổi đích chính sang NIH nhi.
+- **M4 (AdaBN):** chờ cổng; các điểm cần sửa spec đã nêu trong review 2026-12-05 (đếm null, M1 mốc ghép cặp, chi phí, tổng hợp, `--no-amp`).

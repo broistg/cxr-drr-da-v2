@@ -4,13 +4,16 @@
     python scripts/diagnose.py gradcam           --runs RUN [RUN ...]   # CAM có chỉ vào tổn thương (hộp/mask)?
     python scripts/diagnose.py occlusion         --runs RUN [RUN ...]   # che vùng tổn thương/vùng ảnh: điểm giảm bao nhiêu?
     python scripts/diagnose.py label-sensitivity DIR [--arm a0]         # độ nhạy theo định nghĩa nhãn (không cần torch)
+    python scripts/diagnose.py m1-history        --out-root outputs/p1_t1  # lịch sử target_val theo epoch của run M1 (không cần torch)
+    python scripts/diagnose.py m1-strata         --out-root outputs/p1_t1  # M1 và B0 metadata theo tầng MONOCHROME1/tuổi (cần manifest VinDr)
 Cờ còn lại chuyển nguyên cho script con (xem --help của từng lệnh: `diagnose.py gradcam --help`). Mã ở scripts/diag/.
 """
 import runpy
 import sys
 from pathlib import Path
 
-CMDS = {"confounds": "confounds", "gradcam": "gradcam", "occlusion": "occlusion", "label-sensitivity": "label_sensitivity"}
+CMDS = {"confounds": "confounds", "gradcam": "gradcam", "occlusion": "occlusion", "label-sensitivity": "label_sensitivity",
+        "m1-history": "m1_history", "m1-strata": "m1_strata"}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in CMDS:

@@ -1,10 +1,10 @@
 """C-CAM của P1-T5: pointing game của CAM của bộ phân loại M1 trên đúng các ảnh VinDr-PCXR dùng cho S/J (docs/specs/P1-T5, mục 3 và 4).
 
-  python scripts/cam_pointing.py --sign consolidation --all --match nall --out-root outputs/p1_t1 --out outputs/p1_t5/cam_pointing.csv
+  python scripts/cam_pointing.py --sign consolidation --all --out-root outputs/p1_t1 --out outputs/p1_t5/cam_pointing.csv
   python scripts/cam_pointing.py --sign consolidation --runs <run> [<run> ...] --out-root outputs/p1_t1
   python scripts/summarize_p1_t5.py --seg-dir outputs/p1_t5 --cls-dir outputs/p1_t1 --cam-csv outputs/p1_t5/cam_pointing.csv
 
-Run C = M1 (arm a0, không phải null) của T1 với N = tất cả (`--all --match nall` chọn theo tên; kiểm cột `max_train_cases` rỗng). CAM = ReLU(sum w_c A_c)
+Run C = M1 (arm a0, không phải null) của T1 với N = tất cả (`--all` chọn theo args: a0, không null, `max_train_cases` rỗng; tên run N = tất cả KHÔNG có hậu tố `_n...`). CAM = ReLU(sum w_c A_c)
 trên bản đồ 8 x 8 cuối, phóng lên 256 (không dùng nhãn hay ảnh đích để huấn luyện); chấm bằng `localization.localize_rows` giống S/J. Ghi
 `<out>` (trung bình theo ảnh qua các run: cột image_id, hit, enrichment, chance, n_runs) và `<out>_per_run.csv` (từng run). Cần torch và ảnh VinDr-PCXR
 (PhysioNet DUA: chỉ chạy trên máy của người đã ký; tệp ra chỉ có image_id và số, không có ảnh).
@@ -35,7 +35,7 @@ def main():
     ap.add_argument("--out-root", type=Path, default=Path("outputs/p1_t1"))
     ap.add_argument("--runs", nargs="+", default=[])
     ap.add_argument("--all", action="store_true", help="mọi run a0 thật (không null) của --sign có best.pt trong --out-root, lọc bằng --match")
-    ap.add_argument("--match", default="nall", help="với --all: chuỗi con của tên run (mặc định nall = N tất cả)")
+    ap.add_argument("--match", default="", help="với --all: (tùy chọn) chuỗi con của tên run; N tất cả chọn theo args")
     ap.add_argument("--vindr-dir", type=Path, default=ROOT / "data/processed/vindr_pcxr")
     ap.add_argument("--annotations-train", type=Path, default=ROOT / "data/raw/vindr-pcxr/annotations_train.csv")
     ap.add_argument("--annotations-test", type=Path, default=ROOT / "data/raw/vindr-pcxr/annotations_test.csv")

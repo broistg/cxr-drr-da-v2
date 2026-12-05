@@ -19,6 +19,7 @@ from . import metrics as Mx
 from .stopping import should_stop
 from . import pixel_adapt as PA
 from .cls_net import Net
+from .pose_sampling import sample_epoch
 
 
 @dataclass
@@ -61,6 +62,14 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
     pos_weight = torch.tensor([(ytr == 0).sum() / max(1, (ytr == 1).sum())], device=dev) if d.arm == "a2" else None
     lossf = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
 
+    augment = net.augment_strong if getattr(a, "aug", "default") == "strong" else net.augment
+    ppc = int(getattr(a, "poses_per_case", 0) or 0)
+    groups = None
+    if ppc:
+        assert d.arm == "a0", "--poses-per-case chỉ cho nhánh a0"
+        from .pose_sampling import groups_by_case
+        groups = groups_by_case(d.src_tr.items)
+
     def src_transform(x, r):             # suy giảm DRR rồi thích nghi pixel; không rút rng khi cả hai tắt
         x = PA.degrade_batch(x, r, a.drr_blur, a.drr_noise)
         return PA.adapt_batch(x, d.xpool, r, a.pixel_adapt, a.fda_beta) if a.pixel_adapt != "none" else x
@@ -81,9 +90,10 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
     hist, best, best_state, last_improve = [], -1.0, None, -1
     for ep in range(epochs):
         model.train()
-        t0, perm, tot, lm_tot, tp_tot, n_it = time.time(), rng.permutation(d.n_tr), 0.0, 0.0, 0.0, 0
+        perm = sample_epoch(groups, ppc, rng) if groups is not None else rng.permutation(d.n_tr)    # mặc định không đổi (cùng rng)
+        t0, tot, lm_tot, tp_tot, n_it = time.time(), 0.0, 0.0, 0.0, 0
         lam = a.gamma * Lm.ramp(ep, a.warmup_epochs, epochs) if d.arm == "a1" else 0.0
-        for i in range(0, d.n_tr - a.batch_size + 1, a.batch_size):
+        for i in range(0, len(perm) - a.batch_size + 1, a.batch_size):
             xb, yb = batch(perm[i:i + a.batch_size])
             if d.arm == "a1":
                 tidx = rng.integers(0, len(d.xpool), a.batch_size)
@@ -92,8 +102,8 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
                     tidx[:m_] = rng.choice(d.seed_idx, m_)
                 xtb = net.tensor(d.xpool[tidx])
                 with torch.autocast(**net.amp):
-                    fs = net.features(net.to_input(net.augment(xb)))    # nguồn và đích đi riêng, như DSAN
-                    ft = net.features(net.to_input(net.augment(xtb)))
+                    fs = net.features(net.to_input(augment(xb)))    # nguồn và đích đi riêng, như DSAN
+                    ft = net.features(net.to_input(augment(xtb)))
                     ls, lt = model.fc(fs).squeeze(1).float(), model.fc(ft).squeeze(1).float()
                     cls = lossf(ls, yb)
                 pt = torch.sigmoid(lt.detach())                          # nhãn giả mềm từ chính mô hình
@@ -104,13 +114,13 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
                 if a.seed_supervised:                                    # đối chứng E13: loss giám sát trên K ảnh có nhãn
                     sidx = rng.choice(d.seed_idx, min(8, len(d.seed_idx)), replace=False)
                     with torch.autocast(**net.amp):
-                        lsb = model(net.to_input(net.augment(net.tensor(d.xpool[sidx])))).squeeze(1).float()
+                        lsb = model(net.to_input(augment(net.tensor(d.xpool[sidx])))).squeeze(1).float()
                     loss = loss + F.binary_cross_entropy_with_logits(
                         lsb, torch.from_numpy(d.ypool[sidx]).to(dev).float(), pos_weight=torch.tensor([d.sup_pw], device=dev))
                 lm_tot += float(lm.detach()); tp_tot += float(pt.mean())
             else:
                 with torch.autocast(**net.amp):
-                    loss = lossf(model(net.to_input(net.augment(xb))).squeeze(1).float(), yb)
+                    loss = lossf(model(net.to_input(augment(xb))).squeeze(1).float(), yb)
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward(); scaler.step(opt); scaler.update()
             tot += float(loss.detach()) * len(yb)
@@ -118,7 +128,7 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
         sched.step()
         sv, yv_s = predict_source()
         tv = net.predict(d.xv)
-        h = {"epoch": ep, "loss": tot / d.n_tr, "source_val_auroc": Mx.auroc(yv_s, sv), "target_val_auroc": Mx.auroc(d.yv, tv),
+        h = {"epoch": ep, "loss": tot / max(1, len(perm)), "n_images": len(perm), "source_val_auroc": Mx.auroc(yv_s, sv), "target_val_auroc": Mx.auroc(d.yv, tv),
              "sec": round(time.time() - t0, 1)}
         if d.arm == "a1":
             h.update({"lambda": lam, "lmmd": lm_tot / max(1, n_it), "target_pseudo_pos_rate": tp_tot / max(1, n_it)})
