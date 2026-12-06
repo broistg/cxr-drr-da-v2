@@ -52,6 +52,28 @@ def make_seed_labels(data: Data, a, ) -> None:
     print(f"E13: {a.seed_labels} ảnh đích có nhãn thật ({n1} dương)")
 
 
+@torch.no_grad()
+def fda_torch(src: np.ndarray, ref: np.ndarray, beta: float, dev: torch.device, bs: int = 256) -> np.ndarray:
+    """Bản batch GPU/torch của pixel_adapt.fda (thay biên độ tần số thấp theo cửa sổ beta); cùng toán học, sai khác tối đa 1/255 do float32."""
+    assert src.shape == ref.shape and src.ndim == 3
+    h, w = src.shape[1], src.shape[2]
+    b = int(np.floor(min(h, w) * beta))
+    if b < 1:
+        return src.copy()
+    cy, cx = h // 2, w // 2
+    out = np.empty_like(src, dtype=np.uint8)
+    for i in range(0, len(src), bs):
+        s = torch.from_numpy(np.ascontiguousarray(src[i:i + bs])).to(dev, dtype=torch.float32)
+        r = torch.from_numpy(np.ascontiguousarray(ref[i:i + bs])).to(dev, dtype=torch.float32)
+        fs = torch.fft.fftshift(torch.fft.fft2(s), dim=(-2, -1))
+        fr = torch.fft.fftshift(torch.fft.fft2(r), dim=(-2, -1))
+        amp, pha = torch.abs(fs), torch.angle(fs)
+        amp[:, cy - b:cy + b + 1, cx - b:cx + b + 1] = torch.abs(fr)[:, cy - b:cy + b + 1, cx - b:cx + b + 1]
+        y = torch.fft.ifft2(torch.fft.ifftshift(torch.polar(amp, pha), dim=(-2, -1))).real
+        out[i:i + bs] = y.round().clamp(0, 255).to(torch.uint8).cpu().numpy()
+    return out
+
+
 def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
     """Huấn luyện; trả (hist, best_state, last_state). Chọn checkpoint theo a.select."""
     dev, model = net.dev, net.model
@@ -72,6 +94,9 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
 
     def src_transform(x, r):             # suy giảm DRR rồi thích nghi pixel; không rút rng khi cả hai tắt
         x = PA.degrade_batch(x, r, a.drr_blur, a.drr_noise)
+        if a.pixel_adapt == "fda" and dev.type == "cuda":
+            ref = d.xpool[r.integers(0, len(d.xpool), len(x))]
+            return fda_torch(x, ref, a.fda_beta, dev)
         return PA.adapt_batch(x, d.xpool, r, a.pixel_adapt, a.fda_beta) if a.pixel_adapt != "none" else x
 
     src_val_cache = {}
