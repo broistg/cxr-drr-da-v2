@@ -1,0 +1,66 @@
+# P1-M2 (docs/specs/P1-M2-fda-consolidation.md): Thích nghi miền không nhãn đích bằng FDA (beta = 0,05) cho đông đặc:
+#   - M2: FDA (beta=0.05) x 4 fold nguồn x 5 fold đích cross-fit x 3 seed = 60 run
+#   - Null-M2 (nhãn xáo)  x 4 fold nguồn x 5 fold đích cross-fit x 1 seed = 20 run (>= 12 run theo PROTOCOL)
+# Tổng: 80 run. M1 đối chiếu lấy từ outputs/p1_t1 (nall_f0..f3).
+# LƯU Ý: CẤM dùng --target-fold all khi bật FDA (tránh rò rỉ pool đích không nhãn).
+# Kiểm tra trước khi chạy: python scripts/run_suite.py configs/suites/p1_m2_consolidation.yaml --dry-run
+# Chia máy: python scripts/run_suite.py configs/suites/p1_m2_consolidation.yaml --shard i/n
+name: p1_m2_consolidation
+description: 'P1-M2: M2 (FDA beta=0.05) trên đông đặc, đích VinDr-PCXR cross-fit 5 fold (âm Rm)'
+defaults:
+  patience: 20
+  arm: a0
+  sign: consolidation
+  profile: moderate
+  views: [ap]
+  select: source_val
+  splits: data/processed/source_splits/consolidation_Rm.yaml
+  drr-out: data/processed/drr/consolidation
+  crossfit: data/processed/vindr_pcxr/crossfit.csv
+  out-dir: outputs/p1_m2
+seeds: [0, 1, 2]
+variants:
+# ---- M2: M1 + FDA (beta = 0.05; 60 run: 4 fold nguồn x 5 fold đích x 3 seed) ----
+- {name: m2_f0_cf0, args: {val-fold: 0, target-fold: 0, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f0_cf1, args: {val-fold: 0, target-fold: 1, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f0_cf2, args: {val-fold: 0, target-fold: 2, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f0_cf3, args: {val-fold: 0, target-fold: 3, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f0_cf4, args: {val-fold: 0, target-fold: 4, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f1_cf0, args: {val-fold: 1, target-fold: 0, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f1_cf1, args: {val-fold: 1, target-fold: 1, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f1_cf2, args: {val-fold: 1, target-fold: 2, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f1_cf3, args: {val-fold: 1, target-fold: 3, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f1_cf4, args: {val-fold: 1, target-fold: 4, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f2_cf0, args: {val-fold: 2, target-fold: 0, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f2_cf1, args: {val-fold: 2, target-fold: 1, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f2_cf2, args: {val-fold: 2, target-fold: 2, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f2_cf3, args: {val-fold: 2, target-fold: 3, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f2_cf4, args: {val-fold: 2, target-fold: 4, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f3_cf0, args: {val-fold: 3, target-fold: 0, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f3_cf1, args: {val-fold: 3, target-fold: 1, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f3_cf2, args: {val-fold: 3, target-fold: 2, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f3_cf3, args: {val-fold: 3, target-fold: 3, pixel-adapt: fda, fda-beta: 0.05}}
+- {name: m2_f3_cf4, args: {val-fold: 3, target-fold: 4, pixel-adapt: fda, fda-beta: 0.05}}
+
+# ---- Null-M2: nhãn xáo + FDA (20 run: 4 fold nguồn x 5 fold đích x seed 0) ----
+- {name: null_m2_f0_cf0, seeds: [0], args: {val-fold: 0, target-fold: 0, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f0_cf1, seeds: [0], args: {val-fold: 0, target-fold: 1, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f0_cf2, seeds: [0], args: {val-fold: 0, target-fold: 2, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f0_cf3, seeds: [0], args: {val-fold: 0, target-fold: 3, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f0_cf4, seeds: [0], args: {val-fold: 0, target-fold: 4, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f1_cf0, seeds: [0], args: {val-fold: 1, target-fold: 0, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f1_cf1, seeds: [0], args: {val-fold: 1, target-fold: 1, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f1_cf2, seeds: [0], args: {val-fold: 1, target-fold: 2, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f1_cf3, seeds: [0], args: {val-fold: 1, target-fold: 3, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f1_cf4, seeds: [0], args: {val-fold: 1, target-fold: 4, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f2_cf0, seeds: [0], args: {val-fold: 2, target-fold: 0, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f2_cf1, seeds: [0], args: {val-fold: 2, target-fold: 1, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f2_cf2, seeds: [0], args: {val-fold: 2, target-fold: 2, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f2_cf3, seeds: [0], args: {val-fold: 2, target-fold: 3, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f2_cf4, seeds: [0], args: {val-fold: 2, target-fold: 4, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f3_cf0, seeds: [0], args: {val-fold: 3, target-fold: 0, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f3_cf1, seeds: [0], args: {val-fold: 3, target-fold: 1, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f3_cf2, seeds: [0], args: {val-fold: 3, target-fold: 2, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f3_cf3, seeds: [0], args: {val-fold: 3, target-fold: 3, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+- {name: null_m2_f3_cf4, seeds: [0], args: {val-fold: 3, target-fold: 4, pixel-adapt: fda, fda-beta: 0.05, shuffle-labels: true}}
+summary: false

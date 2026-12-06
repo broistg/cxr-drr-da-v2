@@ -1,4 +1,4 @@
-# Bổ sung seed 3 và 4 cho M1 N = tất cả (4 fold x 2 seed = 8 run) để ghép cặp với P1-M1b 5 seed (docs/specs/P1-M1b-source-side-variants.md mục 2).
+# Bổ sung seed 3 và 4 cho M1 N = tất cả (4 fold x 2 seed = 8 run). P1-M1b sửa đổi 1: CHỈ chạy khi một biến thể "không kết luận" (spec mục 5), cùng lúc với p1_m1b_consolidation_seeds34.yaml.
 # Tập con của p1_t1_consolidation_seeds34.yaml: cùng tên variant (nall_f*), cùng thư mục ra, nên tên run giống hệt; chạy suite lớn sau đó sẽ không trùng việc nếu run_suite bỏ qua run đã có.
 # Chạy: python scripts/run_suite.py configs/suites/p1_t1_nall_seeds34.yaml --dry-run   (rồi bỏ --dry-run). Không đổi ngưỡng hay quy tắc của T1.
 name: p1_t1_consolidation

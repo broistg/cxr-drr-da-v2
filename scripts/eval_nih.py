@@ -70,9 +70,13 @@ def _write_summary(a):
         print(f"bảng tóm tắt {len(rows)} run: {p}")
 
 
+# Dấu hiệu biến thể (P1-M1b): chỉ đổi DRR nguồn, nhãn NIH là của dấu hiệu gốc. Thư mục ra và việc tìm run vẫn theo tên biến thể.
+NIH_LABEL_OF = {"consolidation_vis": "consolidation", "consolidation_w113": "consolidation"}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--sign", required=True, choices=["pneumothorax", "pleural_effusion", "consolidation"])
+    ap.add_argument("--sign", required=True, choices=["pneumothorax", "pleural_effusion", "consolidation", *NIH_LABEL_OF])
     ap.add_argument("--manifest", type=Path, default=Path("data/processed/nih_peds/manifest.csv"))
     ap.add_argument("--images", type=Path, default=Path("data/raw/nih/images"))
     ap.add_argument("--cache", type=Path, default=Path("data/processed/nih_peds/x256.npz"))
@@ -87,6 +91,7 @@ def main():
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--out", type=Path, default=Path("outputs/nih"))
     a = ap.parse_args()
+    lab = NIH_LABEL_OF.get(a.sign, a.sign)        # cột nhãn trong manifest NIH
     if a.all:
         found = N.discover_runs(a.out_root, a.sign, a.match)
         done = {p.stem for p in (a.out / a.sign).glob("*.json")} if not a.force else set()
@@ -97,14 +102,14 @@ def main():
             return
     if not a.runs and not a.scores_csv:
         ap.error("cần --runs, --all hoặc --scores-csv")
-    rows = N.select(N.read_manifest(a.manifest), a.sign, a.max_age)
+    rows = N.select(N.read_manifest(a.manifest), lab, a.max_age)
     if a.only_available:
         rows = [r for r in rows if (a.images / r["image"]).exists()]
         print(f"--only-available: còn {len(rows)} ảnh có trên đĩa")
         if not rows:
             sys.exit("không có ảnh nào trong " + str(a.images))
     names = [r["image"] for r in rows]
-    print(f"{a.sign}: {len(rows)} ảnh (dương {sum(r[a.sign] == 'positive' for r in rows)}), tuổi < {a.max_age:g}")
+    print(f"{a.sign}: {len(rows)} ảnh (dương {sum(r[lab] == 'positive' for r in rows)}), tuổi < {a.max_age:g}")
     out = a.out / a.sign
     out.mkdir(parents=True, exist_ok=True)
     jobs = []
@@ -123,8 +128,8 @@ def main():
         with open(out / f"{run}_predictions.csv", "w", encoding="utf8", newline="") as f:
             w = csv.writer(f); w.writerow(["image", "patient_id", "view", "label", "score"])
             for r, v in zip(rows, s):
-                w.writerow([r["image"], r["patient_id"], r["view"], int(r[a.sign] == "positive"), f"{v:.6f}"])
-        res = N.evaluate(rows, s, a.sign, a.n_boot)
+                w.writerow([r["image"], r["patient_id"], r["view"], int(r[lab] == "positive"), f"{v:.6f}"])
+        res = N.evaluate(rows, s, lab, a.n_boot)
         md = N.to_markdown(res, f"NIH nhi (tuổi < {a.max_age:g}): {run}")
         (out / f"{run}.md").write_text(md, encoding="utf8")
         (out / f"{run}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf8")

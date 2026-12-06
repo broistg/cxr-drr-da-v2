@@ -23,7 +23,7 @@ def _args(sign, fold, seed, null=False, **kw):
     return dict({"arm": "a0", "target_fold": "all", "sign": sign, "val_fold": fold, "seed": seed, "shuffle_labels": null}, **kw)
 
 
-def _make(tmp_path, v_signal, seeds=range(5), null_signal=0.0, with_null=True, base_signal=0.3, n=500):
+def _make(tmp_path, v_signal, seeds=range(3), null_signal=0.0, with_null=True, base_signal=0.3, n=500):
     rng = np.random.default_rng(0)
     ids = [f"i{k}" for k in range(n)]
     y = (rng.random(n) < 0.25).astype(int)
@@ -31,7 +31,7 @@ def _make(tmp_path, v_signal, seeds=range(5), null_signal=0.0, with_null=True, b
         for se in seeds:
             _run(tmp_path / "t1", f"base_f{fo}_s{se}", _args("consolidation", fo, se), ids, y, base_signal, rng)
             _run(tmp_path / "m", f"vis_f{fo}_s{se}", _args("consolidation_vis", fo, se), ids, y, v_signal, rng)
-            _run(tmp_path / "m", f"one_f{fo}_s{se}", _args("consolidation", fo, se, poses_per_case=1, aug="strong"), ids, y, base_signal, rng)
+            _run(tmp_path / "m", f"visone_f{fo}_s{se}", _args("consolidation_vis", fo, se, poses_per_case=1, aug="strong"), ids, y, base_signal, rng)
         if with_null:
             for se in range(3):
                 _run(tmp_path / "m", f"vis_null_f{fo}_s{se}", _args("consolidation_vis", fo, se, null=True), ids, y, null_signal, rng)
@@ -63,10 +63,12 @@ def test_improved_variant_and_unchanged_variant(tmp_path):
     res = M.m1b_analysis(runs, n_boot=100)
     by = {r["variant"]: r for r in res["variants"]}
     v = by["m1_vis"]
-    assert v["n_pairs"] == 20 and v["diff"] > 0.03 and v["folds_ge"] == 4 and abs(res["alpha"] - 0.0125) < 1e-9
+    assert v["n_pairs"] == 12 and v["diff"] > 0.03 and v["folds_ge"] == 4 and abs(res["alpha"] - 0.025) < 1e-9
+    assert [r["variant"] for r in res["variants"]] == ["m1_vis_onepose", "m1_vis"]
+    assert v["auroc_ens"] >= v["auroc"] - 0.05 and 0 < v["auroc_ens_m1"] < 1
     assert v["verdict"]["status"].startswith("cải thiện trên VinDr, chưa xác nhận trên NIH") and not v["verdict"]["provisional"]
     assert v["null"]["n_pairs"] == 12 and v["null"]["diff"] > 0
-    o = by["m1_onepose"]
+    o = by["m1_vis_onepose"]
     assert o["verdict"]["status"] in ("không cải thiện",) or o["verdict"]["status"].startswith("không kết luận")
     assert o["null"] is None
     md = M.m1b_markdown(res)
@@ -74,7 +76,7 @@ def test_improved_variant_and_unchanged_variant(tmp_path):
 
 
 def test_without_null_cannot_be_called_improved_and_few_seeds_is_provisional(tmp_path):
-    runs = _make(tmp_path, 1.3, seeds=[0, 1], with_null=False)
+    runs = _make(tmp_path, 1.3, seeds=[0], with_null=False)
     res = M.m1b_analysis(runs, n_boot=100)
     v = next(r for r in res["variants"] if r["variant"] == "m1_vis")
     assert v["verdict"]["status"].startswith("chờ null") and v["verdict"]["provisional"]
@@ -100,3 +102,18 @@ def test_null_above_stop_and_nih_confirmation(tmp_path):
         (tmp_path / "nih" / r["sign"] / f"{r['run']}.json").write_text(json.dumps({"point": {"auroc_PA": pa}, "counts": {"PA": {"pos_patients": 40}}}), encoding="utf8")
     v = next(r for r in M.m1b_analysis(runs, n_boot=100, nih_root=tmp_path / "nih")["variants"] if r["variant"] == "m1_vis")
     assert v["verdict"]["status"].startswith("không kết luận (NIH PA ngược chiều)")
+
+
+def _row(diff, lo, hi, folds_ge, n_pairs=12, null=None):
+    return {"variant": "m1_vis", "n_pairs": n_pairs, "diff": diff, "lo": lo, "hi": hi, "folds_ge": folds_ge, "null": null, "nih": None, "auroc": 0.62}
+
+
+def test_verdict_small_significant_delta_is_not_improved_and_extension_once():
+    # 0 < Δ < 0,03 với CI > 0: "không cải thiện", KHÔNG đòi thêm seed (sửa đổi 1)
+    v = M.m1b_verdict(_row(0.015, 0.005, 0.025, 1))
+    assert v["status"].startswith("không cải thiện") and "dưới ngưỡng" in v["status"]
+    assert M.m1b_verdict(_row(-0.02, -0.04, 0.0, 0))["status"] == "không cải thiện"
+    # Δ >= 0,03 nhưng CI chứa 0: thêm seed 3, 4 một lần; đã 20 cặp thì dừng
+    assert "thêm seed 3, 4" in M.m1b_verdict(_row(0.04, -0.01, 0.09, 3))["status"]
+    assert "đã đủ 5 seed" in M.m1b_verdict(_row(0.04, -0.01, 0.09, 3, n_pairs=20))["status"]
+    assert not M.m1b_verdict(_row(0.04, -0.01, 0.09, 3))["above_b0"]

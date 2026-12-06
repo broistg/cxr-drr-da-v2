@@ -1,0 +1,36 @@
+# P1-M1b sửa đổi 1: null nhãn xáo (4 fold x 3 seed = 12 run) CHỈ cho biến thể được chọn (spec mục 3): chạy bằng --only, ví dụ
+#   python scripts/run_suite.py configs/suites/p1_m1b_null.yaml --only null_vis_onepose_f0 null_vis_onepose_f1 null_vis_onepose_f2 null_vis_onepose_f3
+# Không chạy null cho biến thể không đạt điều kiện Δ (tiết kiệm thời gian).
+name: p1_m1b_null
+description: 'P1-M1b sửa đổi 1: null nhãn xáo cho biến thể được chọn'
+defaults:
+  patience: 20
+  arm: a0
+  profile: moderate
+  views: [ap]
+  select: source_val
+  splits: data/processed/source_splits/consolidation_Rm.yaml
+  drr-out: data/processed/drr/consolidation
+  crossfit: data/processed/vindr_pcxr/crossfit.csv
+  target-fold: all
+  out-dir: outputs/p1_m1b
+  shuffle-labels: true
+seeds: [0, 1, 2]
+variants:
+- name: null_vis_onepose_f0
+  args: {sign: consolidation_vis, val-fold: 0, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
+- name: null_vis_onepose_f1
+  args: {sign: consolidation_vis, val-fold: 1, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
+- name: null_vis_onepose_f2
+  args: {sign: consolidation_vis, val-fold: 2, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
+- name: null_vis_onepose_f3
+  args: {sign: consolidation_vis, val-fold: 3, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
+- name: null_vis_f0
+  args: {sign: consolidation_vis, val-fold: 0}
+- name: null_vis_f1
+  args: {sign: consolidation_vis, val-fold: 1}
+- name: null_vis_f2
+  args: {sign: consolidation_vis, val-fold: 2}
+- name: null_vis_f3
+  args: {sign: consolidation_vis, val-fold: 3}
+summary: false
