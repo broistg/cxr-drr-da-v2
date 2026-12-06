@@ -1,0 +1,28 @@
+# Null (nhãn xáo) ở N = tất cả cho M1 (4 fold x 3 seed = 12 run). Ba công dụng: (1) T1: thêm ô null N = tất cả (phụ; kết luận đăng ký vẫn dùng null N = 200);
+# (2) null cho AdaBN/M4 (eval_adabn.py --null, 12 lần huấn luyện độc lập đúng PROTOCOL); (3) mốc 'chỉ đạt chance' để đọc M1b. KHÔNG đổi ngưỡng hay quy tắc nào.
+# Chạy: python scripts/run_suite.py configs/suites/p1_t1_nall_null.yaml --dry-run   (rồi bỏ --dry-run).
+name: p1_t1_consolidation
+description: 'P1-T1: đường cong N, đông đặc, nguồn ReX/CT-RATE (âm Rm)'
+defaults:
+  patience: 20          # dừng sớm (đăng ký 2026-12-02, src/drr_pipeline/stopping.py): bỏ dòng này để chạy đủ epoch
+  arm: a0
+  sign: consolidation
+  profile: moderate
+  views: [ap]
+  select: source_val
+  splits: data/processed/source_splits/consolidation_Rm.yaml
+  drr-out: data/processed/drr/consolidation
+  crossfit: data/processed/vindr_pcxr/crossfit.csv
+  target-fold: all
+  out-dir: outputs/p1_t1
+seeds: [0, 1, 2]
+variants:
+- name: null_nall_f0
+  args: {val-fold: 0, shuffle-labels: true}
+- name: null_nall_f1
+  args: {val-fold: 1, shuffle-labels: true}
+- name: null_nall_f2
+  args: {val-fold: 2, shuffle-labels: true}
+- name: null_nall_f3
+  args: {val-fold: 3, shuffle-labels: true}
+summary: false
