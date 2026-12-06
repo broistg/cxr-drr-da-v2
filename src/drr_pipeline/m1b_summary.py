@@ -1,7 +1,8 @@
 """Tổng hợp P1-M1b (biến thể phía nguồn của M1, đông đặc) theo quy tắc đăng ký trước của docs/specs/P1-M1b-source-side-variants.md mục 5 (numpy; không cần torch).
 
 Mọi so sánh là ghép cặp theo (fold nguồn, seed) với M1 gốc (`nall` của T1) và dùng CÙNG lần lấy mẫu lại ảnh. CI của Δ ở mức Bonferroni cho ``n_variants`` biến thể
-(mặc định 4 => CI 98,75%). Ngưỡng chép từ spec và KHÔNG được sửa sau khi thấy số. Chưa đủ cặp thì kết luận ghi TẠM.
+(sửa đổi 1, 2026-12-06: 2 biến thể => CI 97,5%). Ngưỡng chép từ spec và KHÔNG được sửa sau khi thấy số. Chưa đủ cặp thì kết luận ghi TẠM.
+AUROC ensemble (trung bình điểm các run) của biến thể và của M1 cùng số run chỉ để MÔ TẢ (spec mục 4), không vào kết luận hay cổng.
 """
 from __future__ import annotations
 
@@ -14,9 +15,9 @@ import numpy as np
 from . import metrics as Mx
 from . import p1_summary as S
 
-VARIANTS = ("m1_w113", "m1_vis", "m1_onepose", "m1_vis_onepose")
+VARIANTS = ("m1_vis_onepose", "m1_vis")    # sửa đổi 1 (2026-12-06): gói chính + một ablation; m1_w113, m1_onepose không chạy
 N_VARIANTS = len(VARIANTS)                 # hiệu chỉnh Bonferroni (spec mục 5)
-EXPECTED_PAIRS = 20                        # 4 fold nguồn x 5 seed
+EXPECTED_PAIRS = 12                        # 4 fold nguồn x 3 seed (seed 3, 4 chỉ thêm khi "không kết luận": khi đó 20)
 MIN_PA_POS = S.MIN_POS_PATIENTS            # tầng PA của NIH cần >= 30 bệnh nhân dương mới xác nhận được
 SIGN_OF_VARIANT = {"m1": "consolidation", "m1_onepose": "consolidation", "m1_w113": "consolidation_w113", "m1_vis": "consolidation_vis", "m1_vis_onepose": "consolidation_vis"}
 _SIGN_BASE = {"consolidation": "m1", "consolidation_w113": "m1_w113", "consolidation_vis": "m1_vis"}
@@ -105,7 +106,8 @@ def m1b_analysis(runs: Sequence[dict], loader: Callable[[dict], tuple] = lambda 
                     "diff": d["point"], "lo": d["lo"], "hi": d["hi"], "per_fold": per_fold, "folds_ge": int(sum(x >= S.DELTA_MIN for x in per_fold.values())),
                     "n_folds": len(per_fold), "run_level": S.run_level(list(auc_v - auc_b)),
                     "best_epoch_mean": S._mean([vc[k]["best_epoch"] for k in keys]), "best_epoch_m1": S._mean([base[k]["best_epoch"] for k in keys]),
-                    "ap": float(np.mean([Mx.average_precision(y, s) for s in A]))})
+                    "ap": float(np.mean([Mx.average_precision(y, s) for s in A])),
+                    "auroc_ens": float(Mx.auroc(y, np.mean(A, axis=0))), "auroc_ens_m1": float(Mx.auroc(y, np.mean(B, axis=0)))})
         nc = _cell(runs, v, True)
         nkeys = S.matched(vc, nc)
         row["null"] = None
@@ -147,10 +149,12 @@ def m1b_verdict(row: dict, expected_pairs: int = EXPECTED_PAIRS, b0_upper: float
                 status = "cải thiện (cùng chiều trên NIH PA)"
             else:
                 status = "không kết luận (NIH PA ngược chiều)"
-    elif row["diff"] < S.DELTA_MIN and (row["lo"] <= 0 <= row["hi"] or row["diff"] <= 0):
-        status = "không cải thiện"
+    elif row["diff"] < S.DELTA_MIN:
+        # Δ chung dưới ngưỡng thực tế: không cải thiện, kể cả khi CI > 0 (sửa đổi 1: trước đây ca 0 < Δ < 0,03 với CI > 0 rơi vào "tăng seed")
+        status = "không cải thiện" + (" (Δ > 0 có ý nghĩa nhưng dưới ngưỡng +0,03)" if row["lo"] > 0 else "")
     else:
-        status = "không kết luận (tăng seed 5 → 8 trước khi đọc lại; không đổi ngưỡng)"
+        status = ("không kết luận (đã đủ 5 seed: dừng, ghi là không kết luận; không đổi ngưỡng)" if row["n_pairs"] >= 20 else
+                  "không kết luận (thêm seed 3, 4 MỘT lần: p1_m1b_consolidation_seeds34.yaml + p1_t1_nall_seeds34.yaml; không đổi ngưỡng)")
     gate = row["auroc"] > b0_upper
     notes.append(f"AUROC {row['auroc']:.3f} {'vượt' if gate else 'KHÔNG vượt'} cận trên B0 {b0_upper} (điều kiện cổng DA; không tự mở cổng)")
     return {"status": status, "provisional": prov, "notes": notes, "stops": stops, "above_b0": gate}
@@ -164,17 +168,18 @@ def m1b_markdown(res: dict) -> str:
     L = ["# P1-M1b: biến thể phía nguồn của M1 (đông đặc), đích VinDr-PCXR cross-fit", "",
          f"Ghép cặp theo (fold nguồn, seed) với M1 gốc ({res['baseline_runs']} run). CI của Δ: bootstrap theo ảnh, mức {100 * (1 - res['alpha']):.2f}% "
          f"(Bonferroni cho {res['n_variants']} biến thể, {res['n_boot']} lần). Quy tắc: spec P1-M1b mục 5.", "",
-         "| biến thể | cặp | AUROC (SD run) | M1 | Δ [CI] | mức run: TB ± SE [CI95], cặp dương | Δ theo fold | fold Δ ≥ +0,03 | thật − null [CI95] | epoch chọn (biến thể / M1) |",
-         "|---|---|---|---|---|---|---|---|---|---|"]
+         "| biến thể | cặp | AUROC (SD run) | M1 | Δ [CI] | mức run: TB ± SE [CI95], cặp dương | Δ theo fold | fold Δ ≥ +0,03 | thật − null [CI95] | epoch chọn (biến thể / M1) | ensemble: biến thể / M1 (mô tả) |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in res["variants"]:
         if "diff" not in r:
-            L.append(f"| {r['variant']} | {r['n_pairs']} | - | - | - | - | - | - | - | - |")
+            L.append(f"| {r['variant']} | {r['n_pairs']} | - | - | - | - | - | - | - | - | - |")
             continue
         pf = ", ".join(f"f{k}: {x:+.3f}" for k, x in sorted(r["per_fold"].items()))
         nl = r["null"]
         nls = f"{nl['diff']:+.3f} [{nl['lo']:+.3f}, {nl['hi']:+.3f}] ({nl['n_pairs']} cặp; null {nl['auroc_null']:.3f})" if nl else "chưa có"
         L.append(f"| {r['variant']} | {r['n_pairs']} | {r['auroc']:.3f} ({_f(r['sd_runs'])}) | {r['auroc_m1']:.3f} | {r['diff']:+.3f} [{r['lo']:+.3f}, {r['hi']:+.3f}] | "
-                 f"{S._rl(r['run_level'])} | {pf} | {r['folds_ge']}/{r['n_folds']} | {nls} | {_f(r['best_epoch_mean'], 1)} / {_f(r['best_epoch_m1'], 1)} |")
+                 f"{S._rl(r['run_level'])} | {pf} | {r['folds_ge']}/{r['n_folds']} | {nls} | {_f(r['best_epoch_mean'], 1)} / {_f(r['best_epoch_m1'], 1)} | "
+                 f"{r['auroc_ens']:.3f} / {r['auroc_ens_m1']:.3f} |")
     L += ["", "## NIH nhi (điều kiện 4: AUROC tầng PA cùng chiều)", ""]
     any_nih = False
     for r in res["variants"]:
@@ -189,6 +194,7 @@ def m1b_markdown(res: dict) -> str:
         v = r["verdict"]
         L.append(f"- **{r['variant']}: {'[TẠM, chưa đủ cặp] ' if v['provisional'] else ''}{v['status']}**")
         L += [f"  - {n}" for n in v["notes"]] + [f"  - **{s}**" for s in v["stops"]]
-    L += ["", f"Số biến thể đã thử: {res['n_variants']} (kể cả biến thể không đạt; phải ghi trong báo cáo). Báo cáo theo tầng MONOCHROME1/tuổi là bắt buộc: "
+    L += ["", f"Số biến thể đã thử: {res['n_variants']} (sửa đổi 1; bản nháp đăng ký 4, đã bỏ m1_w113 và m1_onepose TRƯỚC khi chạy; phải ghi trong báo cáo). "
+              "Epoch của biến thể onepose là epoch ngắn (một tư thế/CT), không so trực tiếp với epoch của M1. Báo cáo theo tầng MONOCHROME1/tuổi là bắt buộc: "
               "`scripts/diagnose.py m1-strata --variant <tên> --out-root outputs/p1_m1b --image-stats` (mô tả, không đổi kết luận)."]
     return "\n".join(L) + "\n"

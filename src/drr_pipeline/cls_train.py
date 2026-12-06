@@ -74,11 +74,17 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
         x = PA.degrade_batch(x, r, a.drr_blur, a.drr_noise)
         return PA.adapt_batch(x, d.xpool, r, a.pixel_adapt, a.fda_beta) if a.pixel_adapt != "none" else x
 
+    src_val_cache = {}
+
     def predict_source():
-        ds = d.src_val
-        x = np.stack([ds.get(k)[0] for k in range(len(ds))])
-        x = src_transform(x, np.random.default_rng(777))    # rng cố định: cùng ảnh source-val mỗi epoch
-        return net.predict(x), ds.labels()
+        # Ảnh source-val không đổi giữa các epoch (get() không rng + rng cố định 777), nên ghép MỘT lần rồi giữ lại (P1-M1b sửa đổi 1).
+        # Với SegDRR (mặc định) ảnh đã dựng sẵn nên chỉ bỏ được việc ghép lại mỗi epoch; với --no-img-cache (SourceDRR) bỏ được việc dựng lại. Kết quả không đổi.
+        if "x" not in src_val_cache:
+            ds = d.src_val
+            x = np.stack([ds.get(k)[0] for k in range(len(ds))])
+            src_val_cache["x"] = src_transform(x, np.random.default_rng(777))    # rng cố định: cùng ảnh source-val mỗi epoch
+            src_val_cache["y"] = ds.labels()
+        return net.predict(src_val_cache["x"]), src_val_cache["y"]
 
     def batch(idx):
         if d.arm in ("a0", "a1"):

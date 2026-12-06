@@ -43,7 +43,7 @@ def test_new_sign_yamls():
     w = SG.load_sign("consolidation_w113")
     assert w["drr"]["kind"] == "weighted" and SG.drr_weights(w) == (1.0, 1.0, 3.0) and w["label_rule"] == SG.load_sign("consolidation")["label_rule"]
     v = SG.load_sign("consolidation_vis")
-    assert v["label_rule"]["min_mask_px"] == 1000 and v["label_rule"]["T2"] == pytest.approx(0.03) and SG.drr_weights(v) == (1.0, 1.0, 1.0)
+    assert v["label_rule"]["min_mask_px"] == 500 and v["label_rule"]["T2"] == pytest.approx(0.03) and SG.drr_weights(v) == (1.0, 1.0, 1.0)
     assert v["target"] == SG.load_sign("consolidation")["target"]
 
 
@@ -78,18 +78,19 @@ class _Src:
         return np.array([1 if it[2] == "positive" else 0 for it in self.items])
 
     def get(self, k, rng=None):
+        self.n_get = getattr(self, "n_get", 0) + 1
         y = 1 if self.items[k][2] == "positive" else 0
         r = rng if rng is not None else np.random.default_rng(k)
         return np.clip(r.normal(90 + 60 * y, 10, (32, 32)), 0, 255).astype(np.uint8), y
 
 
-def _fit(ppc, aug, epochs=2):
+def _fit(ppc, aug, epochs=2, src_val=None):
     from drr_pipeline import cls_train as CT
     from drr_pipeline.cls_net import Net
     torch.manual_seed(0)
     rng = np.random.default_rng(0)
     src = _Src()
-    d = CT.Data(arm="a0", n_tr=len(src), ytr=src.labels(), src_val=_Src(2, 4), xv=np.zeros((4, 32, 32), np.uint8), yv=np.array([0, 1, 0, 1]), src_tr=src)
+    d = CT.Data(arm="a0", n_tr=len(src), ytr=src.labels(), src_val=src_val if src_val is not None else _Src(2, 4), xv=np.zeros((4, 32, 32), np.uint8), yv=np.array([0, 1, 0, 1]), src_tr=src)
     a = argparse.Namespace(lr=1e-3, wd=1e-4, batch_size=4, drr_blur=0.0, drr_noise=0.0, pixel_adapt="none", fda_beta=0.05, gamma=1.0, warmup_epochs=10,
                            select="source_val", patience=None, seed_frac=0.0, seed_supervised=False, poses_per_case=ppc, aug=aug)
     net = Net(torch.device("cpu"), pretrained=False)
@@ -103,3 +104,10 @@ def test_fit_poses_per_case_changes_epoch_size_and_default_unchanged():
     assert [h["n_images"] for h in h_one] == [6, 6]                        # một tư thế mỗi CT
     h_two = _fit(2, "default")
     assert [h["n_images"] for h in h_two] == [12, 12]
+
+
+def test_source_val_rendered_once_across_epochs():
+    sv = _Src(2, 4)
+    h = _fit(0, "default", epochs=3, src_val=sv)
+    assert len(h) == 3 and sv.n_get == len(sv)                             # dựng ảnh source-val một lần, không phải mỗi epoch
+    assert len({round(x["source_val_auroc"], 6) for x in h}) >= 1

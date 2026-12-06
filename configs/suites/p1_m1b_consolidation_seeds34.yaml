@@ -1,0 +1,35 @@
+# P1-M1b sửa đổi 1: seed 3, 4 cho biến thể "không kết luận" (spec mục 5), chỉ chạy MỘT lần, kèm 8 run M1 ở configs/suites/p1_t1_nall_seeds34.yaml.
+#   python scripts/run_suite.py configs/suites/p1_m1b_consolidation_seeds34.yaml --only m1_vis_onepose_f0 m1_vis_onepose_f1 m1_vis_onepose_f2 m1_vis_onepose_f3
+# Tên variant trùng suite chính nên tên run khác nhau chỉ ở seed; cùng thư mục ra.
+name: p1_m1b_consolidation
+description: 'P1-M1b sửa đổi 1: seed 3, 4 (chỉ khi không kết luận)'
+defaults:
+  patience: 20
+  arm: a0
+  profile: moderate
+  views: [ap]
+  select: source_val
+  splits: data/processed/source_splits/consolidation_Rm.yaml
+  drr-out: data/processed/drr/consolidation
+  crossfit: data/processed/vindr_pcxr/crossfit.csv
+  target-fold: all
+  out-dir: outputs/p1_m1b
+seeds: [3, 4]
+variants:
+- name: m1_vis_onepose_f0
+  args: {sign: consolidation_vis, val-fold: 0, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
+- name: m1_vis_onepose_f1
+  args: {sign: consolidation_vis, val-fold: 1, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
+- name: m1_vis_onepose_f2
+  args: {sign: consolidation_vis, val-fold: 2, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
+- name: m1_vis_onepose_f3
+  args: {sign: consolidation_vis, val-fold: 3, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
+- name: m1_vis_f0
+  args: {sign: consolidation_vis, val-fold: 0}
+- name: m1_vis_f1
+  args: {sign: consolidation_vis, val-fold: 1}
+- name: m1_vis_f2
+  args: {sign: consolidation_vis, val-fold: 2}
+- name: m1_vis_f3
+  args: {sign: consolidation_vis, val-fold: 3}
+summary: false

@@ -1,14 +1,15 @@
-# P1-M1b (docs/specs/P1-M1b-source-side-variants.md): biến thể phía nguồn của M1 (N = tất cả), 4 biến thể x 4 fold nguồn x 5 seed = 80 run.
-# So ghép cặp với M1 `nall` của T1 (outputs/p1_t1; seed 0-2 đã có, seed 3-4: configs/suites/p1_t1_nall_seeds34.yaml). Null (nhãn xáo, >= 12 run) chỉ cho biến thể đạt Δ, tạo suite sau.
-# Mỗi biến thể = một thư mục dấu hiệu / cờ riêng, tên run khác nhau (hậu tố dấu hiệu, _pp1, _augstrong), CÙNG thư mục ra outputs/p1_m1b.
-#   m1_w113        --sign consolidation_w113   trọng số (1,1,3)
-#   m1_vis         --sign consolidation_vis    min_mask_px 1000, T2 0,03 (XẤP XỈ: Vinh xác nhận + qc_drr_rex.py check trước khi chạy)
-#   m1_onepose     một tư thế/CT mỗi epoch + augment mạnh; --epochs 400 --patience 60 (một epoch ~1/20 epoch cũ; epoch cũ chọn trung bình 2,8 ~ 56 epoch mới)
-#   m1_vis_onepose cả hai
-# Chạy: python scripts/run_suite.py configs/suites/p1_m1b_consolidation.yaml --dry-run   (rồi bỏ --dry-run; --only m1_w113 để chạy từng biến thể; --shard i/n để chia máy).
-# Chia máy: chi phí mỗi run trong `--shard` được ước như run N = tất cả; run m1_onepose rẻ hơn nên chia có thể lệch.
+# P1-M1b sửa đổi 1 (2026-12-06; docs/specs/P1-M1b-source-side-variants.md): 2 biến thể x 4 fold nguồn x 3 seed = 24 run.
+# Ghép cặp với 12 run M1 `nall` đã có của T1 (outputs/p1_t1, seed 0-2): KHÔNG cần chạy thêm M1.
+#   m1_vis_onepose (gói chính)  --sign consolidation_vis + một tư thế/CT mỗi epoch + augment mạnh; --epochs 400 --patience 60
+#   m1_vis         (ablation)   --sign consolidation_vis (min_mask_px 500, T2 0,03), còn lại như M1
+# Thứ tự: chạy m1_vis_onepose_f0 seed 0 TRƯỚC (run thử = run thật, đo giây/epoch; điều kiện dừng chi phí ở spec mục 5), rồi phần còn lại.
+#   python scripts/run_suite.py configs/suites/p1_m1b_consolidation.yaml --dry-run
+#   python scripts/run_suite.py configs/suites/p1_m1b_consolidation.yaml --only m1_vis_onepose_f0      # (seed 0 chạy trước; xem --dry-run)
+#   python scripts/run_suite.py configs/suites/p1_m1b_consolidation.yaml --shard i/n                   # chia máy
+# Chia máy: chi phí mỗi run trong `--shard` được ước như run N = tất cả; run onepose có thể lệch.
+# Null (chỉ cho biến thể được chọn, spec mục 3): configs/suites/p1_m1b_null.yaml. Thêm seed 3, 4 (chỉ khi "không kết luận"): p1_m1b_consolidation_seeds34.yaml + p1_t1_nall_seeds34.yaml.
 name: p1_m1b_consolidation
-description: 'P1-M1b: biến thể phía nguồn của M1 (đông đặc, N tất cả)'
+description: 'P1-M1b sửa đổi 1: biến thể phía nguồn của M1 (đông đặc, N tất cả)'
 defaults:
   patience: 20
   arm: a0
@@ -20,36 +21,9 @@ defaults:
   crossfit: data/processed/vindr_pcxr/crossfit.csv
   target-fold: all
   out-dir: outputs/p1_m1b
-seeds: [0, 1, 2, 3, 4]
+seeds: [0, 1, 2]
 variants:
-# ---- m1_w113 ----
-- name: m1_w113_f0
-  args: {sign: consolidation_w113, val-fold: 0}
-- name: m1_w113_f1
-  args: {sign: consolidation_w113, val-fold: 1}
-- name: m1_w113_f2
-  args: {sign: consolidation_w113, val-fold: 2}
-- name: m1_w113_f3
-  args: {sign: consolidation_w113, val-fold: 3}
-# ---- m1_vis ----
-- name: m1_vis_f0
-  args: {sign: consolidation_vis, val-fold: 0}
-- name: m1_vis_f1
-  args: {sign: consolidation_vis, val-fold: 1}
-- name: m1_vis_f2
-  args: {sign: consolidation_vis, val-fold: 2}
-- name: m1_vis_f3
-  args: {sign: consolidation_vis, val-fold: 3}
-# ---- m1_onepose ----
-- name: m1_onepose_f0
-  args: {sign: consolidation, val-fold: 0, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
-- name: m1_onepose_f1
-  args: {sign: consolidation, val-fold: 1, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
-- name: m1_onepose_f2
-  args: {sign: consolidation, val-fold: 2, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
-- name: m1_onepose_f3
-  args: {sign: consolidation, val-fold: 3, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
-# ---- m1_vis_onepose ----
+# ---- m1_vis_onepose (gói chính) ----
 - name: m1_vis_onepose_f0
   args: {sign: consolidation_vis, val-fold: 0, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
 - name: m1_vis_onepose_f1
@@ -58,4 +32,13 @@ variants:
   args: {sign: consolidation_vis, val-fold: 2, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
 - name: m1_vis_onepose_f3
   args: {sign: consolidation_vis, val-fold: 3, poses-per-case: 1, aug: strong, epochs: 400, patience: 60}
+# ---- m1_vis (ablation: chỉ lọc nhãn) ----
+- name: m1_vis_f0
+  args: {sign: consolidation_vis, val-fold: 0}
+- name: m1_vis_f1
+  args: {sign: consolidation_vis, val-fold: 1}
+- name: m1_vis_f2
+  args: {sign: consolidation_vis, val-fold: 2}
+- name: m1_vis_f3
+  args: {sign: consolidation_vis, val-fold: 3}
 summary: false
