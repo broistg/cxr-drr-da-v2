@@ -102,6 +102,7 @@ def test_fit_poses_per_case_changes_epoch_size_and_default_unchanged():
     assert [h["n_images"] for h in h_default] == [48, 48]                  # mọi tư thế: 6 CT x 8
     h_one = _fit(1, "strong")
     assert [h["n_images"] for h in h_one] == [6, 6]                        # một tư thế mỗi CT
+    assert all(abs(h["pos_frac"] - 0.5) < 1e-9 for h in h_one) and all(abs(h["pos_frac"] - 0.5) < 1e-9 for h in h_default)   # 3 CT dương / 3 CT âm
     h_two = _fit(2, "default")
     assert [h["n_images"] for h in h_two] == [12, 12]
 
@@ -111,3 +112,11 @@ def test_source_val_rendered_once_across_epochs():
     h = _fit(0, "default", epochs=3, src_val=sv)
     assert len(h) == 3 and sv.n_get == len(sv)                             # dựng ảnh source-val một lần, không phải mỗi epoch
     assert len({round(x["source_val_auroc"], 6) for x in h}) >= 1
+
+
+def test_suite_filter_seeds_and_history_pos_frac():
+    from drr_pipeline import suite as SU
+    s = SU.load_suite("configs/suites/p1_m1b_consolidation.yaml")
+    jobs = SU.expand(s)
+    assert len(jobs) == 24 and len(SU.filter_seeds(jobs, [0])) == 8 and len(SU.filter_seeds(jobs, [1, 2])) == 16 and SU.filter_seeds(jobs, None) == jobs
+    assert {j["seed"] for j in SU.filter_seeds(jobs, [0])} == {0}

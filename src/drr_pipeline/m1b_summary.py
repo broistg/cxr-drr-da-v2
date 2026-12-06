@@ -128,7 +128,7 @@ def m1b_analysis(runs: Sequence[dict], loader: Callable[[dict], tuple] = lambda 
 
 
 def m1b_verdict(row: dict, expected_pairs: int = EXPECTED_PAIRS, b0_upper: float = S.B0_VINDR_UPPER) -> dict:
-    """Quy tắc spec mục 5: "cải thiện" khi Δ >= +0,03 ở >= 3/4 fold, CI (Bonferroni) không chứa 0, thật − null > 0, và NIH PA cùng chiều (nếu đủ bệnh nhân)."""
+    """Quy tắc spec mục 5: "cải thiện" khi Δ chung >= +0,03, Δ >= +0,03 ở >= 3/4 fold, CI (Bonferroni) không chứa 0, thật − null > 0, và NIH PA cùng chiều (nếu đủ bệnh nhân)."""
     notes, stops = [], []
     prov = row["n_pairs"] < expected_pairs
     fold_ok = row["folds_ge"] >= S.FOLDS_MIN
@@ -136,11 +136,11 @@ def m1b_verdict(row: dict, expected_pairs: int = EXPECTED_PAIRS, b0_upper: float
     nl = row.get("null")
     if nl and nl["auroc_null"] > S.NULL_STOP:
         stops.append(f"DỪNG: null của {row['variant']} cho AUROC {nl['auroc_null']:.3f} > {S.NULL_STOP} (nghi đường tắt)")
-    if fold_ok and ci_pos:
+    if fold_ok and ci_pos and row["diff"] >= S.DELTA_MIN:          # (1) đòi cả Δ chung >= +0,03 (sửa đổi 2), không chỉ số fold
         if nl is None:
             status = "chờ null (đủ điều kiện Δ và CI; chưa thể gọi là cải thiện)"
         elif nl["diff"] <= 0:
-            status = "không kết luận (thật − null không > 0)"
+            status = "không cải thiện (đạt Δ và CI nhưng thật − null không > 0: hàng C, không thêm seed)"
         else:
             nih = row.get("nih")
             if nih is None or nih["variant"]["pa_pos_patients"] < MIN_PA_POS:
@@ -148,7 +148,7 @@ def m1b_verdict(row: dict, expected_pairs: int = EXPECTED_PAIRS, b0_upper: float
             elif nih["variant"]["auroc_PA"] > nih["m1"]["auroc_PA"]:
                 status = "cải thiện (cùng chiều trên NIH PA)"
             else:
-                status = "không kết luận (NIH PA ngược chiều)"
+                status = "không xác nhận (NIH PA ngược chiều: hàng C, không thêm seed)"
     elif row["diff"] < S.DELTA_MIN:
         # Δ chung dưới ngưỡng thực tế: không cải thiện, kể cả khi CI > 0 (sửa đổi 1: trước đây ca 0 < Δ < 0,03 với CI > 0 rơi vào "tăng seed")
         status = "không cải thiện" + (" (Δ > 0 có ý nghĩa nhưng dưới ngưỡng +0,03)" if row["lo"] > 0 else "")

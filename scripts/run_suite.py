@@ -52,6 +52,7 @@ def main():
     ap.add_argument("suite", type=Path)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--only", nargs="+", default=None, help="run only these variant names")
+    ap.add_argument("--seeds", type=int, nargs="+", default=None, help="chỉ chạy các seed này (ví dụ --seeds 0 trước, kiểm, rồi --seeds 1 2); mặc định mọi seed của suite")
     ap.add_argument("--shard", default=None, metavar="i/n", help="chia suite cho n người và chạy phần i (1..n); chia tất định, cân bằng theo chi phí ước lượng (suite.shard_jobs). Kết hợp được với --only")
     ap.add_argument("--force", action="store_true", help="do not skip runs that already have metrics.json")
     ap.add_argument("--no-diagnostics", action="store_true")
@@ -61,7 +62,7 @@ def main():
     a = ap.parse_args()
 
     suite = S.load_suite(a.suite)
-    jobs = S.expand(suite, a.only)
+    jobs = S.filter_seeds(S.expand(suite, a.only), a.seeds)
     if a.shard:
         si, sn = S.parse_shard(a.shard)
         total = sum(S.job_cost(j) for j in jobs) or 1.0

@@ -101,7 +101,7 @@ def test_null_above_stop_and_nih_confirmation(tmp_path):
         pa = 0.50 if r["variant"] == "m1_vis" else 0.60
         (tmp_path / "nih" / r["sign"] / f"{r['run']}.json").write_text(json.dumps({"point": {"auroc_PA": pa}, "counts": {"PA": {"pos_patients": 40}}}), encoding="utf8")
     v = next(r for r in M.m1b_analysis(runs, n_boot=100, nih_root=tmp_path / "nih")["variants"] if r["variant"] == "m1_vis")
-    assert v["verdict"]["status"].startswith("không kết luận (NIH PA ngược chiều)")
+    assert v["verdict"]["status"].startswith("không xác nhận (NIH PA ngược chiều")
 
 
 def _row(diff, lo, hi, folds_ge, n_pairs=12, null=None):
@@ -117,3 +117,11 @@ def test_verdict_small_significant_delta_is_not_improved_and_extension_once():
     assert "thêm seed 3, 4" in M.m1b_verdict(_row(0.04, -0.01, 0.09, 3))["status"]
     assert "đã đủ 5 seed" in M.m1b_verdict(_row(0.04, -0.01, 0.09, 3, n_pairs=20))["status"]
     assert not M.m1b_verdict(_row(0.04, -0.01, 0.09, 3))["above_b0"]
+
+
+def test_verdict_overall_delta_and_null_fail_go_to_row_c():
+    # sửa đổi 2: (1) đòi cả Δ chung >= +0,03; 3/4 fold đạt mà Δ chung 0,02 vẫn là "không cải thiện"
+    assert M.m1b_verdict(_row(0.02, 0.01, 0.03, 3))["status"].startswith("không cải thiện")
+    # đạt Δ và CI nhưng thật − null <= 0: hàng C, không thêm seed
+    st = M.m1b_verdict(_row(0.05, 0.02, 0.08, 4, null={"n_pairs": 12, "auroc_null": 0.5, "diff": -0.01, "lo": -0.03, "hi": 0.01}))["status"]
+    assert st.startswith("không cải thiện") and "hàng C" in st and "thêm seed 3" not in st

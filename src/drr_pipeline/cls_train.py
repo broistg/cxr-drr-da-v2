@@ -159,7 +159,7 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
         sched.step()
         sv, yv_s = predict_source()
         tv = net.predict(d.xv)
-        h = {"epoch": ep, "loss": tot / max(1, len(perm)), "n_images": len(perm), "source_val_auroc": Mx.auroc(yv_s, sv), "target_val_auroc": Mx.auroc(d.yv, tv),
+        h = {"epoch": ep, "loss": tot / max(1, len(perm)), "n_images": len(perm), "pos_frac": float(np.mean(ytr[perm])) if len(perm) else float("nan"), "source_val_auroc": Mx.auroc(yv_s, sv), "target_val_auroc": Mx.auroc(d.yv, tv),
              "sec": round(time.time() - t0, 1)}
         if d.arm == "a1":
             h.update({"lambda": lam, "lmmd": lm_tot / max(1, n_it), "target_pseudo_pos_rate": tp_tot / max(1, n_it)})

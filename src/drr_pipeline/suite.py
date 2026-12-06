@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Sequence
 
 import yaml
 
@@ -95,6 +95,11 @@ def job_cost(job: Dict) -> float:
         if v != "all":
             n = min(int(v), ALL_POS_CT)
     return 6.0 + 49.0 * n / ALL_POS_CT
+
+
+def filter_seeds(jobs: List[Dict], seeds: Optional[Sequence[int]]) -> List[Dict]:
+    """Giữ run có seed trong ``seeds`` (None = tất cả). Dùng để chạy seed 0 trước, kiểm thời gian/kết quả, rồi mới chạy seed còn lại."""
+    return jobs if not seeds else [j for j in jobs if j["seed"] in set(int(x) for x in seeds)]
 
 
 def parse_shard(text: str) -> tuple:

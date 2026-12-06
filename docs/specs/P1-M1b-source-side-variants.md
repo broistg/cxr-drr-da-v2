@@ -1,6 +1,6 @@
 # Đặc tả thí nghiệm: P1-M1b (biến thể phía nguồn của M1, đông đặc)
 
-Ngày viết: 2026-12-05 (sửa 2026-12-05 sau kết quả chẩn đoán mục 0; **sửa đổi 1 ngày 2026-12-06, trước khi chạy run nào**)  Người viết: đề xuất (dựa trên chẩn đoán của Vinh 2026-12-04, doc Project "Chẩn đoán M1")  Người duyệt: ___ (chưa)  Trạng thái: **nháp, sửa đổi 1**
+Ngày viết: 2026-12-05 (sửa 2026-12-05 sau kết quả chẩn đoán mục 0; **sửa đổi 1 và 2 ngày 2026-12-06, trước khi chạy run nào**)  Người viết: đề xuất (dựa trên chẩn đoán của Vinh 2026-12-04, doc Project "Chẩn đoán M1")  Người duyệt: ___ (chưa)  Trạng thái: **nháp, sửa đổi 2**
 (Viết và duyệt **trước khi chạy**. Sửa sau khi có số phải ghi riêng, có ngày. Quy tắc chung: `docs/PROTOCOL.md`, `docs/PLAN_PHASE1.md`.)
 
 ## 0. Vị trí của spec này và bước chẩn đoán (đã có mã, không cần duyệt)
@@ -16,6 +16,7 @@ Chẩn đoán mô tả, làm SAU KHI thấy số (nhãn "sau khi thấy số", k
 - **Theo tầng (12 run M1 N = tất cả):** M1 mỗi run 0,615 ± 0,059 (điểm trung bình 12 run: 0,661). Trong từng nhóm tuổi biết tuổi M1 đạt 0,62–0,64 (metadata 0,56–0,62); MONOCHROME1 0,622 (metadata 0,606). Hai tầng nhỏ có metadata cao hơn M1: tuổi không rõ (19 dương: 0,785 so với 0,568) và không MONOCHROME1 (22 dương: 0,690 so với 0,644). M1 tinh chỉnh vì thế **không** chỉ đo "giống người lớn"; probe đóng băng là cận dưới.
 - **Lịch sử epoch:** epoch chọn trung bình 2,8; tương quan source~target 0,18; 4/12 run có epoch `target_val` > 0,688 nhưng `target_val` rất nhiễu, chưa đủ để nói lỗi ở chọn checkpoint.
 - **AdaBN thăm dò trên 12 `best.pt`:** M1 0,616, AdaBN 0,659, Δ +0,044 (CI theo ảnh [+0,026; +0,063]; mức run +0,044 ± 0,016, 10/12 dương; theo fold nguồn +0,007, +0,047, +0,019, +0,102). Lợi chủ yếu ở các run kém (khoảng giữa run thu hẹp 0,478–0,696 → 0,595–0,714), AdaBN trung bình gần bằng ensemble 12 run (0,661): giống giảm phương sai hơn là sửa miền. Không phải kết luận M4 (cổng chưa mở, chưa có null).
+- **Cập nhật với 20 run M1 `nall` (2026-12-05, seed 3, 4 đã chạy ở T1):** M1 mỗi run 0,602 ± 0,063, ensemble 0,657; B0 đầy đủ như trên; theo tầng M1 vẫn ngang hoặc nhỉnh hơn B0 đầy đủ ở MONOCHROME1 (0,612 so với 0,612) và ở 3/4 nhóm tuổi biết tuổi (nhóm dưới 6 tháng 0,632 so với 0,629), thấp hơn ở tuổi không rõ (0,531 so với 0,749). AdaBN thăm dò 20 run: M1 0,603 → 0,655, Δ +0,052 (CI [+0,035; +0,069]), 17/20 dương, theo fold nguồn +0,003, +0,053, +0,031, +0,122; vẫn ≤ 0,688 và chưa có null. Không đổi quy tắc nào.
 - **Hệ quả cho spec này:** SD giữa run (0,059) lớn gấp đôi ngưỡng Δ (+0,03), bản nháp dùng 5 seed (sửa đổi 1: 3 seed ghép với 12 run M1 có sẵn, thêm seed 3, 4 một lần khi không kết luận); báo cáo theo tầng MONOCHROME1/tuổi là bắt buộc (mục 4, 5).
 
 ## Sửa đổi 1 (2026-12-06, TRƯỚC khi chạy; lý do: thời gian còn ít, và QC cho thấy luật `m1_vis` bản nháp bỏ 75% CT dương)
@@ -28,6 +29,14 @@ Không run nào của spec này đã chạy. **Ngoại lệ, ghi để minh bạ
 6. **Mã:** mảng ảnh source_val ghép một lần rồi giữ lại (trước đây ghép lại mỗi epoch; với `SegDRR` mặc định ảnh đã dựng sẵn nên lợi nhỏ, lợi lớn chỉ khi `--no-img-cache`; kết quả không đổi); `eval_nih.py` nhận `--sign consolidation_vis` (trước đây không nhận, điều kiện 4 không chạy được); `m1b_verdict` sửa ca `0 < Δ < 0,03` với CI > 0 (trước đây đòi thêm seed, nay "không cải thiện"); bảng tổng hợp thêm AUROC ensemble (mô tả).
 7. **Tổng chi phí:** 24 run + 12 null (+ 8 run M1 và 8 run cho mỗi biến thể không kết luận, tối đa 24), thay vì 8 + 80 + tối đa 48.
 
+
+## Sửa đổi 2 (2026-12-06, TRƯỚC khi chạy run nào; làm rõ quy tắc, KHÔNG đổi ngưỡng, biến thể hay tham số)
+Sau khi đọc lại sửa đổi 1, làm rõ các chỗ để trống trong quy tắc (mọi điểm dưới đây chỉ định nghĩa cách đọc, không đổi mức nào):
+1. **Điều kiện (1) đòi cả Δ chung:** "cải thiện" cần `Δ chung ≥ +0,03` **và** `Δ ≥ +0,03` ở `≥ 3/4` fold. Trước đây code chỉ kiểm số fold nên có thể có Δ chung 0,029 mà vẫn "cải thiện".
+2. **Hai ca còn thiếu trong mục 5, đều vào hàng C và KHÔNG thêm seed:** (i) đạt (1) và (2) nhưng `biến thể − null ≤ 0` → "không cải thiện (null)"; (ii) đạt (1)–(3) nhưng NIH PA ngược chiều (khi PA ≥ 30 bệnh nhân dương) → "không xác nhận". Chỉ ca `Δ ≥ +0,03` mà CI chứa 0 hoặc 2/4 fold mới là "không kết luận" và thêm seed.
+3. **8 run M1 seed 3, 4 đã chạy (2026-12-05), trước M1b**, ở T1 (không phải để ghép với biến thể; không chứa thông tin về biến thể nào). Với 20 run M1 `nall`, AUROC trung bình theo run là 0,602 (SD 0,063; 12 run đầu 0,615), ensemble 20 run 0,657; theo tầng và AdaBN thăm dò xem mục 0. **Lần đọc đầu tiên của M1b dùng đúng 12 run M1 seed 0–2** (cặp seed 0–2); chỉ khi "không kết luận" mới đọc lại với 20 cặp (seed 3, 4 của biến thể + 8 run M1 đã có). Ngưỡng "Δ ≈ +0,075 để qua cổng" tính với M1 0,615; với baseline 20 run (0,602) là Δ ≈ +0,086.
+4. **Cách chạy seed 0 trước:** `run_suite.py` thêm `--seeds`; run đầu của gói chính chạy bằng `--seeds 0` (mục 6), kiểm điều kiện dừng (d), rồi mới `--seeds 1 2`.
+5. **Mất cân bằng lớp sau lọc, ghi nhận không sửa:** mỗi fold chỉ 51–69 CT dương còn tư thế so với 130 CT âm, nên tỉ lệ ảnh dương mỗi epoch của `m1_vis_onepose` khoảng 30% so với 50% của M1. Không thêm cân bằng lớp (thêm sẽ lẫn vào `m1_vis_onepose − m1_vis`). `train_cls` nay ghi `pos_frac` (tỉ lệ ảnh dương mỗi epoch) vào history của `metrics.json`; báo cáo kèm giá trị này. "AUROC ít bị lệch lớp ảnh hưởng" là giả định, chưa kiểm.
 
 ## 1. Câu hỏi
 Khoảng cách giữa M1 và B0 có phần đến từ (a) nhãn nguồn yếu (tổn thương không nhìn thấy trong nhiều DRR dương) và (b) học thuộc từng CT (20 tư thế gần giống nhau mỗi CT, epoch chọn trung bình 2,8) không? Sửa (a) và (b) phía nguồn có nâng M1 không? (c) khoảng cách miền người lớn → nhũ nhi không được sửa ở đây.
@@ -63,8 +72,8 @@ Gói chính đổi ba thứ cùng lúc (lọc nhãn, lấy mẫu theo CT, augmen
 
 Không nằm trong spec này: `m1_w113`, `m1_onepose` riêng (bỏ ở sửa đổi 1); cắt vùng phổi + profile `upright` (cần mô hình phân đoạn phổi, dựng lại cache); backbone huấn luyện trên X-quang thật và đổi đích sang NIH (đổi câu hỏi nghiên cứu, cần nhóm và TS. Sách quyết định).
 - **Null:** `--shuffle-labels` cùng khung, 12 run (4 fold × seed 0–2), `configs/suites/p1_m1b_null.yaml`, **chỉ cho biến thể được chọn** (mục 5).
-- **Mốc so sánh:** 12 run M1 gốc `nall` của T1 (seed 0–2), ghép cặp theo fold và seed. Chỉ khi có biến thể "không kết luận" mới chạy thêm 8 run M1 (`p1_t1_nall_seeds34.yaml`).
-- **Tổng:** 24 run + 12 null; nếu "không kết luận": thêm 8 run M1 (seed 3, 4) và 8 run cho mỗi biến thể không kết luận (tối đa 24). Ước thời gian: run `m1_vis` ≈ run M1 của T1 hoặc ít hơn (ít ảnh dương hơn); run `m1_vis_onepose` đo ở run đầu tiên (mục 5, điều kiện dừng chi phí).
+- **Mốc so sánh:** 12 run M1 gốc `nall` của T1 (seed 0–2), ghép cặp theo fold và seed. 8 run M1 seed 3, 4 (`p1_t1_nall_seeds34.yaml`) **đã chạy** ở T1 (sửa đổi 2); chỉ dùng khi một biến thể "không kết luận".
+- **Tổng:** 24 run + 12 null; nếu "không kết luận": thêm 8 run cho mỗi biến thể không kết luận (tối đa 16; 8 run M1 seed 3, 4 đã có). Ước thời gian: run `m1_vis` ≈ run M1 của T1 hoặc ít hơn (ít ảnh dương hơn); run `m1_vis_onepose` đo ở run đầu tiên (mục 5, điều kiện dừng chi phí).
 - **Số biến thể đã thử phải ghi trong báo cáo:** 2 (và ghi rằng bản nháp có 4, hai biến thể bị bỏ trước khi chạy).
 
 ## 4. Chỉ số
@@ -73,8 +82,9 @@ Không nằm trong spec này: `m1_w113`, `m1_onepose` riêng (bỏ ở sửa đ�
 - Thống kê: CI bootstrap theo ảnh; Δ ghép cặp theo ảnh, fold và seed với M1 gốc; "thật − null" cùng fold; SD giữa run.
 
 ## 5. Cách đọc kết quả (đăng ký trước)
-- **"Cải thiện"** khi thỏa đồng thời: (1) `Δ = AUROC(biến thể) − AUROC(M1) ≥ +0,03` ở `≥ 3/4` fold nguồn; (2) CI ghép cặp theo ảnh của `Δ`, mức **97,5%** (Bonferroni, 2 biến thể), không chứa `0`; (3) `biến thể − null > 0` cùng fold; (4) AUROC NIH nhi tầng PA của biến thể cao hơn M1 (chỉ khi PA ≥ 30 bệnh nhân dương; nếu không: "cải thiện trên VinDr, chưa xác nhận").
+- **"Cải thiện"** khi thỏa đồng thời: (1) `Δ = AUROC(biến thể) − AUROC(M1) ≥ +0,03` (chung **và** ở `≥ 3/4` fold nguồn; sửa đổi 2); (2) CI ghép cặp theo ảnh của `Δ`, mức **97,5%** (Bonferroni, 2 biến thể), không chứa `0`; (3) `biến thể − null > 0` cùng fold; (4) AUROC NIH nhi tầng PA của biến thể cao hơn M1 (chỉ khi PA ≥ 30 bệnh nhân dương; nếu không: "cải thiện trên VinDr, chưa xác nhận").
 - **"Không cải thiện"** khi `Δ < +0,03` (kể cả khi CI > 0: hiệu ứng dưới ngưỡng thực tế).
+- **Hàng C, không thêm seed (sửa đổi 2):** đạt (1) và (2) nhưng `biến thể − null ≤ 0` ("không cải thiện (null)"), hoặc đạt (1)–(3) nhưng NIH PA ngược chiều ("không xác nhận").
 - **"Không kết luận"** khi `Δ ≥ +0,03` nhưng CI chứa 0 hoặc chỉ 2/4 fold đạt: thêm seed 3, 4 **một lần** (`p1_m1b_consolidation_seeds34.yaml --only <biến thể>` + `p1_t1_nall_seeds34.yaml`), đọc lại với 20 cặp; vẫn không kết luận thì dừng và ghi "không kết luận". Không đổi ngưỡng sau khi thấy số.
 - **Biến thể được chọn (để chạy null):** biến thể đạt (1) và (2). Nếu cả hai đạt: chọn **`m1_vis_onepose`** (ưu tiên đăng ký trước, không chọn theo Δ lớn hơn). Nếu không biến thể nào đạt (1) và (2): **không chạy null**.
 - **Cổng DA (M4, M5 và các nhánh khác)** vẫn là điều kiện cũ của T1: AUROC (trung bình theo run) của mô hình nguồn vượt cận trên CI của B0 cross-fit `0,688` và thắng null. Lưu ý: từ M1 0,615, Δ = +0,03 chỉ đưa lên ≈ 0,645; muốn qua cổng cần Δ ≈ +0,075. Ensemble chỉ để mô tả, không dùng cho cổng.
@@ -96,12 +106,13 @@ python scripts/qc_drr_rex.py check --sign consolidation_vis --splits data/proces
 # 1. Run đầu tiên của gói chính (đo thời gian, điều kiện dừng (d)), song song m1_vis trên máy khác.
 #    Smoke CPU (2026-12-06): mỗi epoch onepose phải chấm 3 619 ảnh source_val + 626 ảnh target_val so với 572 ảnh huấn luyện, nên thời gian/epoch do chấm điểm chi phối
 #    (CPU ~200 s/epoch; GPU nhanh hơn nhiều, đo ở run đầu tiên).
-#    run_suite chạy seed 0, 1, 2 lần lượt: khi seed 0 xong, cộng cột `sec` trong history của metrics.json và so với run M1 của T1 TRƯỚC khi để seed 1 chạy tiếp.
+#    `--seeds 0` chỉ chạy seed 0: khi xong, cộng cột `sec` trong history của metrics.json và so với run M1 của T1 TRƯỚC khi chạy tiếp (`--seeds 1 2`).
 #    Lần đầu trên MỖI máy, `consolidation_vis` dựng imgcache mới (khoá có T2; ~10 phút, data/processed/drr/consolidation/imgcache): trên cùng một máy chỉ
 #    khởi động MỘT tiến trình cho đến khi log in "source train: ...", rồi mới chạy song song (tránh hai tiến trình ghi cùng tệp cache).
-python scripts/run_suite.py configs/suites/p1_m1b_consolidation.yaml --only m1_vis_onepose_f0
+python scripts/run_suite.py configs/suites/p1_m1b_consolidation.yaml --only m1_vis_onepose_f0 --seeds 0      # chỉ seed 0; kiểm xong mới chạy --seeds 1 2 cho cùng --only
 python scripts/run_suite.py configs/suites/p1_m1b_consolidation.yaml --only m1_vis_f0 m1_vis_f1 m1_vis_f2 m1_vis_f3
 # 2. Phần còn lại (chia máy bằng --shard i/n)
+python scripts/run_suite.py configs/suites/p1_m1b_consolidation.yaml --only m1_vis_onepose_f0 --seeds 1 2
 python scripts/run_suite.py configs/suites/p1_m1b_consolidation.yaml --only m1_vis_onepose_f1 m1_vis_onepose_f2 m1_vis_onepose_f3
 # 3. Tổng hợp TẠM (chưa null), chọn biến thể theo mục 5, rồi null cho đúng biến thể đó.
 #    Máy tổng hợp cần cả outputs/p1_t1 (12 run M1 `nall` seed 0-2, có predictions_test.csv; best.pt cho bước 4) và outputs/p1_m1b (share_results pack/merge nếu chạy nhiều máy).
@@ -117,7 +128,7 @@ python scripts/diagnose.py m1-strata --variant m1_vis_onepose --out-root outputs
 
 ## 7. Rủi ro và kiểm soát
 - **Thiết kế dựa trên số của đích đánh giá:** biến thể được chọn sau khi thấy M1 trên VinDr, nên AUROC VinDr của biến thể có thể lạc quan. Kiểm soát: 2 biến thể cố định và công bố, Bonferroni, NIH nhi làm đích độc lập (điều kiện 4), không thêm biến thể sau khi thấy số.
-- **Lọc nhãn (`m1_vis`)** đổi phân bố nguồn (chỉ còn tổn thương lớn/rõ, 45% CT dương) và lệch lớp (CT dương ít hơn CT âm khoảng 2 lần); AUROC ít bị lệch lớp ảnh hưởng. Ngưỡng chỉ dựa trên dữ liệu nguồn.
+- **Lọc nhãn (`m1_vis`)** đổi phân bố nguồn (chỉ còn tổn thương lớn/rõ, 45% CT dương) và lệch lớp (CT dương ít hơn CT âm khoảng 2 lần); giả định "AUROC ít bị lệch lớp ảnh hưởng" chưa kiểm; ghi `pos_frac` mỗi epoch (sửa đổi 2, điểm 5). Ngưỡng chỉ dựa trên dữ liệu nguồn.
 - **Kỳ vọng thấp cho cổng:** chẩn đoán cho thấy probe học trên DRR chấm VinDr ≈ 0,44–0,47 kể cả sau khi lọc và domain classifier = 1,0; biến thể phía nguồn không sửa khoảng cách miền, nên kết quả B (mục 5) là khả năng thực tế nhất. Kết quả này vẫn có giá trị cho báo cáo.
 - **Ghép cặp với run cũ:** 12 run M1 chạy ở commit 5714b7e; biến thể chạy ở commit mới. Đường mặc định của `fit` không đổi (cùng rng; source_val giữ lại cho ra đúng ảnh cũ), nên so ghép cặp hợp lệ; ghi commit của mỗi run.
 - **Mask sọc (23% tư thế dương theo chẩn đoán):** lọc nhìn thấy có thể giữ lại một phần; QC mắt seed 0 (mục 2) thấy 0/8 ca được giữ có mask sọc, nhưng mẫu nhỏ.
