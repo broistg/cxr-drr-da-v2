@@ -5,8 +5,10 @@ CHƯA chạy trên GPU sau khi tách (sandbox không có torch): chạy lại m�
 """
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Optional
 
 import numpy as np
@@ -74,8 +76,19 @@ def fda_torch(src: np.ndarray, ref: np.ndarray, beta: float, dev: torch.device, 
     return out
 
 
-def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
-    """Huấn luyện; trả (hist, best_state, last_state). Chọn checkpoint theo a.select."""
+def save_atomic(obj, path) -> None:
+    """torch.save qua tệp tạm rồi os.replace: bị ngắt giữa chừng thì tệp đích vẫn là bản cũ đầy đủ."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    torch.save(obj, tmp)
+    os.replace(tmp, path)
+
+
+def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator, ckpt_path=None, ckpt_meta: Optional[dict] = None):
+    """Huấn luyện; trả (hist, best_state, last_state). Chọn checkpoint theo a.select.
+
+    ckpt_path: ghi checkpoint tiếp tục sau mỗi epoch (trọng số, AdamW, lịch lr, GradScaler, trạng thái rng, lịch sử, bản tốt nhất); tệp đã có và
+    ``ckpt_meta`` khớp thì chạy tiếp từ epoch kế. Việc ghi không rút rng nên quỹ đạo huấn luyện không đổi."""
     dev, model = net.dev, net.model
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
@@ -118,8 +131,24 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
             x = d.xtr[idx]
         return net.tensor(x), torch.from_numpy(ytr[idx]).to(dev).float()
 
-    hist, best, best_state, last_improve = [], -1.0, None, -1
-    for ep in range(epochs):
+    patience = getattr(a, "patience", None)
+    min_epoch = (a.warmup_epochs + patience) if d.arm == "a1" and patience else 0
+
+    hist, best, best_state, last_improve, start = [], -1.0, None, -1, 0
+    if ckpt_path is not None and Path(ckpt_path).exists():
+        ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+        if ck["meta"] != ckpt_meta:
+            raise RuntimeError(f"{ckpt_path} thuộc cấu hình khác ({ck['meta']} != {ckpt_meta}); xoá tệp này nếu muốn chạy lại từ đầu")
+        model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"]); sched.load_state_dict(ck["sched"]); scaler.load_state_dict(ck["scaler"])
+        rng.bit_generator.state = ck["np_rng"]
+        torch.set_rng_state(ck["torch_rng"])
+        if dev.type == "cuda" and ck["cuda_rng"] is not None:
+            torch.cuda.set_rng_state_all(ck["cuda_rng"])
+        hist, best, best_state, last_improve, start = ck["hist"], ck["best"], ck["best_state"], ck["last_improve"], ck["epoch"] + 1
+        print(f"RESUME: đã xong {start}/{epochs} epoch, tốt nhất {best:.4f} ở epoch {last_improve}")
+        if should_stop(start - 1, last_improve, patience, min_epoch=min_epoch):      # bị ngắt đúng sau epoch dừng sớm: không huấn luyện thêm
+            start = epochs
+    for ep in range(start, epochs):
         model.train()
         perm = sample_epoch(groups, ppc, rng) if groups is not None else rng.permutation(d.n_tr)    # mặc định không đổi (cùng rng)
         t0, tot, lm_tot, tp_tot, n_it = time.time(), 0.0, 0.0, 0.0, 0
@@ -169,7 +198,12 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator):
             best, best_state, last_improve = crit, net.state(), ep
             h["best"] = True
         print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in h.items()})
-        if should_stop(ep, last_improve, getattr(a, "patience", None), min_epoch=(a.warmup_epochs + a.patience) if d.arm == "a1" and getattr(a, "patience", None) else 0):
+        if ckpt_path is not None:
+            save_atomic({"meta": ckpt_meta, "epoch": ep, "model": net.state(), "opt": opt.state_dict(), "sched": sched.state_dict(), "scaler": scaler.state_dict(),
+                         "np_rng": rng.bit_generator.state, "torch_rng": torch.get_rng_state(),
+                         "cuda_rng": torch.cuda.get_rng_state_all() if dev.type == "cuda" else None,
+                         "hist": hist, "best": best, "best_state": best_state, "last_improve": last_improve}, ckpt_path)
+        if should_stop(ep, last_improve, patience, min_epoch=min_epoch):
             print(f"dừng sớm sau epoch {ep}: không cải thiện {a.patience} epoch (tốt nhất ở epoch {last_improve})")
             break
     return hist, best_state, net.state()

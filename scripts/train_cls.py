@@ -7,7 +7,8 @@
 
 Cần: cache DRR (generate_drr.py), PNG + manifest đích (prep_*.py), torch + torchvision.
 Chọn checkpoint: mặc định target_val (dùng nhãn đích, lạc quan): giao thức Giai đoạn 1 dùng --select source_val (docs/PROTOCOL.md).
-Đầu ra: outputs/<out-dir>/<run>/{metrics.json, predictions_test.csv, best.pt}
+Đầu ra: outputs/<out-dir>/<run>/{metrics.json, predictions_test.csv, best.pt (epoch được chọn), last.pt (epoch cuối)}
+Trong lúc chạy có <run>/resume.pt: chạy lại đúng lệnh cũ sau khi bị ngắt thì tiếp từ epoch kế; tệp bị xoá sau khi metrics.json đã ghi.
 CHƯA chạy trên GPU sau khi tách mô-đun: dán traceback nếu có.
 """
 import argparse
@@ -176,7 +177,9 @@ def main():
 
     # ---- huấn luyện ----
     net = Net(dev, pretrained=not a.no_pretrained)
-    hist, best_state, last_state = CT.fit(net, a, d, epochs, rng)
+    ckpt = out / "resume.pt"
+    meta = {"run": run, "epochs": epochs, "n_tr": int(d.n_tr), "n_src_val": len(src_val), "n_test": int(len(yt))}
+    hist, best_state, last_state = CT.fit(net, a, d, epochs, rng, ckpt_path=ckpt, ckpt_meta=meta)
 
     # ---- đánh giá: checkpoint đã chọn (chính) và epoch cuối (phụ) ----
     def evaluate(state, adabn=False):
@@ -186,7 +189,8 @@ def main():
         return CE.evaluate_scores(yv, net.predict(xv), yt, net.predict(xt), rolet, a.bootstrap, a.seed), net.predict(xt)
 
     be = max((h for h in hist if h.get("best")), key=lambda h: h["epoch"])
-    torch.save(best_state, out / "best.pt")
+    CT.save_atomic(best_state, out / "best.pt")
+    CT.save_atomic(last_state, out / "last.pt")
     test_best, st = evaluate(best_state, a.adabn)
     test_last, _ = evaluate(last_state, a.adabn)
     extra = {}
@@ -197,6 +201,7 @@ def main():
            "source_val_auroc": be["source_val_auroc"], "target_val_auroc": be["target_val_auroc"],
            "test": test_best, "test_last_epoch": test_last, **extra, "history": hist}
     CE.write_outputs(out, res, idt, rolet, yt, st)
+    ckpt.unlink(missing_ok=True)
     t, lo, hi = test_best, *test_best["auroc_ci95"]
     print(f"\nLAST EPOCH TEST AUROC {test_last['auroc']:.4f} | AP {test_last['average_precision']:.4f}")
     print(f"SELECTED (epoch {be['epoch']}, by {a.select}) TEST AUROC {t['auroc']:.4f} (95% CI {lo:.4f}-{hi:.4f}) | AP {t['average_precision']:.4f}"

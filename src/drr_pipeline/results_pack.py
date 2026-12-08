@@ -40,7 +40,7 @@ def want(path: Path, include_weights: bool, include_per_image: bool) -> bool:
     if ext == ".csv":
         return include_per_image
     if ext == ".pt":
-        return include_weights
+        return include_weights and n not in {"last.pt", "resume.pt"}      # chấm NIH chỉ cần best.pt
     return False
 
 

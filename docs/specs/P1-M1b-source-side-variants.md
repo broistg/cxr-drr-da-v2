@@ -1,6 +1,6 @@
 # Đặc tả thí nghiệm: P1-M1b (biến thể phía nguồn của M1, đông đặc)
 
-Ngày viết: 2026-12-05 (sửa 2026-12-05 sau kết quả chẩn đoán mục 0; **sửa đổi 1 và 2 ngày 2026-12-06, trước khi chạy run nào**)  Người viết: đề xuất (dựa trên chẩn đoán của Vinh 2026-12-04, doc Project "Chẩn đoán M1")  Người duyệt: ___ (chưa)  Trạng thái: **nháp, sửa đổi 2**
+Ngày viết: 2026-12-05 (sửa 2026-12-05 sau kết quả chẩn đoán mục 0; **sửa đổi 1 và 2 ngày 2026-12-06, trước khi chạy run nào**)  Người viết: đề xuất (dựa trên chẩn đoán của Vinh 2026-12-04, doc Project "Chẩn đoán M1")  Người duyệt: Công Vinh (2026-12-08)  Trạng thái: **đã duyệt, sửa đổi 3**  Người chạy: Công Vinh (Modal)
 (Viết và duyệt **trước khi chạy**. Sửa sau khi có số phải ghi riêng, có ngày. Quy tắc chung: `docs/PROTOCOL.md`, `docs/PLAN_PHASE1.md`.)
 
 ## 0. Vị trí của spec này và bước chẩn đoán (đã có mã, không cần duyệt)
@@ -37,6 +37,13 @@ Sau khi đọc lại sửa đổi 1, làm rõ các chỗ để trống trong quy
 3. **8 run M1 seed 3, 4 đã chạy (2026-12-05), trước M1b**, ở T1 (không phải để ghép với biến thể; không chứa thông tin về biến thể nào). Với 20 run M1 `nall`, AUROC trung bình theo run là 0,602 (SD 0,063; 12 run đầu 0,615), ensemble 20 run 0,657; theo tầng và AdaBN thăm dò xem mục 0. **Lần đọc đầu tiên của M1b dùng đúng 12 run M1 seed 0–2** (cặp seed 0–2); chỉ khi "không kết luận" mới đọc lại với 20 cặp (seed 3, 4 của biến thể + 8 run M1 đã có). Ngưỡng "Δ ≈ +0,075 để qua cổng" tính với M1 0,615; với baseline 20 run (0,602) là Δ ≈ +0,086.
 4. **Cách chạy seed 0 trước:** `run_suite.py` thêm `--seeds`; run đầu của gói chính chạy bằng `--seeds 0` (mục 6), kiểm điều kiện dừng (d), rồi mới `--seeds 1 2`.
 5. **Mất cân bằng lớp sau lọc, ghi nhận không sửa:** mỗi fold chỉ 51–69 CT dương còn tư thế so với 130 CT âm, nên tỉ lệ ảnh dương mỗi epoch của `m1_vis_onepose` khoảng 30% so với 50% của M1. Không thêm cân bằng lớp (thêm sẽ lẫn vào `m1_vis_onepose − m1_vis`). `train_cls` nay ghi `pos_frac` (tỉ lệ ảnh dương mỗi epoch) vào history của `metrics.json`; báo cáo kèm giá trị này. "AUROC ít bị lệch lớp ảnh hưởng" là giả định, chưa kiểm.
+
+## Sửa đổi 3 (2026-12-08, TRƯỚC khi chạy run nào của `outputs/p1_m1b`; KHÔNG đổi ngưỡng Δ, biến thể hay tham số huấn luyện)
+1. **Nơi chạy:** mọi run biến thể (và null) chạy trên Modal, GPU L4, bằng `cloud/modal_suite.py` (đọc đúng suite YAML, gọi đúng `train_cls.py`). 12 run M1 gốc của T1 chạy trên máy khác: khác phần cứng là giới hạn của phép ghép cặp, ghi khi báo cáo; GPU và commit của mỗi run nằm trong `run_info.json`.
+2. **Điều kiện dừng chi phí (d) so trên cùng phần cứng:** mốc là thời gian run `m1_vis_f0` seed 0 trên cùng GPU (tổng `sec` trong history), thay cho run M1 của T1. `m1_vis` có số ảnh mỗi epoch ít hơn M1 nên mốc này không nới hơn mốc cũ. Vẫn giữ hệ số **2 lần**.
+3. **Ca chưa định nghĩa ở mục 5:** `Δ chung ≥ +0,03` mà không đạt đủ (1) và (2), kể cả chỉ 0 hoặc 1/4 fold đạt, đều là "không kết luận" (đúng như mã `m1b_verdict`).
+4. **Checkpoint:** `train_cls.py` lưu thêm `last.pt` và ghi `resume.pt` mỗi epoch để chạy tiếp khi bị ngắt (xoá sau khi xong). Checkpoint được chọn vẫn là `best.pt` theo `source_val`; việc ghi không rút rng (`tests/test_resume.py`). Trên GPU, run được chạy tiếp có thể lệch nhỏ so với chạy liền mạch.
+5. **Đánh giá:** Đạt nhận `outputs/p1_m1b` (metrics, điểm theo ảnh, `best.pt`), chạy tổng hợp, NIH nhi và bảng theo tầng (mục 6, bước 3-4).
 
 ## 1. Câu hỏi
 Khoảng cách giữa M1 và B0 có phần đến từ (a) nhãn nguồn yếu (tổn thương không nhìn thấy trong nhiều DRR dương) và (b) học thuộc từng CT (20 tư thế gần giống nhau mỗi CT, epoch chọn trung bình 2,8) không? Sửa (a) và (b) phía nguồn có nâng M1 không? (c) khoảng cách miền người lớn → nhũ nhi không được sửa ở đây.
@@ -96,7 +103,7 @@ Không nằm trong spec này: `m1_w113`, `m1_onepose` riêng (bỏ ở sửa đ�
 | B. "Cải thiện" nhưng AUROC ≤ 0,688 | Cổng DA **vẫn đóng**. Không thêm biến thể phía nguồn nào nữa. Báo cáo M1b là kết quả dương phía nguồn (sửa nhãn/học thuộc giúp, nhưng không đủ vượt metadata). DA không chạy như kết quả chính; nếu đồ án cần số DA thì chỉ được chạy trên M1* và ghi "thăm dò, cổng chưa đạt", nhóm chốt việc này **trước** khi xem số DA. |
 | C. "Không cải thiện" / "không kết luận" sau khi thêm seed | Dừng hướng phía nguồn. Báo cáo đồ án dùng T1 + chẩn đoán (mục 0) + M1b làm kết quả âm tính có giải thích (nguồn yếu, chuyển miền hỏng, đường tắt MONOCHROME2 của đích). |
 
-- **Điều kiện dừng:** (a) null của biến thể > 0,60; (b) QC mắt DRR thấy lỗi hình học sau khi lọc (ví dụ phần lớn ca giữ lại có mask sọc); (c) thiếu cache hoặc đĩa; (d) **chi phí:** run đầu tiên `m1_vis_onepose_f0` seed 0 (là run thật, không phải run thử riêng) chạy lâu hơn **2 lần** thời gian trung bình một run M1 `nall` của T1 (tổng `sec` trong `metrics.json`) thì dừng phần onepose, viết sửa đổi (ví dụ chấm source_val mỗi k epoch) trước khi chạy tiếp; `m1_vis` không bị ảnh hưởng.
+- **Điều kiện dừng:** (a) null của biến thể > 0,60; (b) QC mắt DRR thấy lỗi hình học sau khi lọc (ví dụ phần lớn ca giữ lại có mask sọc); (c) thiếu cache hoặc đĩa; (d) **chi phí** (mốc so sánh: xem sửa đổi 3, điểm 2): run đầu tiên `m1_vis_onepose_f0` seed 0 (là run thật, không phải run thử riêng) chạy lâu hơn **2 lần** thời gian trung bình một run M1 `nall` của T1 (tổng `sec` trong `metrics.json`) thì dừng phần onepose, viết sửa đổi (ví dụ chấm source_val mỗi k epoch) trước khi chạy tiếp; `m1_vis` không bị ảnh hưởng.
 - Chuỗi chẩn đoán ở mục 0 **không** đổi quy tắc trên. **Báo cáo theo tầng là bắt buộc cho mọi biến thể** (MONOCHROME1, bốn nhóm tuổi, tuổi không rõ; `diagnose.py m1-strata --variant <tên> --out-root outputs/p1_m1b --image-stats`), chỉ để mô tả.
 
 ## 6. Thứ tự chạy
