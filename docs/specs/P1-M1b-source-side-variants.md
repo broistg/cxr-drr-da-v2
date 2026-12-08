@@ -44,6 +44,7 @@ Sau khi đọc lại sửa đổi 1, làm rõ các chỗ để trống trong quy
 3. **Ca chưa định nghĩa ở mục 5:** `Δ chung ≥ +0,03` mà không đạt đủ (1) và (2), kể cả chỉ 0 hoặc 1/4 fold đạt, đều là "không kết luận" (đúng như mã `m1b_verdict`).
 4. **Checkpoint:** `train_cls.py` lưu thêm `last.pt` và ghi `resume.pt` mỗi epoch để chạy tiếp khi bị ngắt (xoá sau khi xong). Checkpoint được chọn vẫn là `best.pt` theo `source_val`; việc ghi không rút rng (`tests/test_resume.py`). Trên GPU, run được chạy tiếp có thể lệch nhỏ so với chạy liền mạch.
 5. **Đánh giá:** Đạt nhận `outputs/p1_m1b` (metrics, điểm theo ảnh, `best.pt`), chạy tổng hợp, NIH nhi và bảng theo tầng (mục 6, bước 3-4).
+6. **Smoke GPU (2026-12-08), ghi để minh bạch:** `m1_vis_onepose` fold 0 seed 0, 2 epoch, ghi ở `outputs/modal_smoke` (không tính vào kết quả), đã in AUROC VinDr 0,628. Số này không dùng cho quyết định nào; sau đó chỉ sửa cách đọc dữ liệu trong `cloud/modal_suite.py` (đọc trước song song), không đổi ngưỡng, biến thể hay tham số.
 
 ## 1. Câu hỏi
 Khoảng cách giữa M1 và B0 có phần đến từ (a) nhãn nguồn yếu (tổn thương không nhìn thấy trong nhiều DRR dương) và (b) học thuộc từng CT (20 tư thế gần giống nhau mỗi CT, epoch chọn trung bình 2,8) không? Sửa (a) và (b) phía nguồn có nâng M1 không? (c) khoảng cách miền người lớn → nhũ nhi không được sửa ở đây.
