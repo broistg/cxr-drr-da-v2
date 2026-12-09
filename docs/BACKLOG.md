@@ -40,3 +40,8 @@ Nguồn: AnyCXR (arXiv 2512.17263v3; phân vùng 54 cấu trúc giải phẫu t�
 - **Chưa mở (cần nhóm/TS. Sách):** cắt vùng phổi + profile `upright` (cần mô hình phân đoạn phổi, dựng lại cache); backbone huấn luyện trên X-quang thật (kiểm dữ liệu huấn luyện không chứa VinDr-PCXR/NIH; đổi câu hỏi nghiên cứu); đổi đích chính sang NIH nhi.
 - **M4 (AdaBN):** chờ cổng; các điểm cần sửa spec đã nêu trong review 2026-12-05 (đếm null, M1 mốc ghép cặp, chi phí, tổng hợp, `--no-amp`).
 - **P1-M1b sửa đổi 2 (2026-12-06, trước khi chạy; làm rõ, không đổi ngưỡng):** (1) đòi cả Δ chung ≥ +0,03; (2) null ≤ 0 hoặc NIH PA ngược chiều → hàng C, không thêm seed; (3) 8 run M1 seed 3, 4 đã chạy ở T1, lần đọc đầu dùng 12 cặp seed 0–2; (4) `run_suite.py --seeds` để chạy seed 0 trước; (5) `pos_frac` mỗi epoch ghi vào history.
+
+## Việc đề xuất sau M1b (2026-12-09; chưa duyệt)
+- **P1-T6 khoảng cách tuổi** (`docs/specs/P1-T6-age-gap.md`): chấm lại M1 N = tất cả trên NIH người lớn và nhi, quy tắc đăng ký sẵn. Cần nhóm duyệt TRƯỚC khi chấm người lớn.
+- **M1 + metadata** (`diagnose.py m1-stack`): phân tích sau khi thấy số, M1 có bổ sung thông tin cho B0 không; không đổi cổng 0,688.
+- Chưa làm: E15a/M7/M8 cho đông đặc trên VinDr-PCXR; tiền huấn luyện DRR rồi tinh chỉnh K nhãn (cần đặc tả mới).

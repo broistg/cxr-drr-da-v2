@@ -173,5 +173,59 @@ def adabn_markdown(res: dict) -> str:
     return "\n".join(L) + "\n"
 
 
+# ----------------------------------------------------------------------------------------------- M1 có bổ sung cho metadata không?
+def _logit(p, eps: float = 1e-6) -> np.ndarray:
+    p = np.clip(np.asarray(p, float), eps, 1 - eps)
+    return np.log(p / (1 - p))
+
+
+def stack_scores(X_meta, y, fold_ids, s_m1, b0_fn) -> np.ndarray:
+    """Điểm ghép ngoài-fold: B0 (``b0_fn(X, y, fold_ids)`` = ``b0.b0_crossfit``) trên [metadata, logit(điểm M1)].
+    Cột M1 không có thiếu; metadata giữ cách điền thiếu/chỉ báo thiếu của B0. Dùng nhãn đích của các fold khác (như B0), nên so với B0 là công bằng."""
+    X = np.asarray(X_meta, float)
+    Z = np.column_stack([X, _logit(s_m1)])
+    return b0_fn(Z, np.asarray(y, float), np.asarray(fold_ids))
+
+
+def stack_pair_summary(y, s_base, stacks: Sequence[np.ndarray], controls: Sequence[np.ndarray] = (), n_boot: int = 500, seed: int = 0) -> dict:
+    """Δ = AUROC(ghép) - AUROC(B0) ghép cặp theo ảnh, trung bình qua các run M1 (``stacks``: điểm ghép của từng run). ``controls`` = điểm ghép khi cột M1 bị
+    hoán vị ngẫu nhiên (đối chứng: Δ phải ~0, nếu không thì phần tăng đến từ chính việc thêm một cột)."""
+    y = np.asarray(y).astype(int)
+    base = np.asarray(s_base, float)
+    St = [np.asarray(s, float) for s in stacks]
+    if not St:
+        return {"n_runs": 0}
+    a_base = Mx.auroc(y, base)
+    per = [Mx.auroc(y, s) - a_base for s in St]
+    stat = lambda i: float(np.mean([Mx.auroc(y[i], s[i]) - Mx.auroc(y[i], base[i]) for s in St]))   # noqa: E731
+    out = {"n_runs": len(St), "b0": a_base, "stack_mean": float(a_base + np.mean(per)), "per_run": per, "run_level": S.run_level(per),
+           "paired_ci": S.bootstrap(stat, len(y), n_boot, seed)}
+    if controls:
+        Cs = [np.asarray(c, float) for c in controls]
+        cper = [Mx.auroc(y, c) - a_base for c in Cs]
+        cstat = lambda i: float(np.mean([Mx.auroc(y[i], c[i]) - Mx.auroc(y[i], base[i]) for c in Cs]))   # noqa: E731
+        out["control"] = {"n_runs": len(Cs), "mean": float(np.mean(cper)), "paired_ci": S.bootstrap(cstat, len(y), n_boot, seed)}
+    return out
+
+
+def stack_markdown(res: dict, b0_name: str = "b0_meta") -> str:
+    if not res.get("n_runs"):
+        return "# M1 + metadata: không có run\n"
+    rl, ci = res["run_level"], res["paired_ci"]
+    L = ["# M1 có bổ sung thông tin cho metadata không? (phân tích SAU KHI thấy số, không đổi cổng 0,688)", "",
+         f"Ghép = hồi quy logistic ngoài-fold (cùng `crossfit.csv`) trên [{b0_name}, logit điểm M1]; so với {b0_name} một mình. "
+         "Cả hai dùng nhãn đích của các fold khác nên cùng điều kiện giám sát; đây là phân tích về BỔ SUNG THÔNG TIN, không phải một biến thể của M1 và không thay thế cổng T1.", "",
+         f"- {b0_name} một mình: AUROC {res['b0']:.3f}.",
+         f"- {b0_name} + M1 (TB {res['n_runs']} run, mỗi run ghép riêng): {res['stack_mean']:.3f}; Δ {ci['point']:+.3f} (CI bootstrap theo ảnh ghép cặp [{ci['lo']:+.3f}, {ci['hi']:+.3f}]).",
+         f"- Mức run (mô tả): Δ {rl['mean']:+.3f} ± {rl['se']:.3f} [{rl['lo']:+.3f}, {rl['hi']:+.3f}], {rl['n_pos']}/{rl['n']} run dương."]
+    c = res.get("control")
+    if c:
+        cc = c["paired_ci"]
+        L.append(f"- Đối chứng (cột M1 hoán vị ngẫu nhiên, {c['n_runs']} lần): Δ {cc['point']:+.3f} [{cc['lo']:+.3f}, {cc['hi']:+.3f}]; phải gần 0.")
+    L += ["", "Đọc: Δ > 0 với CI không chứa 0 và đối chứng ~0 nghĩa là M1 mang tín hiệu mà metadata không có (bổ sung), dù tự nó thua B0. "
+          "Δ ~ 0 nghĩa là M1 không thêm gì ngoài metadata. CI chỉ phản ánh nhiễu ảnh chấm; VinDr chia theo ảnh (chưa có patient_id)."]
+    return "\n".join(L) + "\n"
+
+
 def load_json(p) -> dict:
     return json.loads(Path(p).read_text(encoding="utf8"))

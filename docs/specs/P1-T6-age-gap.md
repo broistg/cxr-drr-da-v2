@@ -1,0 +1,42 @@
+# Đặc tả thí nghiệm: P1-T6 khoảng cách tuổi của M1 (NIH nhi và người lớn)
+
+Ngày viết: 2026-12-09  Người viết: Claude (đề xuất cho nhóm)  Người duyệt: ___  Trạng thái: nháp (chờ nhóm duyệt TRƯỚC khi chấm người lớn)
+Mã: `src/drr_pipeline/age_gap.py`, `scripts/prep_nih_adults.py`, `scripts/diag/m1_nih_age.py` (`scripts/diagnose.py m1-nih-age`), `eval_nih.py --min-age/--label`.
+
+## 1. Câu hỏi
+H1: khoảng cách miền DRR (CT người lớn) -> X-quang nhũ nhi/trẻ em của M1 là do TUỔI. Trên cùng nguồn NIH ChestX-ray14, M1 (huấn luyện chỉ trên DRR) có AUROC đông đặc cao hơn ở người lớn so với trẻ em, và AUROC tăng theo tuổi.
+H0: AUROC của M1 không phụ thuộc tuổi (khoảng cách nằm ở chỗ khác: DRR/nhãn nguồn, hoặc khác biệt chung giữa DRR và X-quang thật).
+Bối cảnh (đã có số, ghi để người đọc biết tại sao hỏi): M1 N=tất cả trên VinDr 0,615, dưới B0 0,688; trên NIH nhi PA 0,701 (12 run). Trong VinDr (chủ yếu < 10 tuổi) M1 phẳng theo tuổi (0,632 / 0,613 / 0,631 / 0,614 cho <6, 6–12, 12–24, ≥ 24 tháng; `_diag_m1_strata_20runs.md`), nên giả thuyết chỉ kiểm được bằng dải tuổi rộng hơn của NIH.
+
+## 2. Dữ liệu
+- Mô hình: các run M1 thật và null N = tất cả của T1 (`outputs/p1_t1`, chọn theo args: a0, không `max_train_cases`); không huấn luyện lại, không dùng nhãn NIH.
+- NIH nhi: manifest sẵn (`data/processed/nih_peds`, tuổi < 18, đông đặc dương/âm = No Finding).
+- NIH người lớn: `scripts/prep_nih_adults.py`, tuổi ≥ 18, tối đa 100 bệnh nhân dương mỗi tầng tuổi (18–29, 30–44, 45–59, ≥ 60), 3× bệnh nhân âm, ≤ 3 ảnh/bệnh nhân, seed 0, cố định sau khi chấm. Cùng quy tắc nhãn như nhi.
+- Bảng mô tả: tầng <10, 10–13, 14–17, 18–29, 30–44, 45–59, ≥ 60; tầng có < 30 bệnh nhân dương PA chỉ mô tả. NIH nhi chỉ có ~48 bệnh nhân dương PA nên **cho Spearman nhi gộp một tầng "<18"** (tầng gradient: <18, 18–29, 30–44, 45–59, ≥ 60).
+- Giấy phép: NIH ChestX-ray14 công khai (CC0); không đưa ảnh lên repo.
+
+## 3. Cấu hình
+Không có huấn luyện mới. Chấm best.pt của các run (cần GPU nhỏ): `eval_nih.py --sign consolidation --all --out-root outputs/p1_t1` (nhi, đã có) và bản người lớn (lệnh trong RUNBOOK mục dưới). Đường tắt metadata (tuổi, tuổi², giới, AP) ngoài-fold theo bệnh nhân được báo cạnh M1 trong từng tầng.
+
+## 4. Chỉ số
+Chính: AUROC chỉ PA của điểm TB theo run, Δ = người lớn − nhi; CI 95% bootstrap theo bệnh nhân (hai nhóm lấy mẫu lại độc lập). Phụ: AUROC gộp có trọng số tư thế theo tầng, Δ theo từng run (mô tả), Spearman(thứ tự tầng tuổi, AUROC PA).
+
+## 5. Cách đọc kết quả (đăng ký trước, đặt TRƯỚC khi chấm người lớn)
+- **Ủng hộ H1** khi đủ tất cả: (a) ≥ 30 bệnh nhân dương PA ở mỗi nhóm (nhi, người lớn); (b) Δ ≥ +0,05; (c) cận dưới CI của Δ > 0; (d) null N = tất cả của người lớn (PA) ≤ 0,60; (e) Spearman ≥ +0,6 qua ≥ 4 tầng gradient đủ ca (≥ 30 bệnh nhân dương PA mỗi tầng).
+- **Không ủng hộ** khi cận trên CI của Δ < +0,03 (CI loại trừ khoảng cách đáng kể).
+- **Không đọc** khi null người lớn (PA) > 0,60: có đường tắt, không diễn giải Δ.
+- **Không kết luận** trong các trường hợp còn lại (không thêm run; không đổi ngưỡng).
+- Không dùng kết quả để đổi cổng 0,688 của T1.
+
+## 6. Rủi ro và kiểm soát
+- Nhãn NIH do máy rút từ báo cáo, nhiễu; "Consolidation" dễ lẫn với Infiltration/Pneumonia ở người lớn. Δ chỉ là bằng chứng gián tiếp về tuổi.
+- Người lớn và nhi khác phổ bệnh, tỉ lệ AP/PA, thiết bị, kích thước tổn thương. Kiểm soát: chỉ PA cho kết luận chính; báo metadata B0 và null cạnh M1; bệnh nhân dương PA phải đủ.
+- Mẫu người lớn là mẫu có chủ đích (cân theo tầng tuổi, tỉ lệ âm:dương khác nhi): AUROC không phụ thuộc tỉ lệ lớp, nhưng cấu trúc âm khác nhau; ghi trong báo cáo.
+- 12 run dùng chung ảnh nên CI theo bệnh nhân không tính dao động giữa run; Δ theo run được báo như mô tả.
+- Số phép so sánh: một đối chiếu chính, một gradient; các tầng khác chỉ mô tả.
+
+## 7. Kết quả (điền sau khi chạy)
+Chưa chạy.
+
+## 8. Kết luận và quyết định
+Theo mục 5. Nếu H1 được ủng hộ, kết quả âm của T1 giải thích được bằng tuổi và hướng tiếp theo là nguồn CT nhi hoặc đích người lớn; nếu không, nghi ngờ chuyển sang DRR/nhãn nguồn.

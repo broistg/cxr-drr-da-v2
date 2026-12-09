@@ -6,6 +6,8 @@
     python scripts/diagnose.py label-sensitivity DIR [--arm a0]         # độ nhạy theo định nghĩa nhãn (không cần torch)
     python scripts/diagnose.py m1-history        --out-root outputs/p1_t1  # lịch sử target_val theo epoch của run M1 (không cần torch)
     python scripts/diagnose.py m1-strata         --out-root outputs/p1_t1  # M1 và B0 metadata theo tầng MONOCHROME1/tuổi (cần manifest VinDr)
+    python scripts/diagnose.py m1-stack          --out-root outputs/p1_t1  # M1 có bổ sung thông tin cho B0 metadata không? (cần manifest VinDr)
+    python scripts/diagnose.py m1-nih-age        --out-root outputs/p1_t1  # AUROC của M1 theo tuổi trên NIH nhi + người lớn (P1-T6; cần kết quả eval_nih)
 Cờ còn lại chuyển nguyên cho script con (xem --help của từng lệnh: `diagnose.py gradcam --help`). Mã ở scripts/diag/.
 """
 import runpy
@@ -13,7 +15,8 @@ import sys
 from pathlib import Path
 
 CMDS = {"confounds": "confounds", "gradcam": "gradcam", "occlusion": "occlusion", "label-sensitivity": "label_sensitivity",
-        "m1-history": "m1_history", "m1-strata": "m1_strata"}
+        "m1-history": "m1_history", "m1-strata": "m1_strata", "m1-stack": "m1_stack",
+        "m1-nih-age": "m1_nih_age"}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in CMDS:

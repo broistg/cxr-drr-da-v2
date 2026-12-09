@@ -22,9 +22,9 @@ def read_manifest(path) -> List[dict]:
         return [dict(r, age=float(r["age"]), fold=int(r["fold"])) for r in csv.DictReader(f)]
 
 
-def select(rows: Sequence[dict], sign: str, max_age: Optional[float] = None) -> List[dict]:
-    """Dòng positive/negative của dấu hiệu (có tuổi < max_age nếu cho)."""
-    return [r for r in rows if r[sign] in ("positive", "negative") and (max_age is None or r["age"] < max_age)]
+def select(rows: Sequence[dict], sign: str, max_age: Optional[float] = None, min_age: Optional[float] = None) -> List[dict]:
+    """Dòng positive/negative của dấu hiệu (có tuổi < max_age và >= min_age nếu cho)."""
+    return [r for r in rows if r[sign] in ("positive", "negative") and (max_age is None or r["age"] < max_age) and (min_age is None or r["age"] >= min_age)]
 
 
 def weighted_auroc(y, s, w=None) -> float:

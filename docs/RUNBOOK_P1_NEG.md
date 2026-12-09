@@ -318,3 +318,22 @@ python scripts/run_suite.py configs/suites/p1_neg_effusion.yaml
 python scripts/eval_nih.py --sign pleural_effusion --runs <tên run> --out-root outputs/p1_neg_effusion/N     # và /Rm
 ```
 Dừng nếu: số CT N đủ tiêu chí ít hơn 2 lần số CT dương, dung lượng vượt chỗ trống trừ 20%, hoặc `cohort_balance` không đạt (spec mục 5, 7). Không nới ngưỡng.
+
+## P1-T6 khoảng cách tuổi (NIH nhi và người lớn) và M1 + metadata (đề xuất 2026-12-09; spec: `docs/specs/P1-T6-age-gap.md`)
+Chờ nhóm duyệt spec trước khi chấm NIH người lớn. Lệnh (PowerShell, từ thư mục repo; mỗi lệnh một dòng).
+
+Chọn mẫu người lớn (cần `Data_Entry_2017.csv`, CPU) rồi tải ảnh:
+```
+python scripts/prep_nih_adults.py --csv data/raw/nih/Data_Entry_2017.csv
+python scripts/fetch_nih_images.py --manifest data/processed/nih_adults/manifest.csv --all --workers 2
+```
+Chấm M1 (và null) trên người lớn, cần GPU nhỏ; nhi đã có ở `outputs/nih/consolidation`:
+```
+python scripts/eval_nih.py --sign consolidation --all --out-root outputs/p1_t1 --manifest data/processed/nih_adults/manifest.csv --cache data/processed/nih_adults/x256.npz --min-age 18 --max-age 200 --label "NIH người lớn" --out outputs/nih_adults
+python scripts/diagnose.py m1-nih-age --out-root outputs/p1_t1 --out outputs/p1_t1/_diag_m1_nih_age.md
+```
+Chỉ các run có điểm ở CẢ HAI tập được dùng. M1 + metadata (phân tích mô tả, cần manifest và crossfit VinDr, CPU):
+```
+python scripts/diagnose.py m1-stack --out-root outputs/p1_t1 --out outputs/p1_t1/_diag_m1_stack.md
+python scripts/diagnose.py m1-stack --out-root outputs/p1_t1 --image-stats --out outputs/p1_t1/_diag_m1_stack_full.md
+```

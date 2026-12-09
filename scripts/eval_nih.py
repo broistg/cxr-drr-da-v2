@@ -88,6 +88,8 @@ def main():
     ap.add_argument("--scores-csv", type=Path, help="điểm có sẵn (cột image, score), bỏ qua torch")
     ap.add_argument("--only-available", action="store_true", help="CHẠY THỬ: bỏ ảnh chưa tải (không dùng cache x256; kết quả không có giá trị kết luận)")
     ap.add_argument("--max-age", type=float, default=18.0, help="tuổi < max-age (nhạy cảm: 15)")
+    ap.add_argument("--min-age", type=float, default=None, help="tuổi >= min-age (P1-T6 người lớn: --min-age 18 --max-age 200)")
+    ap.add_argument("--label", default="NIH nhi", help="nhãn trong tiêu đề báo cáo (người lớn: 'NIH người lớn')")
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--out", type=Path, default=Path("outputs/nih"))
     a = ap.parse_args()
@@ -102,14 +104,14 @@ def main():
             return
     if not a.runs and not a.scores_csv:
         ap.error("cần --runs, --all hoặc --scores-csv")
-    rows = N.select(N.read_manifest(a.manifest), lab, a.max_age)
+    rows = N.select(N.read_manifest(a.manifest), lab, a.max_age, a.min_age)
     if a.only_available:
         rows = [r for r in rows if (a.images / r["image"]).exists()]
         print(f"--only-available: còn {len(rows)} ảnh có trên đĩa")
         if not rows:
             sys.exit("không có ảnh nào trong " + str(a.images))
     names = [r["image"] for r in rows]
-    print(f"{a.sign}: {len(rows)} ảnh (dương {sum(r[lab] == 'positive' for r in rows)}), tuổi < {a.max_age:g}")
+    print(f"{a.sign}: {len(rows)} ảnh (dương {sum(r[lab] == 'positive' for r in rows)}), tuổi {'' if a.min_age is None else f'>= {a.min_age:g} và '}< {a.max_age:g}")
     out = a.out / a.sign
     out.mkdir(parents=True, exist_ok=True)
     jobs = []
@@ -130,7 +132,7 @@ def main():
             for r, v in zip(rows, s):
                 w.writerow([r["image"], r["patient_id"], r["view"], int(r[lab] == "positive"), f"{v:.6f}"])
         res = N.evaluate(rows, s, lab, a.n_boot)
-        md = N.to_markdown(res, f"NIH nhi (tuổi < {a.max_age:g}): {run}")
+        md = N.to_markdown(res, f"{a.label} (tuổi {'' if a.min_age is None else f'>= {a.min_age:g} và '}< {a.max_age:g}): {run}")
         (out / f"{run}.md").write_text(md, encoding="utf8")
         (out / f"{run}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf8")
         print(md)
