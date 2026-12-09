@@ -67,6 +67,25 @@ def prepare_remote(sign: str, splits: str, drr_out: str, profile: str, view: str
     return f"{sign}: {len(cases)} ca, {len(src)} ảnh, {int(src.labels().sum())} dương, bỏ {src.dropped} tư thế dương; {time.time() - t0:.0f}s"
 
 
+def _warm(flags: list[str], root: Path = Path("/repo"), threads: int = 64) -> str:
+    """Đọc song song ảnh VinDr và imgcache của run vào đĩa đệm của container. Đọc tuần tự từng tệp nhỏ từ Volume mất ~30 phút/run (đo 2026-12-08)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from drr_pipeline import seg_data, signs, train_data as T
+
+    def flag(name):
+        return flags[flags.index(name) + 1]
+
+    kw = T.sign_source_kwargs(signs.load_sign(flag("--sign")))
+    tag = seg_data.config_tag(kw["weights"][0], kw["normal_w"], kw["T1"], kw["thresholds"][0], None)
+    files = list((root / flag("--drr-out") / "imgcache" / flag("--profile") / flag("--views") / tag).glob("*.npz"))
+    files += list((root / "data/processed/vindr_pcxr").glob("*/*.png"))
+    t0 = time.time()
+    with ThreadPoolExecutor(threads) as ex:
+        size = sum(ex.map(lambda p: len(p.read_bytes()), files))
+    return f"[modal] đọc trước {len(files)} tệp ({size / 1e9:.1f} GB) trong {time.time() - t0:.0f}s"
+
+
 @app.function(gpu=GPU, volumes=VOLS, cpu=4, memory=16384, timeout=8 * 3600,
               retries=modal.Retries(max_retries=2, initial_delay=30.0, backoff_coefficient=1.0), max_containers=MAX_PAR)
 def train_remote(job: dict) -> dict:
@@ -74,6 +93,7 @@ def train_remote(job: dict) -> dict:
     out_vol.reload()
     cmd = [sys.executable, "scripts/train_cls.py", *job["flags"]]
     print("[modal]", " ".join(cmd), flush=True)
+    print(_warm(job["flags"]), flush=True)
     log = Path("/repo/outputs/_modal_logs") / f"{job['suite']}__{job['variant']}__s{job['seed']}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     t0, lines, stop = time.time(), [], threading.Event()
