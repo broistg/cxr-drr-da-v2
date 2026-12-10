@@ -22,7 +22,7 @@ def _f(v):
 
 
 def load_seg_runs(root: Path) -> List[dict]:
-    """Các run của train_seg.py: {arm, fold, seed, auroc, per = {image_id: {hit, hit_center, chance, iou}}}."""
+    """Các run của train_seg.py: {arm (s, j, null_s hoặc s_dense = s với --dense-hu), fold, seed, auroc, per = {image_id: {hit, hit_center, chance, iou}}}."""
     runs = []
     for mp in sorted(Path(root).glob("*/metrics.json")):
         m = json.loads(mp.read_text(encoding="utf8"))
@@ -33,7 +33,8 @@ def load_seg_runs(root: Path) -> List[dict]:
         if cp.exists():
             with open(cp, encoding="utf8", newline="") as f:
                 per = {r["image_id"]: {k: _f(r.get(k, "")) for k in ("hit", "hit_center", "chance", "iou", "enrichment", "enrichment_center")} for r in csv.DictReader(f)}
-        runs.append({"arm": a["arm"], "fold": int(a["val_fold"]), "seed": int(a["seed"]), "auroc": float(m["test"]["auroc"]), "per": per, "run": m["run"]})
+        arm = "s_dense" if a["arm"] == "s" and a.get("dense_hu") is not None else a["arm"]      # nhánh phụ S-dense (train_seg --dense-hu) KHÔNG được lẫn vào S
+        runs.append({"arm": arm, "fold": int(a["val_fold"]), "seed": int(a["seed"]), "auroc": float(m["test"]["auroc"]), "per": per, "run": m["run"]})
     return runs
 
 
@@ -100,7 +101,8 @@ def _folds_ge(c: dict, thr: float) -> int:
 def verdicts(seg: List[dict], cls: List[dict], cam: Optional[Dict[str, float]] = None, n_boot: int = 2000) -> dict:
     """Áp quy tắc mục 5. `cam`: image_id -> pointing hit trung bình của C-CAM (tuỳ chọn; chưa có script sinh ra nó)."""
     by = {k: [r for r in seg if r["arm"] == k] for k in ("s", "j", "null_s")}
-    out: dict = {"n_runs": {k: len(v) for k, v in by.items()}}
+    dense = [r for r in seg if r["arm"] == "s_dense"]
+    out: dict = {"n_runs": {k: len(v) for k, v in by.items()} | ({"s_dense": len(dense)} if dense else {})}
     if not by["s"] or not all(r["per"] for r in by["s"]):
         return out | {"note": "thiếu run s hoặc localization_per_image.csv"}
     ids = sorted(set.intersection(*[set(r["per"]) for r in by["s"]]))
@@ -112,15 +114,20 @@ def verdicts(seg: List[dict], cls: List[dict], cam: Optional[Dict[str, float]] =
     best_baseline_hi = max(c_ci[2], chance)
     if any(np.isfinite(d.get("enrichment", float("nan"))) for r in by["s"] for d in r["per"].values()):     # chỉ số phụ mô tả (đăng ký 2026-12-01): không có ngưỡng kết luận
         enr = {}
-        for k in ("s", "j", "null_s"):
-            if by[k] and all(ids[0] in r["per"] for r in by[k]):
-                v = pointing_vector(by[k], "enrichment", ids)
+        for k, rr in (*by.items(), *((("s_dense", dense),) if dense else ())):
+            if rr and all(ids[0] in r["per"] for r in rr):
+                v = pointing_vector(rr, "enrichment", ids)
                 enr[k] = {"median": float(np.nanmedian(v)) if np.isfinite(v).any() else float("nan"), "share_gt1": float(np.nanmean(v > 1)) if np.isfinite(v).any() else float("nan")}
         ec = pointing_vector(by["s"], "enrichment_center", ids)
         enr["center_blob"] = {"median": float(np.nanmedian(ec)) if np.isfinite(ec).any() else float("nan")}
         out["enrichment"] = enr
     sn = compare_pointing(by["s"], by["null_s"], n_boot) if by["null_s"] else {"n_pairs": 0}
     out["s_minus_null"] = sn
+    if dense:                                                           # nhánh phụ mô tả (spec mục 5): không ghi đè quy tắc chính
+        dn = compare_pointing(dense, by["null_s"], n_boot) if by["null_s"] else {"n_pairs": 0}
+        ds = compare_pointing(dense, by["s"], n_boot)
+        out["s_dense_minus_s"], out["s_dense_minus_null"] = ds, dn
+        out["s_dense_khac_s"] = bool(ds.get("n_pairs") and (ds["ci95"][0] > 0 or ds["ci95"][1] < 0))
     q1a = s_ci[1] > best_baseline_hi and sn.get("n_pairs", 0) > 0 and sn["ci95"][0] > 0
     out["Q1_S_chi_vung_ton_thuong"] = bool(q1a)
     if cam:

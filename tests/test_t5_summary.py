@@ -5,11 +5,12 @@ import numpy as np
 from drr_pipeline import t5_summary as S
 
 
-def _write(root, arm, fold, seed, hits, auroc, centre=0.2, chance=0.15, ids=None, enrich=None):
+def _write(root, arm, fold, seed, hits, auroc, centre=0.2, chance=0.15, ids=None, enrich=None, dense=False):
     ids = ids or [f"i{k}" for k in range(len(hits))]
-    d = root / f"{arm}_f{fold}_s{seed}"
+    d = root / f"{arm}{'_dense' if dense else ''}_f{fold}_s{seed}"
     d.mkdir(parents=True)
-    (d / "metrics.json").write_text(json.dumps({"run": d.name, "args": {"arm": arm, "val_fold": fold, "seed": seed}, "test": {"auroc": auroc}}))
+    args = {"arm": arm, "val_fold": fold, "seed": seed} | ({"dense_hu": -300.0} if dense else {})
+    (d / "metrics.json").write_text(json.dumps({"run": d.name, "args": args, "test": {"auroc": auroc}}))
     rows = ["image_id,hit,hit_center,chance,iou,peak_x,peak_y,n_boxes"] + [f"{i},{h},{int(k % 5 == 0)},{chance},0.3,1,1,1" for k, (i, h) in enumerate(zip(ids, hits))]
     if enrich is not None:                                            # thêm hai cột enrichment (đăng ký 2026-12-01)
         rows = [rows[0] + ",enrichment,enrichment_center"] + [r + f",{enrich},1.0" for r in rows[1:]]
@@ -66,3 +67,23 @@ def test_enrichment_descriptive_and_backward_compatible(tmp_path):
     old.mkdir()
     _write(old, "s", 0, 0, [1, 0, 1], 0.6)                              # CSV cũ không có cột enrichment: vẫn đọc được, bỏ qua chỉ số phụ
     assert "enrichment" not in S.verdicts(S.load_seg_runs(old), [], n_boot=100)
+
+
+def test_s_dense_is_separate_from_s(tmp_path):
+    """S-dense (arm s + dense_hu) không được lẫn vào S; báo ghép cặp S-dense - S và S-dense - Null-S như mô tả."""
+    r = np.random.default_rng(3)
+    ids = [f"i{k}" for k in range(150)]
+    for f in range(4):
+        for s in range(3):
+            _write(tmp_path, "s", f, s, (r.random(150) < 0.5).astype(int), 0.6, ids=ids, enrich=1.5)
+            _write(tmp_path, "s", f, s, (r.random(150) < 0.2).astype(int), 0.6, ids=ids, enrich=1.1, dense=True)
+            _write(tmp_path, "null_s", f, s, (r.random(150) < 0.1).astype(int), 0.5, ids=ids, enrich=1.0)
+    seg = S.load_seg_runs(tmp_path)
+    assert sorted({r["arm"] for r in seg}) == ["null_s", "s", "s_dense"]
+    v = S.verdicts(seg, [], n_boot=200)
+    assert v["n_runs"] == {"s": 12, "j": 0, "null_s": 12, "s_dense": 12}
+    assert v["pointing"]["s"][0] > 0.4                                  # S không bị kéo xuống bởi S-dense (0,2)
+    assert v["s_dense_minus_s"]["diff"] < -0.2 and v["s_dense_khac_s"] is True
+    assert v["s_dense_minus_null"]["diff"] > 0.05
+    assert abs(v["enrichment"]["s_dense"]["median"] - 1.1) < 1e-6 and abs(v["enrichment"]["s"]["median"] - 1.5) < 1e-6
+    assert "s_dense" not in S.verdicts([], [], n_boot=10)["n_runs"]

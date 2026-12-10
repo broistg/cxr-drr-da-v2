@@ -3,7 +3,7 @@
     python scripts/summarize_p1_t5.py --seg-dir outputs/p1_t5 --cls-dir outputs/p1_t1 [--cam-csv cam_pointing.csv]
 `--cls-dir`: các run M1 của T1 (arm a0, N = tất cả) cho phép so AUROC của j với c theo cặp (fold, seed). `--cam-csv` (cột image_id, hit): pointing game
 trung bình của C-CAM theo ảnh; script sinh nó chưa có (scripts/diag/gradcam.py chưa ghi từng ảnh), thiếu thì mục "phân vùng hơn CAM" ghi "chưa đánh giá".
-Đầu ra: in JSON và ghi <seg-dir>/p1_t5_summary.json. Ngưỡng là hằng số trong src/drr_pipeline/t5_summary.py (= đặc tả).
+S-dense (arm s + dense_hu) được tách riêng và chỉ báo ghép cặp mô tả (S-dense − S, S-dense − Null-S). Đầu ra: in JSON và ghi <seg-dir>/p1_t5_summary.json. Ngưỡng là hằng số trong src/drr_pipeline/t5_summary.py (= đặc tả).
 """
 import argparse
 import csv
