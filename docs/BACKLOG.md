@@ -48,6 +48,7 @@ Nguồn: AnyCXR (arXiv 2512.17263v3; phân vùng 54 cấu trúc giải phẫu t�
 
 
 ## Sau khi chốt T5 (2026-12-11; đề xuất, chưa duyệt)
-- **Làm ngay, không GPU:** (1) [xong 2026-12-11: J − C = −0,011 [−0,030; +0,008]] (2) `mask_check.py ... --t2 0.05 --tag _t2_005 --sheet-n 24` (spec T5 mục 9, việc 0) và xem mắt ≥ 20 cặp; (3) duyệt P1-T6 (khoảng cách tuổi) rồi chấm NIH người lớn.
+- **Làm ngay, không GPU:** (1) [xong 2026-12-11: J − C = −0,011 [−0,030; +0,008]] (2) [xong 2026-12-11: không đạt điều kiện tiếp tục, đóng pilot mask; còn một thành viên ghi tên xem mắt ≥ 20 cặp]; (3) duyệt P1-T6 (khoảng cách tuổi) rồi chấm NIH người lớn.
 - **Cần nhóm/TS. Sách quyết:** có chạy pilot mask `pi2 ≥ 0,05` (8 run GPU) hay đóng nhánh phân vùng; M7/M8 cho đông đặc trên VinDr-PCXR; đặc tả tiền huấn luyện DRR + K nhãn mục tiêu.
 - **Không làm:** thêm seed T5, thêm seed M1b, M4/AdaBN, đổi hình học DRR.
+- **Spec nháp 2026-12-11, chờ duyệt:** `docs/specs/P1-T6-age-gap.md` (thêm mục 0 tóm tắt để duyệt) và `docs/specs/P1-K1-drr-pretrain-klabels.md` (tiền huấn luyện DRR + K nhãn đích; chưa có mã).

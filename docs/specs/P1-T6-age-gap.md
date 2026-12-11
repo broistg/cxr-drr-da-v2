@@ -3,6 +3,14 @@
 Ngày viết: 2026-12-09  Người viết: Claude (đề xuất cho nhóm)  Người duyệt: ___  Trạng thái: nháp (chờ nhóm duyệt TRƯỚC khi chấm người lớn)
 Mã: `src/drr_pipeline/age_gap.py`, `scripts/prep_nih_adults.py`, `scripts/diag/m1_nih_age.py` (`scripts/diagnose.py m1-nih-age`), `eval_nih.py --min-age/--label`.
 
+## 0. Tóm tắt để nhóm duyệt (thêm 2026-12-11; không đổi luật mục 5)
+- **Việc làm:** chấm lại các run M1 và null đã có (không huấn luyện) trên NIH người lớn, rồi so với NIH nhi bằng AUROC chỉ PA. Một giả thuyết (tuổi), một đối chiếu chính, một gradient.
+- **Chi phí:** chỉ suy luận. Mẫu người lớn ≤ 400 bệnh nhân dương + ≤ 1.200 bệnh nhân âm, ≤ 3 ảnh/bệnh nhân (≤ ~4.800 ảnh) × số run T1 (M1 và null). Một GPU nhỏ, vài chục phút; dữ liệu NIH công khai (CC0), không đụng DUA.
+- **Điều không đảo ngược:** mẫu người lớn cố định theo seed 0 trước khi chấm (`prep_nih_adults.py`); sau khi chấm không chọn lại. Ngưỡng mục 5 đã viết trước và không đổi.
+- **Cái giá của một kết quả "ủng hộ H1":** chỉ là bằng chứng gián tiếp (nhãn NIH do máy rút; phổ bệnh và kích thước tổn thương khác giữa nhi và người lớn). Không đủ để kết luận "khoảng cách miền do tuổi"; chỉ đủ để đề xuất nguồn CT nhi/đích người lớn. Nguồn CT nhi hiện chưa có trong dự án.
+- **Giới hạn thống kê cần biết:** Spearman trên 5 tầng thô: với 5 tầng ngẫu nhiên, ρ ≥ 0,6 xảy ra ~12% nên điều kiện (e) yếu; vì vậy H1 đòi đủ cả (a)–(e), không chỉ (e).
+- **Nhóm xác nhận trước khi chấm:** (1) chấp nhận mẫu người lớn có chủ đích (cân theo tầng tuổi); (2) ngưỡng Δ ≥ +0,05 và cận không ủng hộ +0,03; (3) đọc theo mục 5 kể cả khi kết quả là "không kết luận"; (4) người duyệt: ___ ngày: ___.
+
 ## 1. Câu hỏi
 H1: khoảng cách miền DRR (CT người lớn) -> X-quang nhũ nhi/trẻ em của M1 là do TUỔI. Trên cùng nguồn NIH ChestX-ray14, M1 (huấn luyện chỉ trên DRR) có AUROC đông đặc cao hơn ở người lớn so với trẻ em, và AUROC tăng theo tuổi.
 H0: AUROC của M1 không phụ thuộc tuổi (khoảng cách nằm ở chỗ khác: DRR/nhãn nguồn, hoặc khác biệt chung giữa DRR và X-quang thật).
