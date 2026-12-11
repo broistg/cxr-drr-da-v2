@@ -79,11 +79,32 @@ Chỉ dùng DRR và mask chiếu từ ReX:
 - **Trạng thái mã (2026-12-01):** đã viết `seg_net`, `seg_train`, `t5_summary`, `train_seg.py`, `summarize_p1_t5.py`, `diag/mask_check.py`, các hàm bản đồ xác suất trong `localization.py`, suite `p1_t5_consolidation.yaml` và test (189 test qua trên CPU). **Smoke run 2026-12-01 (2 epoch, 20 ca, J/S/Null-S, fold 0): `train_seg.py` chạy hết đường GPU và chấm VinDr không lỗi; số của run này không đọc.** **Thời gian (ngoại suy từ hai smoke, 800 và 3983 ảnh huấn luyện, `source_val` 5199 ảnh): ≈ 20,6 ms/ảnh huấn luyện và ≈ 6,7 ms/ảnh đánh giá với `SourceDRR`, tức khoảng 6 phút/epoch và 6 giờ/run ở N = tất cả (≈ 15,5 nghìn ảnh huấn luyện, ước lượng).** Nút cổ chai là dựng ảnh từ M, R mỗi lần `get`; `seg_data.SegDRR` dựng sẵn ảnh/mask một lần (cache đĩa `imgcache`, test so sánh trực tiếp với `SourceDRR`), chưa đo lại trên máy thật (với `train_cls.py` đã đo: N = 10 6,4 s/epoch, N = tất cả 54,2 s/epoch). **Chưa làm:** đo thời gian một run đầy đủ T5 với `SegDRR`; chạy lại smoke với `SegDRR` và `--dense-hu -300` để so số ảnh/pose bị loại (3983 ảnh huấn luyện, 17 pose dương bị loại ở N = 100 với `SourceDRR`); script CAM theo ảnh cho arm C-CAM đã viết 2026-12-03 (`scripts/cam_pointing.py`, `cam_eval.py`; chỉ test với mô hình ngẫu nhiên, chưa chạy trên dữ liệu thật); siêu tham số chưa thử; kiểm `[CHECK]` (b) mục 2.
 - **Cổng chạy:** S và Null-S có thể chạy song song với T1 (không cần kết quả T1). Đọc Q2 cần C từ T1.
 
-## 7. Kết quả (điền sau khi chạy)
-Suite/REPORT: ___  Số run: ___  Ngày chạy: ___
+## 7. Kết quả (điền 2026-12-11)
+Suite `configs/suites/p1_t5_consolidation.yaml`: 48 run (S, J, Null-S, S-dense, mỗi nhánh 4 fold × 3 seed), chạy đủ; tổng hợp bằng `scripts/summarize_p1_t5.py` (CI so sánh pointing: bootstrap theo ảnh, ghép cặp, 211 ảnh dương VinDr-PCXR) và bảng theo run của người chạy (`p1_t5_summary.csv`, `p1_t5_dense_summary.csv`). Các CI ghi "mức run" tính bootstrap theo 12 cặp (fold, seed): mô tả, không phải CI của quy tắc. C-CAM lấy từ `cam_pointing.py` trên M1 N = tất cả (20 run).
+
+| | S | J | Null-S | S-dense | C-CAM | ngẫu nhiên | vùng tròn giữa ảnh |
+|---|---|---|---|---|---|---|---|
+| Pointing game (VinDr) | 0,131 [0,105; 0,159] | 0,165 | 0,139 | 0,132 | 0,041 | 0,021 | 0,000 |
+| Enrichment trung vị (tỉ lệ ảnh > 1) | 2,91 (0,83) | 4,11 (0,83) | 3,48 (0,82) | 3,53 (0,91) | 1,06 | | 1,84 |
+| IoU trung bình | 0,049 | 0,067 | 0,050 | 0,034 | | | |
+| AUROC VinDr (SD run) | 0,552 (0,038) | 0,605 (0,059) | 0,509 (0,054) | 0,575 (0,042) | | | |
+| AUROC NIH nhi, trọng số tư thế / PA | 0,546 / 0,580 | 0,615 / 0,676 | 0,547 / 0,563 | 0,600 / 0,609 | | | |
+| Dice `source_val` tốt nhất (TB; tối đa) | 0,175; 0,216 | 0,171; 0,206 | 0,086; 0,098 | 0,122; 0,160 (mask dense, không so với S) | | | |
+
+So sánh pointing ghép cặp theo ảnh (CI 95%): S − Null-S **−0,008 [−0,040; +0,024]**, theo fold −0,017 / −0,035 / +0,063 / −0,043; S − C-CAM +0,091 [+0,066; +0,117]; S-dense − S +0,001 [−0,019; +0,021]; S-dense − Null-S −0,007 [−0,038; +0,023]; J − S +0,034 [+0,017; +0,052], theo fold +0,019 / +0,089 / −0,003 / +0,030. Mức run: J − Null-S +0,026 [−0,013; +0,058].
+AUROC (mức run): VinDr J − Null-S +0,096 [+0,055; +0,140]; J − S +0,053 [+0,023; +0,087]; S − Null-S +0,042 [+0,007; +0,079] (fold 0: −0,037); S-dense − Null-S +0,066 [+0,022; +0,104]. NIH nhi trọng số tư thế (PA): J − Null-S +0,067 (+0,113); J − S +0,069 (+0,096); S − Null-S −0,001 (+0,017); S-dense − Null-S +0,052 (+0,046). Tham chiếu M1 (T1, N = tất cả, 12 run): VinDr 0,615, NIH 0,639 (PA 0,701); AUROC(J) − AUROC(C) ghép cặp chưa tính (cần `--cls-dir outputs/p1_t1`).
+Dice `source_val` dưới 0,30 ở 12/12 run của S, J và Null-S (và S-dense). Epoch chọn: S 3,8; J 2,3 (TB). AP của ba run Null-S (0,82; 0,42; 0,49 khi AUROC ≈ 0,5, độ nhạy@spec90 = 0) là hiện tượng điểm trùng nhau: không dùng AP của Null-S.
 
 ## 8. Kết luận và quyết định
 Theo mục 5; liên kết mục `D-xx` trong `docs/DECISIONS.md`.
+
+**Kết luận (2026-12-11; theo mục 5, ngưỡng không đổi).**
+- **Q1: không đạt.** "S chỉ vùng tổn thương" đòi pointing(S) − pointing(Null-S) > 0 với CI không chứa 0; thực tế −0,008 [−0,040; +0,024] (S 0,131, Null-S 0,139). Pointing 0,13–0,16 của S, J và S-dense (cao hơn mức ngẫu nhiên 0,021 và C-CAM 0,041) do **tiên nghiệm vị trí** (Null-S, mask hoán vị giữa ảnh, đạt như S), không do nội dung ảnh. Vì "S chỉ vùng tổn thương" không đạt nên "phân vùng có ích hơn CAM" không thể đạt dù S − C-CAM = +0,091.
+- **Điều kiện dừng (a) và (c) kích hoạt.** (a) Dice `source_val` < 0,30 ở 12/12 run S; (c) pointing(Null-S) vượt mức ngẫu nhiên rõ (0,139 so với 0,021) nên nghi đường tắt vị trí. (b) chưa có xác nhận QC mắt ≥ 20 cặp ảnh/mask của nhóm. Theo mục 5 không thêm seed (3 → 5): thêm seed không giải quyết đường tắt vị trí.
+- **Q2: không đọc.** Chỉ đọc khi Q1 đạt; ngoài ra C của T1 (0,615) chưa vượt cận trên B0 0,688 (điều kiện độc lập), nên các số của J chỉ nói về phát hiện: J có AUROC VinDr và NIH cao nhất trong bốn nhánh (0,605; NIH 0,615, PA 0,676), hơn Null-S rõ, nhưng thấp hơn M1 (0,615; NIH 0,639, PA 0,701) và không hơn Null-S về định vị.
+- **S-dense: không khác S về định vị** (S-dense − S +0,001 [−0,019; +0,021]), nên mật độ mask không giải thích được việc định vị yếu; AUROC phát hiện của S-dense hơn S nhẹ (VinDr +0,024, CI chứa 0; NIH trọng số +0,054) là mô tả.
+- **Giới hạn:** 211 ảnh dương, hộp rất nhỏ (trung vị 1,6% diện tích), CI theo ảnh không tính dao động giữa run; Dice thấp có thể do mask ReX nhạt/mỏng (D64) chứ không phải lỗi huấn luyện, chưa phân biệt được. Chưa có đường cơ sở "vị trí cố định tốt nhất" (không dùng nội dung ảnh): Null-S đóng vai trò đó.
+- **Quyết định đề xuất cho nhóm:** dừng nhánh phân vùng riêng (không hơn đường cơ sở vị trí), giữ CAM cho trình diễn, không đánh giá thêm J về định vị. Nếu muốn tiếp, đặc tả riêng cho (i) đường cơ sở vị trí cố định, (ii) mask rõ hơn hoặc nguồn có mask tổn thương chính xác hơn. Quyết định: nhóm; ghi nhận ở `docs/DECISIONS.md`.
 
 **Sửa đổi 2026-12-01 (trước khi chạy):** B-center đổi thành vùng tròn cố định giữa ảnh (không học từ dữ liệu); [CHECK] (a) đã xác nhận; mục 6 cập nhật trạng thái mã.
 **Bổ sung 2026-12-01 (trước khi chạy suite):** thêm chỉ số phụ enrichment (mục 4) và ghi kết quả kiểm mask/hộp vào mục 6; luật chính, ngưỡng mục 5 và các điều kiện dừng không đổi.

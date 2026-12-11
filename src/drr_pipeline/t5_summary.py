@@ -18,7 +18,11 @@ MIN_FOLDS = 3                # trên 4 fold nguồn
 
 
 def _f(v):
-    return {"True": 1.0, "False": 0.0}.get(v, float(v)) if v not in ("", "None") else float("nan")
+    if v in ("", "None"):
+        return float("nan")
+    if v in ("True", "False"):                        # train_seg.py ghi hit và hit_center là True/False; bản cũ gọi float(v) trước nên báo lỗi
+        return 1.0 if v == "True" else 0.0
+    return float(v)
 
 
 def load_seg_runs(root: Path) -> List[dict]:

@@ -87,3 +87,13 @@ def test_s_dense_is_separate_from_s(tmp_path):
     assert v["s_dense_minus_null"]["diff"] > 0.05
     assert abs(v["enrichment"]["s_dense"]["median"] - 1.1) < 1e-6 and abs(v["enrichment"]["s"]["median"] - 1.5) < 1e-6
     assert "s_dense" not in S.verdicts([], [], n_boot=10)["n_runs"]
+
+
+def test_reads_true_false_hit_columns(tmp_path):
+    """localization_per_image.csv thật ghi hit và hit_center là True/False (không phải 0/1)."""
+    _write(tmp_path, "s", 0, 0, [1, 0, 1], 0.6)
+    f = tmp_path / "s_f0_s0" / "localization_per_image.csv"
+    f.write_text(f.read_text().replace(",1,", ",True,").replace(",0,", ",False,"))
+    r = S.load_seg_runs(tmp_path)[0]
+    assert r["per"]["i0"]["hit"] == 1.0 and r["per"]["i1"]["hit"] == 0.0
+    assert S._f("True") == 1.0 and S._f("False") == 0.0 and np.isnan(S._f("")) and S._f("0.5") == 0.5
