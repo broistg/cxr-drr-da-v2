@@ -65,10 +65,14 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--sheet-n", type=int, default=12)
     ap.add_argument("--out-dir", type=Path, default=ROOT / "outputs/qc")
+    ap.add_argument("--t2", type=float, default=None, help="chỉ để xem trước: ghi đè T2 của luật nhãn (đếm pose còn lại và độ nhìn thấy với T2 khác); không đổi nhãn huấn luyện")
+    ap.add_argument("--tag", default="", help="hậu tố tên tệp đầu ra (ví dụ _t2_005) để không ghi đè kết quả T2 mặc định")
     a = ap.parse_args()
     sg = SG.load_sign(a.sign)
     mk = T.sign_source_kwargs(sg)
     w, T2, min_px = mk["weights"][0], mk["thresholds"][0], mk["min_px"]
+    if a.t2 is not None:
+        T2 = float(a.t2)
     roles = T.load_roles(a.splits) or {}
     folds = T.load_splits(a.splits)
     cases = [c for f in folds.values() for c in f if roles.get(c, "positive") == "positive" and D.cache_path(a.drr_out, a.profile, a.view, c).exists()]
@@ -96,7 +100,7 @@ def main():
                "median_visibility_all": med("visibility_all"), "median_visibility_pi2_ge_0.2": med("visibility_pi2_ge_0.2"),
                "share_poses_visibility_all_below_0.5": float(np.mean([r["visibility_all"] < 0.5 for r in rows])) if rows else float("nan")}
     a.out_dir.mkdir(parents=True, exist_ok=True)
-    (a.out_dir / f"mask_{a.sign}.json").write_text(json.dumps({"summary": summary, "poses": rows}, indent=1), encoding="utf8")
+    (a.out_dir / f"mask_{a.sign}{a.tag}.json").write_text(json.dumps({"summary": summary, "poses": rows}, indent=1), encoding="utf8")
     print(json.dumps(summary, indent=1))
     try:
         import matplotlib
@@ -111,8 +115,8 @@ def main():
             axs[0, j].set_title(f"{c[-9:]} #{i}", fontsize=7)
             axs[0, j].axis("off"); axs[1, j].axis("off")
         fig.suptitle(f"{a.sign}: xanh = mask (pi2 > {T2:g}); đỏ = pi2 >= 0,20; hàng dưới = pi2", fontsize=8)
-        fig.tight_layout(); fig.savefig(a.out_dir / f"mask_{a.sign}_sheet.png", dpi=130); plt.close(fig)
-        print("->", a.out_dir / f"mask_{a.sign}_sheet.png")
+        fig.tight_layout(); fig.savefig(a.out_dir / f"mask_{a.sign}{a.tag}_sheet.png", dpi=130); plt.close(fig)
+        print("->", a.out_dir / f"mask_{a.sign}{a.tag}_sheet.png")
     except Exception as e:
         print("không vẽ được bảng ảnh:", e)
 

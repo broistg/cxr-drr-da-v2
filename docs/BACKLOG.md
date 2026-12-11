@@ -45,3 +45,9 @@ Nguồn: AnyCXR (arXiv 2512.17263v3; phân vùng 54 cấu trúc giải phẫu t�
 - **P1-T6 khoảng cách tuổi** (`docs/specs/P1-T6-age-gap.md`): chấm lại M1 N = tất cả trên NIH người lớn và nhi, quy tắc đăng ký sẵn. Cần nhóm duyệt TRƯỚC khi chấm người lớn.
 - **M1 + metadata** (`diagnose.py m1-stack`): phân tích sau khi thấy số, M1 có bổ sung thông tin cho B0 không; không đổi cổng 0,688.
 - Chưa làm: E15a/M7/M8 cho đông đặc trên VinDr-PCXR; tiền huấn luyện DRR rồi tinh chỉnh K nhãn (cần đặc tả mới).
+
+
+## Sau khi chốt T5 (2026-12-11; đề xuất, chưa duyệt)
+- **Làm ngay, không GPU:** (1) [xong 2026-12-11: J − C = −0,011 [−0,030; +0,008]] (2) `mask_check.py ... --t2 0.05 --tag _t2_005 --sheet-n 24` (spec T5 mục 9, việc 0) và xem mắt ≥ 20 cặp; (3) duyệt P1-T6 (khoảng cách tuổi) rồi chấm NIH người lớn.
+- **Cần nhóm/TS. Sách quyết:** có chạy pilot mask `pi2 ≥ 0,05` (8 run GPU) hay đóng nhánh phân vùng; M7/M8 cho đông đặc trên VinDr-PCXR; đặc tả tiền huấn luyện DRR + K nhãn mục tiêu.
+- **Không làm:** thêm seed T5, thêm seed M1b, M4/AdaBN, đổi hình học DRR.
