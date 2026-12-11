@@ -1,0 +1,61 @@
+# Đặc tả thí nghiệm: P1-R1 nguồn X-quang người lớn thật (NIH) so với nguồn DRR, đông đặc, đích VinDr-PCXR
+
+Ngày viết: 2026-12-11  Người viết: đề xuất cho nhóm  Người duyệt: ___  Trạng thái: nháp (chờ nhóm duyệt TRƯỚC khi huấn luyện)
+Mã dự kiến (CHƯA viết): `scripts/prep_nih_adults.py --mode train` (hoặc script riêng), `scripts/train_real_src.py`, tổng hợp trong `scripts/summarize_r1.py`. Tái dùng `Net`, bộ đọc ảnh VinDr (`load_png_split`), `eval_nih.py`.
+
+## 1. Câu hỏi
+Đồ án dùng DRR vì nhãn X-quang nhi khan hiếm. Mốc tự nhiên mà hội đồng sẽ hỏi: nếu thay DRR bằng **X-quang người lớn thật có nhãn công khai** (NIH ChestX-ray14) thì phát hiện đông đặc trên VinDr-PCXR tốt hơn bao nhiêu? Mốc này tách hai nguồn của kết quả âm T1: (i) DRR không giống X-quang thật, (ii) khác biệt người lớn → trẻ nhỏ/bộ dữ liệu.
+- **Q1 (chính):** R1 (ResNet-18 học trên NIH người lớn) so với M1 (học trên DRR, T1) trên VinDr-PCXR.
+- **Q2:** R1 có vượt cận trên B0 cross-fit 0,688 không.
+H0 (Q1): AUROC(R1) − AUROC(M1) nằm trong (−0,03; +0,03).
+
+## 2. Dữ liệu
+- **Nguồn:** NIH ChestX-ray14 (CC0), `Data_Entry_2017.csv`. Tuổi 18–100. Dương = có nhãn `Consolidation`; âm = chỉ `No Finding`; ảnh nhãn bệnh khác bị bỏ (cùng quy tắc như NIH nhi, D62). **Loại mọi bệnh nhân có bất kỳ ảnh nào lúc < 18 tuổi** (1.600 bệnh nhân) để NIH nhi vẫn độc lập.
+- Số đã đếm (2026-12-11): 2.023 bệnh nhân dương (4.345 ảnh; 1.121 bệnh nhân có ảnh PA), 23.543 bệnh nhân âm.
+- **Mẫu (seed 0, cố định trước khi huấn luyện):** mọi bệnh nhân dương, 3× số đó bệnh nhân âm ngẫu nhiên; **1 ảnh/bệnh nhân** (ngẫu nhiên; dương lấy ảnh có nhãn đông đặc). ~8.100 ảnh (~3 GB). 4 fold theo bệnh nhân (phân tầng theo nhãn).
+- Mẫu này có thể trùng bệnh nhân với mẫu người lớn của T6; không ảnh hưởng vì T6 không chấm R1 và R1 không chấm NIH người lớn.
+- **Đích:** VinDr-PCXR tập gộp (`crossfit.csv`, mọi ảnh dương/âm, giống M1 `--target-fold all`; không dùng nhãn đích). Đích phụ: NIH nhi (mô tả; xem mục 6).
+- Giấy phép: huấn luyện chỉ dùng NIH công khai nên chạy được trên nền tảng ngoài (Modal/Kaggle); **chấm VinDr chỉ trên máy người đã ký DUA** hoặc Volume Modal đã ghi ở `ACCESS_REGISTER.md`.
+
+## 3. Cấu hình
+- ResNet-18 khởi tạo ImageNet, ảnh 256 px xám → 3 kênh, cùng tiền xử lý và chuẩn hoá như khi chấm M1 trên VinDr; tăng cường mặc định của M1.
+- AdamW lr 1e-4, wd 1e-4, batch 32, tối đa 30 epoch, cosine; `pos_weight` = 3.
+- **Chọn checkpoint:** AUROC trên fold NIH người lớn giữ ra (tương tự `source_val` của M1: chỉ dữ liệu nguồn); dừng sớm `patience` 5.
+- **R1:** 4 fold × 3 seed = 12 run. **Null-R1:** nhãn xáo, 4 fold × seed 0 = 4 run (kiểm tính đúng; lệch PROTOCOL "≥ 12 null" vì R1 không phải phương pháp được tuyên bố "có hiệu quả", chỉ là mốc).
+- Ước tính: ~10 phút/run trên L4 → ~3 giờ GPU tổng. Mọi lựa chọn ở đây cố định; không dò siêu tham số trên VinDr.
+
+## 4. Chỉ số
+- Chính: AUROC trên VinDr tập gộp, trung bình 12 run. Δ = R1 − M1 (M1: 12 run N = tất cả của T1, seed 0–2). CI 95% bootstrap theo ảnh (1.000 lần, cùng chỉ số mẫu cho cả hai nhánh; mỗi lần tính TB AUROC theo run của mỗi nhánh rồi lấy hiệu). Báo SD giữa run, AP, độ nhạy tại đặc hiệu 90%.
+- Phụ: AUROC theo tầng MONOCHROME1 và tầng tuổi (như `m1-strata`); NIH nhi PA/AP/trọng số tư thế.
+
+## 5. Cách đọc kết quả (đăng ký trước)
+**Điều kiện đọc:** AUROC trên fold NIH người lớn giữ ra của R1 ≥ 0,70 (R1 học được bài toán ở nguồn) và Null-R1 trên VinDr ≤ 0,60. Không đạt: "không đọc".
+- **Q1:**
+  - **X-quang người lớn thật tốt hơn DRR:** Δ ≥ +0,03 và cận dưới CI > 0.
+  - **Tương đương:** CI của Δ nằm trong (−0,03; +0,03).
+  - **DRR tốt hơn:** Δ ≤ −0,03 và cận trên CI < 0.
+  - **Không kết luận:** còn lại.
+- **Q2:** "R1 vượt đường tắt" khi AUROC R1 > 0,688; ngược lại "R1 cũng không vượt B0".
+- **Cách đọc chung (đăng ký trước, mô tả):**
+  - R1 không vượt 0,688 **và** Q1 "tương đương" hoặc "DRR tốt hơn": nút thắt chính không phải độ thật của DRR mà là khoảng cách người lớn → trẻ nhỏ / bộ dữ liệu / nhãn VinDr; DRR ngang X-quang người lớn thật như nguồn.
+  - R1 vượt 0,688 **và** Q1 "X-quang thật tốt hơn": độ thật của DRR là nút thắt chính.
+  - Các tổ hợp khác: báo như trên, không thêm diễn giải.
+
+## 6. Rủi ro và kiểm soát
+- Nhãn NIH do máy rút từ báo cáo; "Consolidation" lẫn Infiltration/Pneumonia. Nhãn VinDr là hộp của một bác sĩ. Hai định nghĩa nhãn khác nhau làm R1 thiệt, giống như mask ReX làm M1 thiệt; ghi trong báo cáo.
+- Số ảnh dương nguồn khác nhau (R1 ~2.000 ảnh; M1 522 CT × nhiều tư thế). Không cân bằng số lượng; R1 là mốc "dữ liệu thật công khai sẵn có", không phải so sánh cùng cỡ.
+- **NIH nhi là cùng bệnh viện, cùng máy, cùng cách rút nhãn với nguồn R1** nên R1 có lợi thế lớn ở đó: chỉ mô tả, không so với M1 trên NIH nhi.
+- VinDr chia theo ảnh, nhưng R1 và M1 đều không dùng nhãn VinDr nên không có rò rỉ đích.
+- Tiền xử lý: NIH là MONOCHROME2; VinDr có MONOCHROME1 (đã chuyển khi tạo PNG). Kiểm mắt 10 ảnh mỗi bộ sau tiền xử lý trước khi huấn luyện.
+
+## 7. Kết quả (điền sau khi chạy)
+Chưa chạy.
+
+## 8. Kết luận và quyết định
+Theo mục 5. Ghi vào `docs/DECISIONS.md` và đặt cạnh T1, T6 trong báo cáo (ba thí nghiệm cùng trả lời "vì sao M1 không vượt B0").
+
+## 9. Việc trước khi chạy
+1. Nhóm duyệt; ghi tên và ngày ở dòng đầu.
+2. Mã chọn mẫu + tải ảnh (`fetch_nih_images.py --manifest ... --all`), kiểm số bệnh nhân/ảnh khớp mục 2.
+3. `train_real_src.py` + test trên dữ liệu giả; một run thử.
+4. 16 run; chấm VinDr trên máy có DUA; tổng hợp; điền mục 7–8.

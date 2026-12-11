@@ -1,6 +1,6 @@
 # Đặc tả thí nghiệm: P1-T6 khoảng cách tuổi của M1 (NIH nhi và người lớn)
 
-Ngày viết: 2026-12-09  Người viết: Claude (đề xuất cho nhóm)  Người duyệt: ___  Trạng thái: nháp (chờ nhóm duyệt TRƯỚC khi chấm người lớn)
+Ngày viết: 2026-12-09 (sửa đổi 1 ngày 2026-12-11, trước khi chấm người lớn: mục 0a)  Người viết: đề xuất cho nhóm  Người duyệt: ___  Trạng thái: nháp (chờ nhóm duyệt TRƯỚC khi chấm người lớn)
 Mã: `src/drr_pipeline/age_gap.py`, `scripts/prep_nih_adults.py`, `scripts/diag/m1_nih_age.py` (`scripts/diagnose.py m1-nih-age`), `eval_nih.py --min-age/--label`.
 
 ## 0. Tóm tắt để nhóm duyệt (thêm 2026-12-11; không đổi luật mục 5)
@@ -10,6 +10,12 @@ Mã: `src/drr_pipeline/age_gap.py`, `scripts/prep_nih_adults.py`, `scripts/diag/
 - **Cái giá của một kết quả "ủng hộ H1":** chỉ là bằng chứng gián tiếp (nhãn NIH do máy rút; phổ bệnh và kích thước tổn thương khác giữa nhi và người lớn). Không đủ để kết luận "khoảng cách miền do tuổi"; chỉ đủ để đề xuất nguồn CT nhi/đích người lớn. Nguồn CT nhi hiện chưa có trong dự án.
 - **Giới hạn thống kê cần biết:** Spearman trên 5 tầng thô: với 5 tầng ngẫu nhiên, ρ ≥ 0,6 xảy ra ~12% nên điều kiện (e) yếu; vì vậy H1 đòi đủ cả (a)–(e), không chỉ (e).
 - **Nhóm xác nhận trước khi chấm:** (1) chấp nhận mẫu người lớn có chủ đích (cân theo tầng tuổi); (2) ngưỡng Δ ≥ +0,05 và cận không ủng hộ +0,03; (3) đọc theo mục 5 kể cả khi kết quả là "không kết luận"; (4) người duyệt: ___ ngày: ___.
+
+## 0a. Sửa đổi 1 (2026-12-11, trước khi chấm người lớn; chưa ai thấy số người lớn)
+1. **Đối chứng độ khó của bài toán (mới, bắt buộc để "ủng hộ H1").** Người lớn có thể dễ hơn với MỌI mô hình (tổn thương lớn hơn, nhãn khác), nên Δ của M1 tự nó không quy được cho khoảng cách DRR → trẻ em. Thêm **probe tham chiếu**: đặc trưng ResNet-18 ImageNet đóng băng (GAP 512-d, cùng tiền xử lý ảnh như M1) + hồi quy logistic L2 (C = 1, chuẩn hoá đặc trưng), **cross-fit theo bệnh nhân trong từng nhóm** (cột `fold` của manifest NIH nhi và người lớn), chỉ ảnh PA. Δ_probe = AUROC_probe(người lớn) − AUROC_probe(nhi). Probe dùng nhãn NIH của chính nhóm đó, chỉ để đo độ khó; không so trực tiếp với M1. Mã: thêm vào `diag/m1_nih_age.py` (chưa viết).
+2. **Thêm điều kiện (f) vào mục 5:** Δ_M1 − Δ_probe > 0 (ước lượng điểm). Nếu Δ_probe ≥ Δ_M1: kết luận **"khác biệt về độ khó của bài toán, không quy cho tuổi"** (kể cả khi (a)–(e) đạt). Nếu probe không có kịp: không được tuyên bố "ủng hộ H1"; chỉ báo mô tả.
+3. **Checkpoint dùng để chấm (quyết TRƯỚC khi chấm, ghi vào mục 7):** ưu tiên 12 `best.pt` M1 + 12 `best.pt` null N = tất cả của T1 (seed 0–2; máy người chạy T1). Nếu không còn: chạy lại đúng cấu hình T1 (`configs/suites/p1_t1_consolidation.yaml`, chỉ `nall` và null `nall`, 24 run, ~8 giờ GPU L4) rồi chấm cả nhi lẫn người lớn bằng các run mới. **Không** thay bằng `m1_vis` của M1b (không có null nên không kiểm được (d)).
+4. **Hạn chót:** chấm xong trong 2 ngày đầu của đợt chạy cuối; nếu quá hạn, T6 ghi "không chạy" trong báo cáo, không chạy một phần.
 
 ## 1. Câu hỏi
 H1: khoảng cách miền DRR (CT người lớn) -> X-quang nhũ nhi/trẻ em của M1 là do TUỔI. Trên cùng nguồn NIH ChestX-ray14, M1 (huấn luyện chỉ trên DRR) có AUROC đông đặc cao hơn ở người lớn so với trẻ em, và AUROC tăng theo tuổi.
@@ -30,7 +36,8 @@ Không có huấn luyện mới. Chấm best.pt của các run (cần GPU nhỏ)
 Chính: AUROC chỉ PA của điểm TB theo run, Δ = người lớn − nhi; CI 95% bootstrap theo bệnh nhân (hai nhóm lấy mẫu lại độc lập). Phụ: AUROC gộp có trọng số tư thế theo tầng, Δ theo từng run (mô tả), Spearman(thứ tự tầng tuổi, AUROC PA).
 
 ## 5. Cách đọc kết quả (đăng ký trước, đặt TRƯỚC khi chấm người lớn)
-- **Ủng hộ H1** khi đủ tất cả: (a) ≥ 30 bệnh nhân dương PA ở mỗi nhóm (nhi, người lớn); (b) Δ ≥ +0,05; (c) cận dưới CI của Δ > 0; (d) null N = tất cả của người lớn (PA) ≤ 0,60; (e) Spearman ≥ +0,6 qua ≥ 4 tầng gradient đủ ca (≥ 30 bệnh nhân dương PA mỗi tầng).
+- **Ủng hộ H1** khi đủ tất cả: (a) ≥ 30 bệnh nhân dương PA ở mỗi nhóm (nhi, người lớn); (b) Δ ≥ +0,05; (c) cận dưới CI của Δ > 0; (d) null N = tất cả của người lớn (PA) ≤ 0,60; (e) Spearman ≥ +0,6 qua ≥ 4 tầng gradient đủ ca (≥ 30 bệnh nhân dương PA mỗi tầng); (f) Δ_M1 − Δ_probe > 0 (sửa đổi 1, mục 0a).
+- **Khác biệt độ khó** khi Δ_probe ≥ Δ_M1 (sửa đổi 1): không quy cho tuổi.
 - **Không ủng hộ** khi cận trên CI của Δ < +0,03 (CI loại trừ khoảng cách đáng kể).
 - **Không đọc** khi null người lớn (PA) > 0,60: có đường tắt, không diễn giải Δ.
 - **Không kết luận** trong các trường hợp còn lại (không thêm run; không đổi ngưỡng).
