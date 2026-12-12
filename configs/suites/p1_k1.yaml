@@ -1,0 +1,27 @@
+# P1-K1 (docs/specs/P1-K1-drr-pretrain-klabels.md, sửa đổi 1): 15 ô = 5 fold đích x 3 seed; mỗi ô chạy MỌI nhánh (P, N, T tinh chỉnh 300 bước; L, PL, B0, S
+# logistic) cho K in {10, 20, 40, tất cả} trong một tiến trình (scripts/train_k1.py). Khởi tạo: best.pt M1/null N = tất cả của T1 ở init-root
+# (best.pt GỐC của T1 trong outputs/p1_t1, nhóm chốt 2026-12-12 không chạy lại; dự phòng: outputs/p1_t1_rerun từ suite p1_t1_ckpt_rerun.yaml). Ghi vào spec mục 7
+# TRƯỚC khi chạy). Cần VinDr-PCXR (DUA) và ảnh NIH nhi 256 px (data/processed/nih_peds/x256.npz, chỉ phần mô tả).
+# Chạy: python scripts/run_suite.py configs/suites/p1_k1.yaml --dry-run   hoặc   modal run --detach cloud/modal_suite.py::suite --suite-file configs/suites/p1_k1.yaml
+# Kiểm gần trùng (CPU, trước khi đọc): python scripts/diagnose.py k1-neardup --feature-check. Tổng hợp: python scripts/summarize_k1.py
+name: p1_k1
+description: 'P1-K1: tiền huấn luyện DRR rồi tinh chỉnh với K nhãn đích (đông đặc, VinDr-PCXR)'
+train-script: scripts/train_k1.py
+defaults:
+  arm: k1
+  sign: consolidation
+  init-root: outputs/p1_t1          # best.pt GỐC của T1 (nhóm chốt 2026-12-12: không chạy lại)
+  out-dir: outputs/p1_k1
+seeds: [0, 1, 2]
+variants:
+- name: k1_t0
+  args: {target-fold: 0}
+- name: k1_t1
+  args: {target-fold: 1}
+- name: k1_t2
+  args: {target-fold: 2}
+- name: k1_t3
+  args: {target-fold: 3}
+- name: k1_t4
+  args: {target-fold: 4}
+summary: false

@@ -51,7 +51,7 @@ def test_gradient_and_contrast_detect_age_effect():
     assert gr["n_bins"] == 5 and gr["bins"][0] == "<18" and gr["rho"] > 0.8
     c = G.adult_vs_peds(rows, S, n_boot=100)
     assert c["delta"] > 0.05 and c["lo"] > 0 and len(c["per_run"]) == 3
-    v = G.verdict(c, gr, 0.51)
+    v = G.verdict(c, gr, 0.51, 0.0)          # sửa đổi 1: cần probe (Δ_probe = 0 < Δ_M1)
     assert v["label"].startswith("ủng hộ") and all(v["conditions"].values())
     assert G.verdict(c, gr, 0.7)["label"].startswith("không đọc")
     md = G.markdown(tab, c, gr, v, 3, 0, float("nan"), float("nan"))

@@ -1,7 +1,7 @@
 # Đặc tả thí nghiệm: P1-R1 nguồn X-quang người lớn thật (NIH) so với nguồn DRR, đông đặc, đích VinDr-PCXR
 
 Ngày viết: 2026-12-11  Người viết: đề xuất cho nhóm  Người duyệt: ___  Trạng thái: nháp (chờ nhóm duyệt TRƯỚC khi huấn luyện)
-Mã dự kiến (CHƯA viết): `scripts/prep_nih_adults.py --mode train` (hoặc script riêng), `scripts/train_real_src.py`, tổng hợp trong `scripts/summarize_r1.py`. Tái dùng `Net`, bộ đọc ảnh VinDr (`load_png_split`), `eval_nih.py`.
+Mã (viết 2026-12-12): `scripts/prep_nih_adults.py --mode r1`, `scripts/fetch_nih_hf.py`, `scripts/qc_nih_images.py`, `scripts/train_real_src.py`, `configs/suites/p1_r1.yaml`, `scripts/summarize_r1.py`. Tái dùng `Net`, bộ đọc ảnh VinDr (`load_png_split`), `eval_nih.py`.
 
 ## 1. Câu hỏi
 Đồ án dùng DRR vì nhãn X-quang nhi khan hiếm. Mốc tự nhiên mà hội đồng sẽ hỏi: nếu thay DRR bằng **X-quang người lớn thật có nhãn công khai** (NIH ChestX-ray14) thì phát hiện đông đặc trên VinDr-PCXR tốt hơn bao nhiêu? Mốc này tách hai nguồn của kết quả âm T1: (i) DRR không giống X-quang thật, (ii) khác biệt người lớn → trẻ nhỏ/bộ dữ liệu.
@@ -11,7 +11,8 @@ H0 (Q1): AUROC(R1) − AUROC(M1) nằm trong (−0,03; +0,03).
 
 ## 2. Dữ liệu
 - **Nguồn:** NIH ChestX-ray14 (CC0), `Data_Entry_2017.csv`. Tuổi 18–100. Dương = có nhãn `Consolidation`; âm = chỉ `No Finding`; ảnh nhãn bệnh khác bị bỏ (cùng quy tắc như NIH nhi, D62). **Loại mọi bệnh nhân có bất kỳ ảnh nào lúc < 18 tuổi** (1.600 bệnh nhân) để NIH nhi vẫn độc lập.
-- Số đã đếm (2026-12-11): 2.023 bệnh nhân dương (4.345 ảnh; 1.121 bệnh nhân có ảnh PA), 23.543 bệnh nhân âm.
+- Số đã đếm (2026-12-11): 2.023 bệnh nhân dương (4.345 ảnh; 1.121 bệnh nhân có ảnh PA), 23.543 bệnh nhân âm. **Đính chính 2026-12-12:** 23.543 tính cả 1.664 bệnh nhân dương có ảnh No Finding ở lần khám khác; sau khi loại họ (bệnh nhân dương không làm âm) còn 21.879 bệnh nhân âm, vẫn dư cho 6.069 cần lấy.
+- **Mẫu đã tạo (2026-12-12, seed 0, cố định):** `data/processed/nih_r1/` 8.092 ảnh = 2.023 dương (978 PA) + 6.069 âm (5.081 PA), 4 fold ~506/1.517; ảnh đã tải (`fetch_nih_hf.py`) và kiểm chất lượng (`qc.md`). Lệch tư thế: dương AP 52 %, âm AP 16 % (đường tắt ở nguồn; xem mục 6).
 - **Mẫu (seed 0, cố định trước khi huấn luyện):** mọi bệnh nhân dương, 3× số đó bệnh nhân âm ngẫu nhiên; **1 ảnh/bệnh nhân** (ngẫu nhiên; dương lấy ảnh có nhãn đông đặc). ~8.100 ảnh (~3 GB). 4 fold theo bệnh nhân (phân tầng theo nhãn).
 - Mẫu này có thể trùng bệnh nhân với mẫu người lớn của T6; không ảnh hưởng vì T6 không chấm R1 và R1 không chấm NIH người lớn.
 - **Đích:** VinDr-PCXR tập gộp (`crossfit.csv`, mọi ảnh dương/âm, giống M1 `--target-fold all`; không dùng nhãn đích). Đích phụ: NIH nhi (mô tả; xem mục 6).
@@ -46,6 +47,7 @@ H0 (Q1): AUROC(R1) − AUROC(M1) nằm trong (−0,03; +0,03).
 - Số ảnh dương nguồn khác nhau (R1 ~2.000 ảnh; M1 522 CT × nhiều tư thế). Không cân bằng số lượng; R1 là mốc "dữ liệu thật công khai sẵn có", không phải so sánh cùng cỡ.
 - **NIH nhi là cùng bệnh viện, cùng máy, cùng cách rút nhãn với nguồn R1** nên R1 có lợi thế lớn ở đó: chỉ mô tả, không so với M1 trên NIH nhi.
 - VinDr chia theo ảnh, nhưng R1 và M1 đều không dùng nhãn VinDr nên không có rò rỉ đích.
+- **Lệch tư thế ở nguồn (đo 2026-12-12):** dương AP 52 % so với âm 16 %, và ảnh dương thường có chữ "PORTABLE", dây điện tim, ống. AUROC giữ ra ≥ 0,70 (điều kiện đọc) có thể đạt nhờ đường tắt này. Báo kèm (mô tả, không đổi luật): AUROC giữ ra chỉ PA (ghi mỗi epoch) và mốc logistic [tuổi, tuổi², giới, AP] trên nguồn (`summarize_r1.py`). **Đã đo mốc này (chỉ nhãn NIH, chưa chạy R1): 0,706 (chỉ PA 0,570)**, tức điều kiện đọc ≥ 0,70 đạt được bằng metadata. Đề xuất sửa đổi cho nhóm quyết trước khi chạy: `docs/DATA_CHECK_FINAL_RUNS.md` mục 5.
 - Tiền xử lý: NIH là MONOCHROME2; VinDr có MONOCHROME1 (đã chuyển khi tạo PNG). Kiểm mắt 10 ảnh mỗi bộ sau tiền xử lý trước khi huấn luyện.
 
 ## 7. Kết quả (điền sau khi chạy)
@@ -54,7 +56,7 @@ Chưa chạy.
 ## 8. Kết luận và quyết định
 Theo mục 5. Ghi vào `docs/DECISIONS.md` và đặt cạnh T1, T6 trong báo cáo (ba thí nghiệm cùng trả lời "vì sao M1 không vượt B0").
 
-## 9. Việc trước khi chạy
+## 9. Việc trước khi chạy (2026-12-12: bước 2–3 đã làm; mã `train_real_src.py`, `configs/suites/p1_r1.yaml`, `summarize_r1.py`, test `tests/test_r1_t6_prep.py`; lệnh `docs/RUNBOOK_FINAL_RUNS.md` mục 4)
 1. Nhóm duyệt; ghi tên và ngày ở dòng đầu.
 2. Mã chọn mẫu + tải ảnh (`fetch_nih_images.py --manifest ... --all`), kiểm số bệnh nhân/ảnh khớp mục 2.
 3. `train_real_src.py` + test trên dữ liệu giả; một run thử.

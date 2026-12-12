@@ -17,6 +17,12 @@ Mã: `src/drr_pipeline/age_gap.py`, `scripts/prep_nih_adults.py`, `scripts/diag/
 3. **Checkpoint dùng để chấm (quyết TRƯỚC khi chấm, ghi vào mục 7):** ưu tiên 12 `best.pt` M1 + 12 `best.pt` null N = tất cả của T1 (seed 0–2; máy người chạy T1). Nếu không còn: chạy lại đúng cấu hình T1 (`configs/suites/p1_t1_consolidation.yaml`, chỉ `nall` và null `nall`, 24 run, ~8 giờ GPU L4) rồi chấm cả nhi lẫn người lớn bằng các run mới. **Không** thay bằng `m1_vis` của M1b (không có null nên không kiểm được (d)).
 4. **Hạn chót:** chấm xong trong 2 ngày đầu của đợt chạy cuối; nếu quá hạn, T6 ghi "không chạy" trong báo cáo, không chạy một phần.
 
+## 0b. Sửa đổi 2 (2026-12-12, kỹ thuật, trước khi chấm người lớn; chưa ai thấy số người lớn)
+1. **Mẫu người lớn loại mọi bệnh nhân có ảnh lúc < 18 tuổi** (1.600 bệnh nhân; 161 người có ảnh ở cả hai phía 18 tuổi). Lý do: CI mục 4 lấy mẫu lại hai nhóm ĐỘC LẬP theo bệnh nhân, nên hai nhóm không được chung bệnh nhân. Cùng quy tắc với R1. Bệnh nhân dương (có ảnh Consolidation ở bất kỳ lần khám nào) không được lấy làm âm.
+2. Mẫu đã tạo và cố định (seed 0): `data/processed/nih_adults/` 2.438 ảnh, 1.596 bệnh nhân; mỗi tầng 18–29/30–44/45–59/≥60 có 100 bệnh nhân dương (50/48/46/46 có ảnh PA) và 300 bệnh nhân âm. Điều kiện (a) (≥ 30 bệnh nhân dương PA mỗi nhóm; nhi có 48) đạt được về số lượng.
+3. Mã probe (mục 0a.1) đã viết: `age_gap.probe_delta`, `scripts/extract_nih_feats.py`; Δ_probe chỉ được tính cùng lúc chấm M1 (`diagnose.py m1-nih-age`), không xem trước.
+4. Checkpoint: máy nhóm không còn `best.pt` của T1, nên dùng bản chạy lại đúng cấu hình (`configs/suites/p1_t1_ckpt_rerun.yaml`, 24 run) trừ khi Đạt gửi bản gốc trước khi chấm. Lệnh: `docs/RUNBOOK_FINAL_RUNS.md` mục 1–2.
+
 ## 1. Câu hỏi
 H1: khoảng cách miền DRR (CT người lớn) -> X-quang nhũ nhi/trẻ em của M1 là do TUỔI. Trên cùng nguồn NIH ChestX-ray14, M1 (huấn luyện chỉ trên DRR) có AUROC đông đặc cao hơn ở người lớn so với trẻ em, và AUROC tăng theo tuổi.
 H0: AUROC của M1 không phụ thuộc tuổi (khoảng cách nằm ở chỗ khác: DRR/nhãn nguồn, hoặc khác biệt chung giữa DRR và X-quang thật).
@@ -51,6 +57,7 @@ Chính: AUROC chỉ PA của điểm TB theo run, Δ = người lớn − nhi; C
 - Số phép so sánh: một đối chiếu chính, một gradient; các tầng khác chỉ mô tả.
 
 ## 7. Kết quả (điền sau khi chạy)
+Checkpoint dùng: **T1 gốc** (nhóm chốt 2026-12-12, không chạy lại; ghi trước khi chấm người lớn). Kiểm tái lập: AUROC VinDr TB 12 M1 chạy lại = ___ (T1 gốc 0,615).
 Chưa chạy.
 
 ## 8. Kết luận và quyết định

@@ -1,0 +1,39 @@
+# Chạy lại checkpoint T1 cho P1-T6 và P1-K1 (T6 sửa đổi 1 mục 0a.3; K1 mục 2): máy nhóm không còn best.pt của T1 (chỉ metrics/predictions).
+# ĐÚNG cấu hình T1 (configs/suites/p1_t1_consolidation.yaml + p1_t1_nall_null.yaml): M1 N = tất cả và null (nhãn xáo) N = tất cả, 4 fold nguồn x seed 0-2 = 24 run,
+# patience 20, chọn theo source_val, đích VinDr-PCXR mọi ảnh. Ghi vào thư mục RIÊNG (tên run trùng T1) để không đè kết quả gốc.
+# Ghi vào spec T6 mục 7 và K1 mục 7 rằng dùng bản chạy lại, TRƯỚC khi chấm người lớn/chạy K1. AUROC VinDr của bản chạy lại chỉ để kiểm tính tái lập
+# (so với T1 gốc 0,615; khác biệt do ngẫu nhiên GPU), không thay kết quả T1.
+# Chạy: modal run --detach cloud/modal_suite.py::suite --suite-file configs/suites/p1_t1_ckpt_rerun.yaml   (~54 s/epoch, dừng sớm ~22-40 epoch: ~8 giờ GPU L4 tổng)
+name: p1_t1_ckpt_rerun
+description: 'Chạy lại M1 + null N = tất cả của T1 (24 run) để có best.pt cho T6/K1'
+defaults:
+  patience: 20
+  arm: a0
+  sign: consolidation
+  profile: moderate
+  views: [ap]
+  select: source_val
+  splits: data/processed/source_splits/consolidation_Rm.yaml
+  drr-out: data/processed/drr/consolidation
+  crossfit: data/processed/vindr_pcxr/crossfit.csv
+  target-fold: all
+  out-dir: outputs/p1_t1_rerun
+seeds: [0, 1, 2]
+variants:
+- name: nall_f0
+  args: {val-fold: 0}
+- name: nall_f1
+  args: {val-fold: 1}
+- name: nall_f2
+  args: {val-fold: 2}
+- name: nall_f3
+  args: {val-fold: 3}
+- name: null_nall_f0
+  args: {val-fold: 0, shuffle-labels: true}
+- name: null_nall_f1
+  args: {val-fold: 1, shuffle-labels: true}
+- name: null_nall_f2
+  args: {val-fold: 2, shuffle-labels: true}
+- name: null_nall_f3
+  args: {val-fold: 3, shuffle-labels: true}
+summary: false

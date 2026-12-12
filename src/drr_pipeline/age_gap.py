@@ -153,13 +153,51 @@ def adult_vs_peds(rows: Sequence[dict], S_runs: Sequence[np.ndarray], n_boot: in
     return {"mode": mode, "adult": a0, "peds": p0, "delta": d0, "lo": lo, "hi": hi, "per_run": per, "pos_patients": pos}
 
 
-def verdict(contrast: dict, grad: dict, null_adult_pa: float) -> dict:
-    """Quy tắc đăng ký (spec P1-T6 mục 5). Trả nhãn và các điều kiện."""
+PROBE_C = 1.0                  # sửa đổi 1: logistic L2 C = 1 trên đặc trưng ResNet-18 ImageNet đóng băng (chuẩn hoá trên fold huấn luyện)
+
+
+def probe_oof(X: np.ndarray, y: np.ndarray, folds: np.ndarray, C: float = PROBE_C) -> np.ndarray:
+    """Điểm ngoài-fold của logistic (đặc trưng chuẩn hoá bằng thống kê fold huấn luyện). ``folds`` theo bệnh nhân (cột fold của manifest)."""
+    from . import probe as Pr
+    X, y, folds = np.asarray(X, float), np.asarray(y, float), np.asarray(folds)
+    out = np.full(len(y), np.nan)
+    for k in np.unique(folds):
+        tr, te = folds != k, folds == k
+        if len(np.unique(y[tr])) < 2:
+            continue
+        mu, sd = Pr.standardize_fit(X[tr])
+        w, b = Pr.fit_logreg(Pr.standardize(X[tr], mu, sd), y[tr], C)
+        out[te] = Pr.predict_logit(Pr.standardize(X[te], mu, sd), w, b)
+    return out
+
+
+def probe_delta(rows: Sequence[dict], feats: np.ndarray) -> dict:
+    """Sửa đổi 1 (mục 0a.1): độ khó của bài toán trong từng nhóm. CHỈ ảnh PA; probe cross-fit theo fold bệnh nhân TRONG từng nhóm (nhãn của chính nhóm đó).
+    Δ_probe = AUROC_probe(người lớn) − AUROC_probe(nhi). ``feats`` cùng thứ tự ``rows``."""
+    y = np.array([r["y"] for r in rows])
+    views = np.array([r["view"] for r in rows])
+    ad = np.array([r["age"] for r in rows]) >= ADULT_AGE
+    folds = np.array([int(r["fold"]) for r in rows])
+    res = {}
+    for g, m in (("adult", ad), ("peds", ~ad)):
+        m = m & (views == "PA")
+        s = probe_oof(feats[m], y[m], folds[m])
+        ok = np.isfinite(s)
+        res[g] = N.weighted_auroc(y[m][ok], s[ok])
+    res["delta"] = res["adult"] - res["peds"]
+    return res
+
+
+def verdict(contrast: dict, grad: dict, null_adult_pa: float, delta_probe: float = float("nan")) -> dict:
+    """Quy tắc đăng ký (spec P1-T6 mục 5, sửa đổi 1: thêm (f) Δ_M1 − Δ_probe > 0). Trả nhãn và các điều kiện.
+    ``delta_probe`` NaN (chưa có probe) thì không bao giờ trả 'ủng hộ'."""
     d, lo, hi = contrast["delta"], contrast["lo"], contrast["hi"]
     enough = min(contrast["pos_patients"].values()) >= MIN_POS
     cond = {"đủ ca (>= 30 bn dương PA mỗi nhóm)": enough, f"Δ >= +{DELTA_SUPPORT:g}": bool(d >= DELTA_SUPPORT), "cận dưới CI > 0": bool(lo > 0),
             f"null người lớn PA <= {NULL_MAX:g}": bool(null_adult_pa <= NULL_MAX) if np.isfinite(null_adult_pa) else False,
-            f"Spearman tầng tuổi >= {RHO_MIN:g} (>= {MIN_BINS_RHO} tầng đủ ca)": bool(np.isfinite(grad["rho"]) and grad["rho"] >= RHO_MIN)}
+            f"Spearman tầng tuổi >= {RHO_MIN:g} (>= {MIN_BINS_RHO} tầng đủ ca)": bool(np.isfinite(grad["rho"]) and grad["rho"] >= RHO_MIN),
+            "(f) Δ_M1 − Δ_probe > 0 (probe ImageNet, sửa đổi 1)": bool(np.isfinite(delta_probe) and d - delta_probe > 0)}
+    harder = bool(np.isfinite(delta_probe) and delta_probe >= d)
     if not enough:
         label = "không kết luận (thiếu ca dương PA)"
     elif np.isfinite(null_adult_pa) and null_adult_pa > NULL_MAX:
@@ -168,12 +206,17 @@ def verdict(contrast: dict, grad: dict, null_adult_pa: float) -> dict:
         label = "ủng hộ giả thuyết khoảng cách tuổi"
     elif np.isfinite(hi) and hi < DELTA_REJECT:
         label = "không ủng hộ (CI loại trừ khoảng cách >= +0,03)"
+    elif harder:
+        label = "khác biệt về độ khó của bài toán, không quy cho tuổi (Δ_probe ≥ Δ_M1)"
+    elif not np.isfinite(delta_probe) and all(v for k, v in cond.items() if not k.startswith("(f)")):
+        label = "không kết luận (chưa có probe: không được tuyên bố ủng hộ H1, chỉ mô tả)"
     else:
         label = "không kết luận"
-    return {"label": label, "conditions": cond}
+    return {"label": label, "conditions": cond, "delta_probe": delta_probe}
 
 
-def markdown(table: Sequence[dict], contrast: dict, grad: dict, ver: dict, n_runs: int, n_null: int, null_adult_pa: float, null_peds_pa: float) -> str:
+def markdown(table: Sequence[dict], contrast: dict, grad: dict, ver: dict, n_runs: int, n_null: int, null_adult_pa: float, null_peds_pa: float,
+             probe: dict = None) -> str:
     f = lambda x: "-" if x is None or not np.isfinite(x) else f"{x:.3f}"   # noqa: E731
     L = ["# P1-T6: M1 theo tuổi trên NIH (nhi + người lớn)", "",
          "Cùng checkpoint M1 (huấn luyện chỉ DRR), chấm NIH nhi và người lớn. CI 95% bootstrap theo bệnh nhân. Quy tắc: spec P1-T6 mục 5 (đăng ký trước khi chấm người lớn). "
@@ -190,7 +233,10 @@ def markdown(table: Sequence[dict], contrast: dict, grad: dict, ver: dict, n_run
           f"- Δ theo từng run (mô tả, {n_runs} run): TB {np.mean(contrast['per_run']):+.3f}, SD {np.std(contrast['per_run'], ddof=1) if len(contrast['per_run']) > 1 else float('nan'):.3f}, "
           f"{sum(d > 0 for d in contrast['per_run'])}/{len(contrast['per_run'])} dương.",
           f"- Gradient: Spearman(thứ tự tầng tuổi, AUROC PA) = {f(grad['rho'])} qua {grad['n_bins']} tầng đủ ca ({', '.join(f'{b} {v:.3f}' for b, v in zip(grad['bins'], grad.get('auroc', []))) or 'không có'}; nhi gộp <18).",
-          f"- Null N tất cả ({n_null} run): PA người lớn {f(null_adult_pa)}, nhi {f(null_peds_pa)}.", "",
+          f"- Null N tất cả ({n_null} run): PA người lớn {f(null_adult_pa)}, nhi {f(null_peds_pa)}.",
+          (f"- Probe tham chiếu (ResNet-18 ImageNet đóng băng + logistic C = 1, cross-fit theo bệnh nhân trong từng nhóm, chỉ PA): người lớn {f(probe['adult'])}, "
+           f"nhi {f(probe['peds'])}; Δ_probe = {probe['delta']:+.3f}; Δ_M1 − Δ_probe = {contrast['delta'] - probe['delta']:+.3f}." if probe else
+           "- Probe tham chiếu: CHƯA có (không được tuyên bố ủng hộ H1)."), "",
           f"## Kết luận theo quy tắc đăng ký: **{ver['label']}**", ""]
     L += [f"- {'ĐẠT' if v else 'chưa đạt'}: {k}" for k, v in ver["conditions"].items()]
     L += ["", "Giới hạn: nhãn NIH do máy rút từ báo cáo; người lớn và nhi khác phổ bệnh, tỉ lệ tư thế, thiết bị và kích thước tổn thương; vì vậy Δ là bằng chứng GIÁN TIẾP "

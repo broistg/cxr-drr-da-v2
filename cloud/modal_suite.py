@@ -9,6 +9,9 @@ Volume `cxr-drr-data` gắn ở /repo/data, `cxr-drr-outputs` gắn ở /repo/ou
     modal run --detach cloud/modal_suite.py::suite --only m1_vis_onepose_f0 --seeds 0
     modal volume get cxr-drr-outputs p1_m1b outputs/                          # tải kết quả về
 
+Đợt chạy cuối (docs/RUNBOOK_FINAL_RUNS.md): --suite-file configs/suites/p1_t1_ckpt_rerun.yaml (24 run), p1_k1.yaml (15 ô, scripts/train_k1.py),
+p1_r1.yaml (16 run, scripts/train_real_src.py). K1/R1 cần thêm trên Volume: data/processed/nih_peds/{manifest.csv,x256.npz}, data/processed/nih_r1/{manifest.csv,x256.npz}.
+
 Run bị ngắt chạy tiếp từ <run>/resume.pt (Modal tự thử lại, hoặc gọi lại đúng lệnh). Run đã có metrics.json được bỏ qua.
 Biến môi trường: SUITE_GPU (mặc định L4), SUITE_MAX_PAR (số GPU song song, mặc định 4).
 """
@@ -46,7 +49,7 @@ app = modal.App("cxr-drr-suite", image=image)
 
 
 @app.function(volumes=VOLS, cpu=4, memory=16384, timeout=3 * 3600)
-def prepare_remote(sign: str, splits: str, drr_out: str, profile: str, view: str) -> str:
+def prepare_remote(sign: str, splits: str, drr_out: str, profile: str, view: str, dense_hu: float | None = None) -> str:
     """Kiểm đủ dữ liệu rồi dựng imgcache của dấu hiệu, để các container GPU không phải dựng lại (và không ghi đè nhau)."""
     from drr_pipeline import seg_data, signs, train_data as T
     os.chdir("/repo")
@@ -61,7 +64,7 @@ def prepare_remote(sign: str, splits: str, drr_out: str, profile: str, view: str
     miss = [c for c in cases if not (cdir / f"{c}.npz").exists()]
     assert not miss, f"{len(miss)}/{len(cases)} ca thiếu cache DRR, ví dụ {miss[:3]}"
     t0 = time.time()
-    src = seg_data.make_source(Path(drr_out), profile, [view], cases, case_roles=T.load_roles(Path(splits)),
+    src = seg_data.make_source(Path(drr_out), profile, [view], cases, case_roles=T.load_roles(Path(splits)), dense_hu=dense_hu,
                                **T.sign_source_kwargs(signs.load_sign(sign)))
     data_vol.commit()
     return f"{sign}: {len(cases)} ca, {len(src)} ảnh, {int(src.labels().sum())} dương, bỏ {src.dropped} tư thế dương; {time.time() - t0:.0f}s"
@@ -76,9 +79,12 @@ def _warm(flags: list[str], root: Path = Path("/repo"), threads: int = 64) -> st
     def flag(name):
         return flags[flags.index(name) + 1]
 
-    kw = T.sign_source_kwargs(signs.load_sign(flag("--sign")))
-    tag = seg_data.config_tag(kw["weights"][0], kw["normal_w"], kw["T1"], kw["thresholds"][0], None)
-    files = list((root / flag("--drr-out") / "imgcache" / flag("--profile") / flag("--views") / tag).glob("*.npz"))
+    files = []
+    if "--drr-out" in flags:                                              # train_cls/train_seg: imgcache DRR; K1/R1 không dùng DRR
+        kw = T.sign_source_kwargs(signs.load_sign(flag("--sign")))
+        dense = float(flag("--dense-hu")) if "--dense-hu" in flags else None   # T5 S-dense: imgcache có thẻ riêng
+        tag = seg_data.config_tag(kw["weights"][0], kw["normal_w"], kw["T1"], kw["thresholds"][0], dense)
+        files = list((root / flag("--drr-out") / "imgcache" / flag("--profile") / flag("--views") / tag).glob("*.npz"))
     files += list((root / "data/processed/vindr_pcxr").glob("*/*.png"))
     t0 = time.time()
     with ThreadPoolExecutor(threads) as ex:
@@ -91,7 +97,7 @@ def _warm(flags: list[str], root: Path = Path("/repo"), threads: int = 64) -> st
 def train_remote(job: dict) -> dict:
     data_vol.reload()
     out_vol.reload()
-    cmd = [sys.executable, "scripts/train_cls.py", *job["flags"]]
+    cmd = [sys.executable, job.get("script", "scripts/train_cls.py"), *job["flags"]]
     print("[modal]", " ".join(cmd), flush=True)
     print(_warm(job["flags"]), flush=True)
     log = Path("/repo/outputs/_modal_logs") / f"{job['suite']}__{job['variant']}__s{job['seed']}.log"
@@ -148,14 +154,20 @@ def _jobs(suite_file: str, only: str, seeds: str) -> list[dict]:
     jobs = S.filter_seeds(S.expand(suite_cfg, names or None), [int(x) for x in seeds.split(",") if x.strip()])
     git = _git()
     for j in jobs:
-        j.update(suite=suite_cfg["name"], git=git, out_dir=j["flags"][j["flags"].index("--out-dir") + 1])
+        j.update(suite=suite_cfg["name"], script=suite_cfg.get("train-script") or "scripts/train_cls.py", git=git, out_dir=j["flags"][j["flags"].index("--out-dir") + 1])
     return jobs
 
 
 @app.local_entrypoint()
 def prepare(sign: str = "consolidation_vis", splits: str = "data/processed/source_splits/consolidation_Rm.yaml",
-            drr_out: str = "data/processed/drr/consolidation", profile: str = "moderate", view: str = "ap"):
-    print(prepare_remote.remote(sign, splits, drr_out, profile, view))
+            drr_out: str = "data/processed/drr/consolidation", profile: str = "moderate", view: str = "ap",
+            dense_hu: float = None):
+    print(prepare_remote.remote(sign, splits, drr_out, profile, view, dense_hu))
+
+
+# cờ chạy thử theo script (cờ sau ghi đè cờ trước); số AUROC của chạy thử không dùng
+SMOKE_FLAGS = {"scripts/train_k1.py": lambda e: ["--steps", "20", "--ks", "20"],
+               "scripts/train_real_src.py": lambda e: ["--epochs", str(e), "--max-train", "2000", "--bootstrap", "100"]}
 
 
 @app.local_entrypoint()
@@ -163,13 +175,20 @@ def smoke(only: str = "m1_vis_onepose_f0", suite_file: str = DEFAULT_SUITE, epoc
     j = _jobs(suite_file, only, "0")[0]
     j["suite"] += "_smoke"
     j["out_dir"] = "outputs/modal_smoke"
-    j["flags"] += ["--out-dir", j["out_dir"], "--epochs", str(epochs), "--bootstrap", "100"]   # cờ sau ghi đè cờ trước
+    extra = SMOKE_FLAGS.get(j["script"], lambda e: ["--epochs", str(e), "--bootstrap", "100"])(epochs)
+    j["flags"] += ["--out-dir", j["out_dir"], *extra]
     print(train_remote.remote(j))
 
 
 @app.local_entrypoint()
-def suite(only: str = "", seeds: str = "", suite_file: str = DEFAULT_SUITE, dry_run: bool = False):
+def suite(only: str = "", seeds: str = "", suite_file: str = DEFAULT_SUITE, dry_run: bool = False, runs: str = ""):
+    """`--runs null_s_f0:0,null_s_f0:2,...` chạy đúng các cặp biến thể:seed này (thay cho --only/--seeds, tránh chạy lại run đã có)."""
     jobs = _jobs(suite_file, only, seeds)
+    if runs:
+        want = {(x.split(":")[0].strip(), int(x.split(":")[1])) for x in runs.split(",") if x.strip()}
+        jobs = [j for j in jobs if (j["variant"], j["seed"]) in want]
+        if len(jobs) != len(want):
+            sys.exit(f"--runs: khớp {len(jobs)}/{len(want)} cặp")
     for j in jobs:
         j["flags"] += ["--skip-if-done"]
     if not jobs:

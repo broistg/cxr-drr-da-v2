@@ -1,7 +1,7 @@
 # Đặc tả thí nghiệm: P1-K1 tiền huấn luyện DRR rồi tinh chỉnh với K nhãn đích (đông đặc, VinDr-PCXR)
 
 Ngày viết: 2026-12-11 (sửa đổi 1 cùng ngày, trước khi viết mã và chạy: xem mục 10)  Người viết: đề xuất cho nhóm  Người duyệt: ___  Trạng thái: nháp (chờ nhóm và TS. Sách duyệt TRƯỚC khi viết mã và chạy)
-Mã dự kiến (CHƯA viết): `--init-ckpt`, `--k-pos`, `--neg-ratio`, `--steps` cho `train_cls.py` nhánh a2; `scripts/diag/k1_probe.py` (L-K, PL-K, B0-K, S-K); `scripts/summarize_k1.py`. Tái dùng `b0.py`, `target_crossfit.split_for_fold`.
+Mã (viết 2026-12-12, mục 9b): `scripts/train_k1.py` (mọi nhánh của một ô, gồm probe L/PL/B0/S), `src/drr_pipeline/k1.py`, `scripts/summarize_k1.py`, `scripts/diag/k1_neardup.py`. Tái dùng `b0.py`, `target_crossfit.split_for_fold`.
 
 ## 1. Câu hỏi
 H1: khi có một ít nhãn đích, khởi tạo bằng mô hình đã học trên DRR (M1) cho AUROC cao hơn khởi tạo ImageNet (tinh chỉnh toàn mạng **và** probe tuyến tính đóng băng), và cao hơn các đường tắt rẻ dùng cùng K nhãn (logistic trên yếu tố ngoài tổn thương; điểm M1 + metadata).
@@ -61,7 +61,7 @@ Bối cảnh (số đã có): M1 N = tất cả trên VinDr-PCXR 0,615, dưới 
 - Kết luận không áp dụng cho việc "DRR một mình đủ" (T1 đã trả lời là không).
 
 ## 7. Kết quả (điền sau khi chạy)
-Checkpoint dùng: ___ (T1 gốc / chạy lại; ghi trước khi thấy số K1). Kiểm gần trùng: ___ / 211 ảnh dương.
+Checkpoint dùng: **T1 gốc** (nhóm chốt 2026-12-12, không chạy lại; ghi trước khi thấy số K1). Kiểm gần trùng (2026-12-12, `outputs/p1_k1/_neardup.md`): **0 / 211 ảnh dương** có cặp r > 0,98 ở fold khác (r lớn nhất 0,975) → theo luật mục 2 không cần cảnh báo rò rỉ. **Giới hạn của phép kiểm (đo 2026-12-12):** dịch một ảnh 8 px (3 %) đã làm r còn ~0,87, nên phép kiểm chỉ bắt bản sao y hệt, không bắt ảnh tái khám của cùng bệnh nhân. Kiểm mô tả bổ sung bằng cosine đặc trưng ImageNet: độ giống lớn nhất của ảnh dương với fold khác (q99 0,968) không cao hơn mức nền của ảnh âm ngẫu nhiên (q99 0,974); xem mắt 16 cặp giống nhất: đều là các trẻ khác nhau (khác tuổi, vóc dáng). Không có bằng chứng rò rỉ, nhưng cũng không loại trừ được; báo cáo ghi như vậy.
 Chưa chạy.
 
 ## 8. Kết luận và quyết định
@@ -73,6 +73,9 @@ Theo mục 5. Nếu "DRR có giá trị khi có K nhãn": báo cáo nêu DRR nh�
 3. Mã: `--init-ckpt` (nạp trọng số, không nạp trạng thái tối ưu), `--k-pos`/`--neg-ratio`/`--steps`; `k1_probe.py`; `summarize_k1.py`; test trên dữ liệu giả; một run thử P-K và T-K trên GPU.
 4. Kiểm gần trùng (CPU).
 5. Chạy 180 run + probe; tổng hợp; điền mục 7–8 và `docs/DECISIONS.md`.
+
+## 9b. Mã (2026-12-12)
+Viết thành script riêng chạy MỘT ô (fold đích, seed) cho mọi nhánh và mọi K trong một tiến trình (nạp ảnh một lần, ghép cặp chắc chắn) thay cho các cờ `--init-ckpt/--k-pos/--neg-ratio/--steps` của `train_cls.py`: `scripts/train_k1.py`, `src/drr_pipeline/k1.py`, `configs/suites/p1_k1.yaml`, `scripts/summarize_k1.py`, `scripts/diag/k1_neardup.py`, `tests/test_k1.py`. Chỉ là tổ chức mã; cấu hình mục 3 và luật mục 5 không đổi. Chi tiết cài đặt cố định trước khi chạy: bộ K nhãn lồng nhau theo K trong mỗi ô (cùng hoán vị, seed cố định theo (k, s)); `val` của `split_for_fold` cố định seed 0 (chỉ dùng cho ngưỡng độ nhạy tại đặc hiệu 90 %); K = tất cả là ~151–153 ảnh dương (không phải ~168: 10 % ảnh có nhãn thuộc `val`); S-K dùng 7 yếu tố B0 + logit M1 (cùng yếu tố với B0-K, để S − B0 tách riêng phần M1). Lệnh: `docs/RUNBOOK_FINAL_RUNS.md` mục 3.
 
 ## 10. Sửa đổi 1 (2026-12-11, trước khi có mã và trước khi chạy)
 So với bản nháp đầu cùng ngày: (1) thêm L-K (probe ImageNet đóng băng; chẩn đoán 2026-12-04 cho probe này 0,733 với nhãn đích cross-fit, nên T-K một mình là đối chứng yếu) và PL-K, R-K mô tả; (2) định nghĩa ô (fold đích, seed) và cách ghép checkpoint, thay câu "12 cặp như T1" (đích có 5 fold, nguồn có 4); (3) 300 bước cố định thay 15 epoch; (4) bỏ điều kiện P-K > 0,688; (5) thêm bước kiểm gần trùng thay cho `patient_id`; (6) phương án khi không còn `best.pt` của T1.

@@ -6,6 +6,8 @@ Cần điểm NIH của CÙNG các run M1 (N tất cả) trên cả hai tập: n
 và người lớn (`eval_nih.py ... --manifest data/processed/nih_adults/manifest.csv --cache data/processed/nih_adults/x256.npz --min-age 18 --max-age 200
 --label "NIH người lớn" --out outputs/nih_adults`). Chỉ dùng run có điểm ở cả hai tập. Không cần GPU và không cần VinDr.
 Quy tắc đọc: docs/specs/P1-T6-age-gap.md mục 5 (age_gap.verdict). Mô tả, không đổi cổng 0,688 của T1.
+Sửa đổi 1 (probe tham chiếu, điều kiện (f)): cần đặc trưng ImageNet của cả hai tập (`scripts/extract_nih_feats.py`, mặc định outputs/nih_feats/resnet18_in_{peds,adults}.npz);
+thiếu thì kết luận không bao giờ là "ủng hộ".
 """
 import argparse
 import sys
@@ -43,6 +45,8 @@ def main():
     ap.add_argument("--adult-dir", type=Path, default=Path("outputs/nih_adults/consolidation"))
     ap.add_argument("--peds-manifest", type=Path, default=Path("data/processed/nih_peds/manifest.csv"))
     ap.add_argument("--adult-manifest", type=Path, default=Path("data/processed/nih_adults/manifest.csv"))
+    ap.add_argument("--probe-feats", type=Path, nargs=2, default=[Path("outputs/nih_feats/resnet18_in_peds.npz"), Path("outputs/nih_feats/resnet18_in_adults.npz")],
+                    help="đặc trưng ImageNet (nhi, người lớn) cho probe tham chiếu (sửa đổi 1)")
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, default=None)
@@ -80,8 +84,20 @@ def main():
         null_ad, null_pe = G._auroc(y[ad], sn[ad], views[ad], "PA"), G._auroc(y[~ad], sn[~ad], views[~ad], "PA")
     else:
         null_ad = null_pe = float("nan")
-    ver = G.verdict(contrast, grad, null_ad)
-    md = G.markdown(table, contrast, grad, ver, len(sc_real), len(sc_null), null_ad, null_pe)
+    probe = None
+    if all(p.exists() for p in a.probe_feats):
+        fd = {}
+        for p in a.probe_feats:
+            z = np.load(p, allow_pickle=False)
+            fd.update(zip(z["names"].tolist(), z["F"]))
+        miss = [n for n in names if n not in fd]
+        if miss:
+            sys.exit(f"thiếu đặc trưng probe cho {len(miss)} ảnh (vd {miss[:3]})")
+        probe = G.probe_delta(rows, np.stack([fd[n] for n in names]))
+    else:
+        print("cảnh báo: chưa có đặc trưng probe (extract_nih_feats.py): điều kiện (f) không đạt, không thể 'ủng hộ'")
+    ver = G.verdict(contrast, grad, null_ad, probe["delta"] if probe else float("nan"))
+    md = G.markdown(table, contrast, grad, ver, len(sc_real), len(sc_null), null_ad, null_pe, probe)
     if not sc_null:
         md += "\nCHƯA có run null N tất cả với điểm ở cả hai tập NIH: điều kiện null chưa đạt, kết luận phải đọc là không đầy đủ.\n"
     print(md)

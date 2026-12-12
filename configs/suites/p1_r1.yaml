@@ -1,0 +1,34 @@
+# P1-R1 (docs/specs/P1-R1-real-adult-source.md): nguồn X-quang người lớn thật (NIH) thay cho DRR; đích VinDr-PCXR mọi ảnh (không dùng nhãn VinDr).
+# 12 R1 (4 fold NIH giữ ra x seed 0-2) + 4 Null-R1 (nhãn xáo, seed 0). Cần data/processed/nih_r1/{manifest.csv, x256.npz} (prep_nih_adults.py --mode r1,
+# fetch_nih_hf.py, rồi `python scripts/qc_nih_images.py --manifest data/processed/nih_r1/manifest.csv` dựng cache + kiểm chất lượng), VinDr (DUA) và NIH nhi x256.npz.
+# Chạy: modal run --detach cloud/modal_suite.py::suite --suite-file configs/suites/p1_r1.yaml   Tổng hợp: python scripts/summarize_r1.py
+name: p1_r1
+description: 'P1-R1: ResNet-18 học trên NIH người lớn (đông đặc), chấm VinDr-PCXR'
+train-script: scripts/train_real_src.py
+defaults:
+  arm: r1
+  sign: consolidation
+  out-dir: outputs/p1_r1
+seeds: [0, 1, 2]
+variants:
+- name: r1_f0
+  args: {val-fold: 0}
+- name: r1_f1
+  args: {val-fold: 1}
+- name: r1_f2
+  args: {val-fold: 2}
+- name: r1_f3
+  args: {val-fold: 3}
+- name: null_r1_f0
+  args: {val-fold: 0, shuffle-labels: true}
+  seeds: [0]
+- name: null_r1_f1
+  args: {val-fold: 1, shuffle-labels: true}
+  seeds: [0]
+- name: null_r1_f2
+  args: {val-fold: 2, shuffle-labels: true}
+  seeds: [0]
+- name: null_r1_f3
+  args: {val-fold: 3, shuffle-labels: true}
+  seeds: [0]
+summary: false
