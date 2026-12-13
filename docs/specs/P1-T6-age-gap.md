@@ -1,6 +1,6 @@
 # Đặc tả thí nghiệm: P1-T6 khoảng cách tuổi của M1 (NIH nhi và người lớn)
 
-Ngày viết: 2026-12-09 (sửa đổi 1 ngày 2026-12-11, trước khi chấm người lớn: mục 0a)  Người viết: đề xuất cho nhóm  Người duyệt: ___  Trạng thái: nháp (chờ nhóm duyệt TRƯỚC khi chấm người lớn)
+Ngày viết: 2026-12-09 (sửa đổi 1 ngày 2026-12-11, trước khi chấm người lớn: mục 0a)  Người viết: đề xuất cho nhóm  Người duyệt: ___ (điền tên và ngày)  Trạng thái: đã duyệt theo EXPERIMENT_DESIGN_OVERVIEW 2026-12-12, chờ ghi tên và ngày; đã chạy 2026-12-13 (mục 7), kết luận: không kết luận
 Mã: `src/drr_pipeline/age_gap.py`, `scripts/prep_nih_adults.py`, `scripts/diag/m1_nih_age.py` (`scripts/diagnose.py m1-nih-age`), `eval_nih.py --min-age/--label`.
 
 ## 0. Tóm tắt để nhóm duyệt (thêm 2026-12-11; không đổi luật mục 5)
@@ -21,7 +21,7 @@ Mã: `src/drr_pipeline/age_gap.py`, `scripts/prep_nih_adults.py`, `scripts/diag/
 1. **Mẫu người lớn loại mọi bệnh nhân có ảnh lúc < 18 tuổi** (1.600 bệnh nhân; 161 người có ảnh ở cả hai phía 18 tuổi). Lý do: CI mục 4 lấy mẫu lại hai nhóm ĐỘC LẬP theo bệnh nhân, nên hai nhóm không được chung bệnh nhân. Cùng quy tắc với R1. Bệnh nhân dương (có ảnh Consolidation ở bất kỳ lần khám nào) không được lấy làm âm.
 2. Mẫu đã tạo và cố định (seed 0): `data/processed/nih_adults/` 2.438 ảnh, 1.596 bệnh nhân; mỗi tầng 18–29/30–44/45–59/≥60 có 100 bệnh nhân dương (50/48/46/46 có ảnh PA) và 300 bệnh nhân âm. Điều kiện (a) (≥ 30 bệnh nhân dương PA mỗi nhóm; nhi có 48) đạt được về số lượng.
 3. Mã probe (mục 0a.1) đã viết: `age_gap.probe_delta`, `scripts/extract_nih_feats.py`; Δ_probe chỉ được tính cùng lúc chấm M1 (`diagnose.py m1-nih-age`), không xem trước.
-4. Checkpoint: máy nhóm không còn `best.pt` của T1, nên dùng bản chạy lại đúng cấu hình (`configs/suites/p1_t1_ckpt_rerun.yaml`, 24 run) trừ khi Đạt gửi bản gốc trước khi chấm. Lệnh: `docs/RUNBOOK_FINAL_RUNS.md` mục 1–2.
+4. Checkpoint (cập nhật 2026-12-13): nhóm chốt dùng 24 `best.pt` GỐC của T1 do Đạt gửi (`outputs/p1_t1`), không chạy lại; bản chạy lại (`configs/suites/p1_t1_ckpt_rerun.yaml`, 24 run) chỉ là phương án dự phòng nếu không nhận đủ. Lệnh: `docs/RUNBOOK_FINAL_RUNS.md` mục 1–2.
 
 ## 1. Câu hỏi
 H1: khoảng cách miền DRR (CT người lớn) -> X-quang nhũ nhi/trẻ em của M1 là do TUỔI. Trên cùng nguồn NIH ChestX-ray14, M1 (huấn luyện chỉ trên DRR) có AUROC đông đặc cao hơn ở người lớn so với trẻ em, và AUROC tăng theo tuổi.

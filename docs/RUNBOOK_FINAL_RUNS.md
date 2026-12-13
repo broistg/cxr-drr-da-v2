@@ -39,17 +39,18 @@ Máy nhóm không còn `best.pt` của T1. Nếu Đạt gửi được 24 `best.
 ```
 Kiểm tái lập (mô tả): AUROC VinDr TB 12 run M1 so với T1 gốc 0,615; null ~0,5.
 
-## 2. T6 (chỉ suy luận; CPU được, ~1 giờ cho 24 run)
+## 2. T6 (chỉ suy luận; CPU được, vài chục phút; dùng best.pt GỐC của T1; ĐÃ CHẠY 2026-12-13, kết quả ở spec T6 mục 7)
 
 ```powershell
-# NHI và NGƯỜI LỚN: thư mục --out RIÊNG (tên run trùng T1 gốc; outputs/nih/consolidation đang chứa điểm của T1 gốc và --all bỏ qua theo tên)
-& $PY scripts/eval_nih.py --sign consolidation --all --out-root outputs/p1_t1_rerun --out outputs/nih_t1rerun
-& $PY scripts/eval_nih.py --sign consolidation --all --out-root outputs/p1_t1_rerun --manifest data/processed/nih_adults/manifest.csv `
-      --cache data/processed/nih_adults/x256.npz --min-age 18 --max-age 200 --label "NIH người lớn" --out outputs/nih_adults_t1rerun
-& $PY scripts/diagnose.py m1-nih-age --out-root outputs/p1_t1_rerun --peds-dir outputs/nih_t1rerun/consolidation `
-      --adult-dir outputs/nih_adults_t1rerun/consolidation --out outputs/p1_t1_rerun/_diag_m1_nih_age.md
+# NHI: chấm lại vào thư mục riêng (outputs/nih_t1; --all bỏ qua run trùng tên ở outputs/nih/consolidation nên cần --out khác)
+& $PY scripts/eval_nih.py --sign consolidation --all --out-root outputs/p1_t1 --out outputs/nih_t1
+# NGƯỜI LỚN: thư mục --out RIÊNG
+& $PY scripts/eval_nih.py --sign consolidation --all --out-root outputs/p1_t1 --manifest data/processed/nih_adults/manifest.csv `
+      --cache data/processed/nih_adults/x256.npz --min-age 18 --max-age 200 --label "NIH người lớn" --out outputs/nih_adults
+& $PY scripts/diagnose.py m1-nih-age --out-root outputs/p1_t1 --peds-dir outputs/nih_t1/consolidation `
+      --adult-dir outputs/nih_adults/consolidation --out outputs/p1_t1/_diag_m1_nih_age.md
 ```
-Kết luận đọc theo spec mục 5 + (f). Điền spec mục 7.
+Chỉ dùng bản chạy lại (`outputs/p1_t1_rerun`, mục 1 dự phòng) nếu không nhận đủ 24 `best.pt` gốc; khi đó đổi `--out-root` và thư mục `--out` thành `..._t1rerun`. Kết luận đọc theo spec mục 5 + (f). Điền spec mục 7.
 
 ## 3. K1 (Modal; 15 ô, ~5 phút/ô trên L4)
 
@@ -61,7 +62,7 @@ Kết luận đọc theo spec mục 5 + (f). Điền spec mục 7.
 & $M volume get cxr-drr-outputs p1_k1 outputs/
 & $PY scripts/summarize_k1.py --root outputs/p1_k1                                                     # cần outputs/p1_k1/_neardup.md (đã có)
 ```
-`init-root` trong suite là `outputs/p1_t1_rerun` (trên Volume, do bước 1 ghi). Train_k1 kiểm loại checkpoint (a0, N tất cả, nhãn xáo đúng) và dừng nếu sai.
+`init-root` trong suite là `outputs/p1_t1` (24 `best.pt` GỐC, phải có trên Volume: `modal volume put cxr-drr-outputs outputs/p1_t1 p1_t1`, mục 1). Chỉ đổi thành `outputs/p1_t1_rerun` nếu dùng bản chạy lại (dự phòng). Train_k1 kiểm loại checkpoint (a0, N tất cả, nhãn xáo đúng) và dừng nếu sai.
 
 ## 4. R1 (Modal; 16 run, ~10 phút/run)
 

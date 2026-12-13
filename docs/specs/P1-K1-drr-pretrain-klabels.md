@@ -1,6 +1,6 @@
 # Đặc tả thí nghiệm: P1-K1 tiền huấn luyện DRR rồi tinh chỉnh với K nhãn đích (đông đặc, VinDr-PCXR)
 
-Ngày viết: 2026-12-11 (sửa đổi 1 cùng ngày, trước khi viết mã và chạy: xem mục 10)  Người viết: đề xuất cho nhóm  Người duyệt: ___  Trạng thái: nháp (chờ nhóm và TS. Sách duyệt TRƯỚC khi viết mã và chạy)
+Ngày viết: 2026-12-11 (sửa đổi 1 cùng ngày, trước khi viết mã và chạy: xem mục 10)  Người viết: đề xuất cho nhóm  Người duyệt: ___ (điền tên và ngày; TS. Sách duyệt: ___)  Trạng thái: đã duyệt theo EXPERIMENT_DESIGN_OVERVIEW 2026-12-12, chờ ghi tên và ngày; mã đã viết, chưa chạy
 Mã (viết 2026-12-12, mục 9b): `scripts/train_k1.py` (mọi nhánh của một ô, gồm probe L/PL/B0/S), `src/drr_pipeline/k1.py`, `scripts/summarize_k1.py`, `scripts/diag/k1_neardup.py`. Tái dùng `b0.py`, `target_crossfit.split_for_fold`.
 
 ## 1. Câu hỏi

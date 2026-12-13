@@ -1,6 +1,6 @@
 # Đặc tả thí nghiệm: P1-R1 nguồn X-quang người lớn thật (NIH) so với nguồn DRR, đông đặc, đích VinDr-PCXR
 
-Ngày viết: 2026-12-11  Người viết: đề xuất cho nhóm  Người duyệt: ___  Trạng thái: nháp (chờ nhóm duyệt TRƯỚC khi huấn luyện)
+Ngày viết: 2026-12-11  Người viết: đề xuất cho nhóm  Người duyệt: ___ (điền tên và ngày)  Trạng thái: đã duyệt theo EXPERIMENT_DESIGN_OVERVIEW 2026-12-12, chờ ghi tên và ngày; **sửa đổi 1 (mục 10) phải có trước khi chạy**
 Mã (viết 2026-12-12): `scripts/prep_nih_adults.py --mode r1`, `scripts/fetch_nih_hf.py`, `scripts/qc_nih_images.py`, `scripts/train_real_src.py`, `configs/suites/p1_r1.yaml`, `scripts/summarize_r1.py`. Tái dùng `Net`, bộ đọc ảnh VinDr (`load_png_split`), `eval_nih.py`.
 
 ## 1. Câu hỏi
@@ -61,3 +61,8 @@ Theo mục 5. Ghi vào `docs/DECISIONS.md` và đặt cạnh T1, T6 trong báo c
 2. Mã chọn mẫu + tải ảnh (`fetch_nih_images.py --manifest ... --all`), kiểm số bệnh nhân/ảnh khớp mục 2.
 3. `train_real_src.py` + test trên dữ liệu giả; một run thử.
 4. 16 run; chấm VinDr trên máy có DUA; tổng hợp; điền mục 7–8.
+
+## 10. Sửa đổi 1 (2026-12-13, TRƯỚC khi chạy bất kỳ run R1 nào; chưa ai thấy số R1)
+**Lý do.** `docs/DATA_CHECK_FINAL_RUNS.md` mục 1 và 5: logistic chỉ trên [tuổi, tuổi², giới, AP] đã cho AUROC **0,706** trên nguồn R1 (cross-fit 4 fold; chỉ PA **0,570**). Điều kiện đọc ở mục 5 ("AUROC giữ ra ≥ 0,70") vì vậy đạt được mà không cần nhìn tổn thương (nguồn lệch tư thế: dương AP 52 % so với âm AP 16 %). Hai số trên đo từ nhãn và metadata của mẫu, không từ đầu ra của R1.
+**Thay đổi (chỉ điều kiện đọc ở mục 5).** "AUROC trên fold NIH người lớn giữ ra của R1 ≥ 0,70" → "**AUROC giữ ra chỉ ảnh PA** (trung bình 12 run R1; `heldout_auroc_PA` trong `metrics.json`) **≥ 0,70**". Giữ nguyên: Null-R1 trên VinDr ≤ 0,60, luật Q1 (±0,03), Q2 (0,688), cách đọc chung. Mục 4 báo thêm (mô tả): AUROC giữ ra toàn bộ và hai mốc metadata (0,706; PA 0,570). Mã: `summarize_r1.py` dùng AUROC giữ ra chỉ PA cho điều kiện đọc.
+**Giới hạn.** (i) Chọn checkpoint và dừng sớm vẫn theo AUROC giữ ra toàn bộ (cấu hình huấn luyện ở mục 3 không đổi, để không đổi run sau khi viết luật); chọn theo toàn bộ có thể ưu tiên epoch học tư thế. (ii) Tập giữ ra chỉ PA nhỏ hơn: AUROC PA dao động hơn. (iii) Nếu AUROC PA < 0,70 thì kết quả là "không đọc (điều kiện đọc không đạt)", một kết quả hợp lệ và phải ghi như vậy; không hạ ngưỡng sau khi thấy số.

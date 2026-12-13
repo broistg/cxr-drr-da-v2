@@ -103,7 +103,7 @@ def main():
     src = np.array([r["m"]["heldout_auroc"] for r in real])
     src_pa = np.array([r["m"]["heldout_auroc_PA"] for r in real])
     null_mean = float(au(SN).mean()) if SN is not None else float("nan")
-    q1, q2, comb = verdict(b["point"], b["lo"], b["hi"], aR.mean(), src.mean(), null_mean)
+    q1, q2, comb = verdict(b["point"], b["lo"], b["hi"], aR.mean(), src_pa.mean(), null_mean)      # sửa đổi 1 (2026-12-13): điều kiện đọc theo AUROC giữ ra chỉ PA
     complete = len(real) == 12 and len(null) == 4 and len(m1) == 12
     meta_all, meta_pa = source_meta_baseline(a.manifest, a.sign) if a.manifest.exists() else (float("nan"), float("nan"))
 
@@ -116,7 +116,7 @@ def main():
             ms = [json.loads((Path(r["dir"]) / "metrics.json").read_text(encoding="utf8"))["test"] for r in rs]
             L.append(f"| {nm} | {A.mean():.3f} ± {np.std(A, ddof=1) if len(A) > 1 else float('nan'):.3f} | {np.mean([m['average_precision'] for m in ms]):.3f} | "
                      f"{np.mean([m['sensitivity_at_that_threshold'] for m in ms]):.3f} |")
-    L += ["", f"- Điều kiện đọc: AUROC NIH người lớn giữ ra (R1, TB) **{src.mean():.3f}** (cần ≥ 0,70; chỉ PA {src_pa.mean():.3f}); "
+    L += ["", f"- Điều kiện đọc (sửa đổi 1): AUROC NIH người lớn giữ ra **chỉ PA** (R1, TB) **{src_pa.mean():.3f}** (cần ≥ 0,70; toàn bộ {src.mean():.3f}, mô tả); "
           f"Null-R1 trên VinDr **{f3(null_mean)}** (cần ≤ 0,60).",
           f"- Mốc mô tả: logistic [tuổi, tuổi², giới, AP] ngoài-fold trên nguồn NIH: AUROC {f3(meta_all)} (chỉ PA {f3(meta_pa)}). "
           "Nếu AUROC giữ ra của R1 gần mốc này thì R1 học chủ yếu tư thế/bệnh cảnh, không phải tổn thương.",

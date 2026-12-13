@@ -50,6 +50,7 @@ Mẫu đã tạo và cố định (seed 0): T6 `data/processed/nih_adults/` 2.43
 3.327 ảnh đông đặc dương/âm, 115 bn dương (48 có PA). Cache `x256.npz` (ngày 2026-12-08) khớp đúng danh sách, không bị dựng lại. Chung bệnh viện, máy và cách rút nhãn với nguồn R1, nên số R1 trên NIH nhi chỉ là mô tả (spec R1 mục 6).
 
 ## 4. Checkpoint và nguồn DRR
+- **Cập nhật 2026-12-13:** nhóm chốt dùng 24 `best.pt` GỐC của T1 (Đạt gửi); không chạy lại. Dòng dưới là tình trạng lúc kiểm (12/12), giữ làm phương án dự phòng.
 - **Không còn `best.pt` của T1** trên máy nhóm (chỉ `metrics.json`, `predictions_test.csv`). T6 và K1 cần chúng → chạy lại 24 run đúng cấu hình T1 (`configs/suites/p1_t1_ckpt_rerun.yaml`, ~8 giờ L4) hoặc xin Đạt bản gốc. R1 không cần (so với điểm có sẵn của T1).
 - Volume Modal `cxr-drr-data` còn DRR đông đặc + VinDr (đã kiểm `modal volume ls`); thiếu `processed/nih_peds`, `processed/nih_r1` → `volume put` theo runbook.
 - Ghi chú về T1 gốc: run `f0_s0` (M1 N = tất cả) chạy 60 epoch không có dừng sớm, 11 run còn lại patience 20. Bản chạy lại dùng patience 20 cho cả 12 (đúng suite T1).
