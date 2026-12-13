@@ -90,3 +90,10 @@ Hạn chế đã biết: 73% ảnh nhi từ 10 tuổi trở lên, gần như kh�
 - Ý nghĩa: với đông đặc trên VinDr-PCXR, DRR không thay được dữ liệu thật công khai sẵn có và cả hai đều chưa vượt B0; giá trị của DRR cần được kiểm bằng K1 (khi có K nhãn đích) và bằng nhãn vị trí, không bằng vai trò "nguồn thay thế". Không so cùng cỡ mẫu; nhãn NIH do máy rút.
 - Việc mở: điền `best_epoch` của 12 run (kiểm chọn checkpoint không thiên về tư thế); ghi tên và ngày người duyệt spec R1; xoá Volume VinDr khi xong K1 nếu dùng Modal, ghi `docs/ACCESS_REGISTER.md`.
 
+## D68. Kết quả P1-K1: tiền huấn luyện DRR rồi tinh chỉnh với K nhãn đích (2026-12-13; ghi nhận theo quy tắc đăng ký, nhóm chưa duyệt hướng tiếp)
+**Số liệu và cách đọc: `docs/specs/P1-K1-drr-pretrain-klabels.md` mục 7–8.** 15 ô (5 fold đích × 3 seed), K chính = 20; khởi tạo bằng T1 gốc.
+- **DRR có giá trị khi có K nhãn** (đạt cả (a), (a'), (b), (c), (d)). K = 20: P-K 0,755 so với T-K (ImageNet) 0,687, Δ +0,068 [+0,048; +0,088], 15/15 ô và 5/5 fold dương; so với N-K (DRR nhãn xáo) +0,085; so với B0-K +0,145; so với S-K +0,096.
+- Giá trị giảm khi K tăng (Δ so với T-K: +0,081, +0,068, +0,047, +0,034 ở K = 10, 20, 40, tất cả). Mô tả.
+- **Giới hạn:** chưa có đối chứng khởi tạo từ nguồn thật (R1, 0,684 zero-shot > M1 0,615); không nói DRR hơn dữ liệu thật. Thiếu `patient_id`; mức tuyệt đối có thể cao hơn thực. Đặt cạnh T1 (âm), R1 (thật hơn DRR zero-shot), K1 (DRR hữu ích khi có nhãn đích).
+- Việc mở: spec P1-K2 (khởi tạo từ R1 + K nhãn, nháp), cần nhóm duyệt TRƯỚC khi viết mã và chạy; ghi tên và ngày người duyệt K1.
+

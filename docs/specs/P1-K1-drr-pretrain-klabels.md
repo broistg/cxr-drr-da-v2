@@ -62,10 +62,47 @@ Bối cảnh (số đã có): M1 N = tất cả trên VinDr-PCXR 0,615, dưới 
 
 ## 7. Kết quả (điền sau khi chạy)
 Checkpoint dùng: **T1 gốc** (nhóm chốt 2026-12-12, không chạy lại; ghi trước khi thấy số K1). Kiểm gần trùng (2026-12-12, `outputs/p1_k1/_neardup.md`): **0 / 211 ảnh dương** có cặp r > 0,98 ở fold khác (r lớn nhất 0,975) → theo luật mục 2 không cần cảnh báo rò rỉ. **Giới hạn của phép kiểm (đo 2026-12-12):** dịch một ảnh 8 px (3 %) đã làm r còn ~0,87, nên phép kiểm chỉ bắt bản sao y hệt, không bắt ảnh tái khám của cùng bệnh nhân. Kiểm mô tả bổ sung bằng cosine đặc trưng ImageNet: độ giống lớn nhất của ảnh dương với fold khác (q99 0,968) không cao hơn mức nền của ảnh âm ngẫu nhiên (q99 0,974); xem mắt 16 cặp giống nhất: đều là các trẻ khác nhau (khác tuổi, vóc dáng). Không có bằng chứng rò rỉ, nhưng cũng không loại trừ được; báo cáo ghi như vậy.
-Chưa chạy.
+Chạy 2026-12-13 (15 ô; báo cáo đầy đủ `outputs/p1_k1/_summary_k1.md`). Cấu hình đúng mục 3 và 9b, không đổi gì sau khi thấy số. Mỗi ô chấm khoảng 1.250 ảnh của fold đích (khoảng 42 dương). CI 95% bootstrap theo ảnh chấm (1.000 lần). Ghi chú: cảnh báo PyTorch "lr_scheduler.step() before optimizer.step()" ở `k1.py` dòng 150 là hành vi bình thường của AMP khi bước đầu bị `GradScaler` bỏ qua; không đổi tính toán.
+
+**AUROC theo nhánh và K (TB 15 ô ± SD giữa ô)**
+
+| nhánh | K = 10 | K = 20 | K = 40 | K = tất cả |
+|---|---|---|---|---|
+| P-K (M1 → tinh chỉnh) | 0,733 ± 0,034 | 0,755 ± 0,036 | 0,776 ± 0,035 | 0,823 ± 0,023 |
+| N-K (null → tinh chỉnh) | 0,633 ± 0,051 | 0,670 ± 0,055 | 0,718 ± 0,048 | 0,780 ± 0,033 |
+| T-K (ImageNet → tinh chỉnh) | 0,652 ± 0,030 | 0,687 ± 0,037 | 0,728 ± 0,044 | 0,789 ± 0,026 |
+| L-K (ImageNet đóng băng + logistic) | 0,592 ± 0,040 | 0,603 ± 0,045 | 0,623 ± 0,052 | 0,673 ± 0,046 |
+| PL-K (M1 đóng băng + logistic, mô tả) | 0,646 ± 0,044 | 0,662 ± 0,055 | 0,676 ± 0,056 | 0,669 ± 0,038 |
+| B0-K (7 yếu tố B0) | 0,579 ± 0,063 | 0,610 ± 0,056 | 0,629 ± 0,058 | 0,647 ± 0,044 |
+| S-K (logit M1 + B0) | 0,619 ± 0,047 | 0,660 ± 0,051 | 0,674 ± 0,052 | 0,689 ± 0,046 |
+| M1_init / NULL_init (chưa tinh chỉnh, mô tả) | 0,629 ± 0,081 / 0,515 ± 0,076 | | | |
+
+Kiểm nhất quán: B0-K ở K = tất cả 0,647 = B0 cross-fit đã có; NULL_init 0,515 gần null T1 0,517; M1_init 0,629 gần M1 T1 0,615.
+
+**Phép so ở K = 20 (Δ = P-K − X-K, ghép cặp theo ô)**
+
+| X | Δ TB [CI95] | SD giữa ô | fold Δ ≥ +0,03 | ô Δ > 0 |
+|---|---|---|---|---|
+| T-K | +0,068 [+0,048; +0,088] | 0,028 | 5/5 | 15/15 |
+| L-K | +0,152 [+0,123; +0,181] | 0,041 | 5/5 | 15/15 |
+| N-K | +0,085 [+0,062; +0,108] | 0,059 | 5/5 | 15/15 |
+| B0-K | +0,145 [+0,111; +0,182] | 0,070 | 5/5 | 15/15 |
+| S-K | +0,096 [+0,067; +0,128] | 0,060 | 5/5 | 15/15 |
+
+Điều kiện mục 5: (a), (a'), (b), (c), (d) đều đạt. Điều kiện đọc: T-K ở K = tất cả 0,789 và L-K 0,673 (không rơi vào "không đọc"); loss P-K/T-K giảm ở 120/120 run.
+
+**Mô tả (không dùng để kết luận).** Đường cong P-K − T-K: K = 10 +0,081 [+0,058; +0,102] (4/5 fold); 20 +0,068 (5/5); 40 +0,047 [+0,027; +0,068] (4/5); tất cả +0,034 [+0,015; +0,055] (3/5). Tầng MONOCHROME1 (K = 20): P-K 0,738, N-K 0,649, T-K 0,665, L-K 0,589, PL-K 0,647, B0-K 0,584, S-K 0,634. NIH nhi (K = 20, trọng số tư thế / PA): M1_init 0,641 / 0,705, P_20 0,686 / 0,748, T_20 0,632 / 0,639. Kiểm gần trùng: 0/211 (đã ghi ở trên).
 
 ## 8. Kết luận và quyết định
-Theo mục 5. Nếu "DRR có giá trị khi có K nhãn": báo cáo nêu DRR như nguồn tiền huấn luyện cho chế độ ít nhãn. Nếu không: kết thúc nhánh DRR cho đông đặc; báo cáo tập trung vào kết quả âm có kiểm soát và phân tích M1 + metadata (ghi là sau khi thấy số).
+Theo mục 5 (đã chạy): **DRR có giá trị khi có K nhãn đích** (K = 20), so với khởi tạo ImageNet (tinh chỉnh và probe), so với DRR nhãn xáo (N-K, loại giải thích "bất kỳ tiền huấn luyện trên ảnh DRR"), và so với đường tắt rẻ (B0-K, S-K). Báo cáo nêu DRR như nguồn tiền huấn luyện cho chế độ ít nhãn.
+
+Giới hạn khi phát biểu:
+1. **Không so với dữ liệu thật.** K1 không có nhánh khởi tạo từ nguồn X-quang thật; R1 (D67) cho thấy nguồn người lớn thật zero-shot tốt hơn M1 (0,684 so với 0,615). Chỉ được nói "DRR tốt hơn ImageNet và hơn DRR nhãn xáo", không nói "DRR đáng giá hơn dữ liệu thật". Phép kiểm này là spec P1-K2 (nháp).
+2. **Không so mức tuyệt đối với cổng 0,688** (đã bỏ ở mục 10: khác K và số ca dương).
+3. **Giá trị giảm khi K tăng** (Δ +0,081 → +0,034); lợi ích lớn nhất khi nhãn đích khan hiếm.
+4. CI theo ảnh; 15 ô là 5 fold × 3 seed (không độc lập): mức đáng tin hơn là 5/5 fold dương và SD giữa ô (0,028) nhỏ hơn Δ (+0,068). Mức tuyệt đối có thể cao hơn thực do thiếu `patient_id` (kiểm gần trùng chỉ bắt bản sao y hệt); ảnh hưởng chủ yếu lên mọi nhánh tinh chỉnh như nhau, nhưng không loại được hoàn toàn.
+5. Nhãn đích một bác sĩ; mọi mục "mô tả" không dùng để kết luận.
+Ghi vào `docs/DECISIONS.md` (D68).
 
 ## 9. Việc trước khi chạy (thứ tự)
 1. Nhóm và TS. Sách duyệt (K chính, nhánh, ngưỡng); ghi tên và ngày ở dòng đầu.
