@@ -57,8 +57,25 @@ Chính: AUROC chỉ PA của điểm TB theo run, Δ = người lớn − nhi; C
 - Số phép so sánh: một đối chiếu chính, một gradient; các tầng khác chỉ mô tả.
 
 ## 7. Kết quả (điền sau khi chạy)
-Checkpoint dùng: **T1 gốc** (nhóm chốt 2026-12-12, không chạy lại; ghi trước khi chấm người lớn). Kiểm tái lập: AUROC VinDr TB 12 M1 chạy lại = ___ (T1 gốc 0,615).
-Chưa chạy.
+Checkpoint dùng: **T1 gốc** (nhóm chốt 2026-12-12, không chạy lại; ghi trước khi chấm người lớn). Không có bản chạy lại.
+Chạy ngày 2026-12-13 (CPU, chỉ suy luận). Báo cáo đầy đủ: `outputs/p1_t1/_diag_m1_nih_age.md`.
+- Kiểm checkpoint: `metrics.json` của 24 run trùng T1 gốc; chấm lại NIH nhi lệch tối đa 0,0004 so với kết quả đã có (24/24 run), kiểm trước khi chấm người lớn. Điểm nhi chấm lại ở `outputs/nih_t1` (thư mục `outputs/nih/consolidation` không có `_predictions.csv`), người lớn ở `outputs/nih_adults`.
+- Đối chiếu chính (PA, điểm TB 12 run): người lớn 0,815, nhi 0,746; Δ = +0,070, CI 95% [−0,013; +0,157]. Bệnh nhân dương PA: 190 và 48.
+- Δ theo từng run (mô tả): TB +0,080, SD 0,032, 12/12 dương.
+- Gradient: ρ = 0,200 qua 5 tầng (<18: 0,746; 18–29: 0,822; 30–44: 0,868; 45–59: 0,779; ≥ 60: 0,799).
+- Null (PA): người lớn 0,571, nhi 0,486.
+- Probe: người lớn 0,686, nhi 0,673; Δ_probe = +0,013; Δ_M1 − Δ_probe = +0,057 (ước lượng điểm, không có CI).
+
+| Điều kiện mục 5 | Kết quả |
+|---|---|
+| (a) ≥ 30 bệnh nhân dương PA mỗi nhóm | đạt |
+| (b) Δ ≥ +0,05 | đạt |
+| (c) cận dưới CI > 0 | **không đạt** (−0,013) |
+| (d) null người lớn PA ≤ 0,60 | đạt |
+| (e) Spearman ≥ 0,6 | **không đạt** (0,200) |
+| (f) Δ_M1 − Δ_probe > 0 | đạt |
 
 ## 8. Kết luận và quyết định
-Theo mục 5. Nếu H1 được ủng hộ, kết quả âm của T1 giải thích được bằng tuổi và hướng tiếp theo là nguồn CT nhi hoặc đích người lớn; nếu không, nghi ngờ chuyển sang DRR/nhãn nguồn.
+**Không kết luận** (mục 5): H1 thiếu (c) và (e); cận trên CI +0,157 nên cũng không thuộc "không ủng hộ". Không thêm run, không đổi ngưỡng, không đổi cổng 0,688 của T1.
+
+Luật đọc đã đăng ký: Theo mục 5. Nếu H1 được ủng hộ, kết quả âm của T1 giải thích được bằng tuổi và hướng tiếp theo là nguồn CT nhi hoặc đích người lớn; nếu không, nghi ngờ chuyển sang DRR/nhãn nguồn.
