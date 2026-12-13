@@ -77,6 +77,9 @@ def main():
                          "ảnh ngoài fold. Cần --sign (box_classes), --select source_val và --annotations-train/test.")
     ap.add_argument("--target-fold", type=lambda v: v if v == "all" else int(v), default=0,
                     help="fold đích được chấm khi có --crossfit; 'all' = chấm mọi ảnh đích (chỉ nhánh a0, không dùng nhãn/ảnh đích: M1, null)")
+    ap.add_argument("--nih-target", type=Path, default=None,
+                    help="P1-M5A: manifest NIH người lớn (x256.npz cùng thư mục). Đích = NIH thay cho VinDr-PCXR: chấm fold --target-fold, thích nghi không nhãn trên "
+                         "ảnh ngoài fold; 'all' chỉ cho nhánh a0. Không đọc VinDr. Cần --sign, --select source_val; ghi thêm predictions_test_last.csv (epoch cuối)")
     ap.add_argument("--annotations-train", type=Path, default=ROOT / "data/raw/vindr-pcxr/annotations_train.csv")
     ap.add_argument("--annotations-test", type=Path, default=ROOT / "data/raw/vindr-pcxr/annotations_test.csv")
     ap.add_argument("--drr-config", type=Path, default=ROOT / "configs/drr.yaml")
@@ -101,6 +104,10 @@ def main():
     min_pct = T.min_pct_from(cfg, a.min_pct)
     if a.crossfit:
         assert a.sign and a.select == "source_val", "--crossfit cần --sign và --select source_val (không chọn checkpoint bằng nhãn đích)"
+    if a.nih_target:
+        assert a.sign and a.select == "source_val" and a.arm in ("a0", "a1") and not a.crossfit, "--nih-target cần --sign, --select source_val, nhánh a0/a1, không --crossfit"
+        assert not (a.seed_labels or a.seed_supervised), "--nih-target không hỗ trợ nhãn đích (--seed-labels/--seed-supervised)"
+        assert a.target_fold != "all" or (a.arm == "a0" and not a.adabn and a.pixel_adapt == "none"), "--target-fold all chỉ cho nhánh a0 không dùng ảnh đích"
     if a.pixel_adapt != "none" or a.drr_blur > 0 or a.drr_noise > 0:
         assert a.arm in ("a0", "a1"), "--pixel-adapt / --drr-blur / --drr-noise đổi nguồn DRR: chỉ nhánh a0 / a1"
     run = CE.run_name(a)
@@ -134,9 +141,14 @@ def main():
     src_val = (T.SourceDRR if a.no_img_cache else make_source)(a.drr_out, a.profile, a.views, val_cases, eval_mode=True, case_roles=case_roles, **mk)
     print(f"source validation (fold {a.val_fold}: {val_cases}): {len(src_val)} images, {int(src_val.labels().sum())} positive,"
           f" {src_val.dropped} positive poses dropped by the rule")
-    rows = TD.read_manifest(a.vindr_dir)
+    nih = None
+    rows = [] if a.nih_target else TD.read_manifest(a.vindr_dir)
     by = lambda sp: TD.rows_of(rows, sp)
-    if a.crossfit:
+    if a.nih_target:
+        from drr_pipeline import nih_target as NT
+        nih = NT.load(a.nih_target, a.sign, a.target_fold, a.seed)
+        print(f"đích NIH fold {a.target_fold}: chấm {len(nih['ids'])} ảnh ({int(nih['y_eval'].sum())} dương), pool không nhãn {len(nih['x_pool'])}, val(log) {len(nih['x_val'])}")
+    elif a.crossfit:
         from drr_pipeline import sign_labels as SL
         from drr_pipeline import signs as SG
         from drr_pipeline import target_crossfit as TC
@@ -154,8 +166,11 @@ def main():
         print(f"cross-fit đích fold {a.target_fold}: chấm {len(test_rows)} ảnh, pool không nhãn {len(pool_rows)}, val(log) {len(val_rows)}")
     else:
         val_rows, test_rows, tr_rows, pool_rows, test_roles = by("target_val"), by("test"), by("train_target"), by("train_target"), TEST_ROLES
-    xv, yv, _, _ = load_png_split(a.vindr_dir, val_rows, MAIN)
-    xt, yt, idt, rolet = load_png_split(a.vindr_dir, test_rows, test_roles)
+    if nih:
+        xv, yv, xt, yt, idt, rolet = (nih[k] for k in ("x_val", "y_val", "x_eval", "y_eval", "ids", "roles"))
+    else:
+        xv, yv, _, _ = load_png_split(a.vindr_dir, val_rows, MAIN)
+        xt, yt, idt, rolet = load_png_split(a.vindr_dir, test_rows, test_roles)
     d = CT.Data(arm=a.arm, n_tr=0, ytr=None, src_val=src_val, xv=xv, yv=yv)
     if a.arm in ("a0", "a1"):
         d.src_tr = (T.SourceDRR if a.no_img_cache else make_source)(a.drr_out, a.profile, a.views, train_cases, case_roles=case_roles, **mk)
@@ -167,7 +182,10 @@ def main():
         print(f"VinDr train_target: {d.n_tr} images, {int(d.ytr.sum())} positive")
     if a.arm == "a1" or a.pixel_adapt != "none" or a.adabn:
         # pool đích không nhãn: mọi vai trò của train_target; nhãn KHÔNG dùng (trừ --seed-labels)
-        d.xpool, d.ypool, _, _ = load_png_split(a.vindr_dir, pool_rows, ALL_ROLES)
+        if nih:
+            d.xpool = nih["x_pool"]                     # nhãn pool không được nạp
+        else:
+            d.xpool, d.ypool, _, _ = load_png_split(a.vindr_dir, pool_rows, ALL_ROLES)
         print(f"pool đích không nhãn: {len(d.xpool)} ảnh")
     if a.seed_labels or a.seed_supervised:
         CT.make_seed_labels(d, a)
@@ -192,7 +210,7 @@ def main():
     CT.save_atomic(best_state, out / "best.pt")
     CT.save_atomic(last_state, out / "last.pt")
     test_best, st = evaluate(best_state, a.adabn)
-    test_last, _ = evaluate(last_state, a.adabn)
+    test_last, st_last = evaluate(last_state, a.adabn)
     extra = {}
     if a.adabn:
         extra = {"test_no_adabn": evaluate(best_state)[0], "test_last_epoch_no_adabn": evaluate(last_state)[0]}
@@ -200,6 +218,8 @@ def main():
            "epochs": epochs, "epochs_run": len(hist), "min_pct": min_pct, "best_epoch": be["epoch"], "select": a.select,
            "source_val_auroc": be["source_val_auroc"], "target_val_auroc": be["target_val_auroc"],
            "test": test_best, "test_last_epoch": test_last, **extra, "history": hist}
+    if nih:                                             # ghi trước metrics.json: run có metrics.json thì chắc chắn đủ tệp
+        CE.write_predictions(out / "predictions_test_last.csv", idt, rolet, yt, st_last)
     CE.write_outputs(out, res, idt, rolet, yt, st)
     ckpt.unlink(missing_ok=True)
     t, lo, hi = test_best, *test_best["auroc_ci95"]

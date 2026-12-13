@@ -116,3 +116,5 @@ Tệp này khôi phục từ thẻ `p1-lmmd-prereg` (thẻ không nằm trên nh
 **Không làm trong cả hai phương án:** M5c, null M5, `--pairing full`, γ khác 1.
 
 Quyết định: ___ (A / B)  Người quyết: ___  Ngày: ___. Ghi vào `docs/DECISIONS.md`. Nhớ xoá Volume Modal có ảnh VinDr sau khi xong (sau khi xong mọi thí nghiệm cần VinDr trên Modal, kể cả K1 nếu K1 chạy ở đó) và ghi ngày vào `docs/ACCESS_REGISTER.md`.
+
+**Cập nhật 2026-12-13:** thích nghi miền trên cặp người lớn → người lớn (đích NIH) được viết thành spec riêng `docs/specs/P1-M5A-lmmd-adult.md`. Spec này (đích VinDr-PCXR) không đổi và chưa chạy.

@@ -31,6 +31,7 @@ Khung chung (`PROTOCOL.md`, `PLAN_PHASE1.md`):
 | **M2 (FDA)** | FDA β = 0,05 có hơn M1? | 80 run | Spec nháp, chưa chạy | Cổng M1 > 0,688 trượt → không chạy |
 | **M4 (AdaBN)** | Cập nhật thống kê BN trên pool đích | 80 run | Spec nháp, chưa chạy | Cổng trượt. Thăm dò **[sau]** trên 20 checkpoint `m1_vis`: 0,603 → 0,655, Δ +0,052 [+0,035; +0,069], 17/20 dương, chủ yếu giảm phương sai; chưa có null |
 | **M5, M5c (LMMD)** | LMMD có giúp, và phần tăng đến từ LMMD hay từ BN? | 75 run (30 / 45 / 75 theo bước) | Spec duyệt 12/04, thẻ `p1-lmmd-prereg`, hạ tầng Modal xong; **chưa chạy** | Xem mục 4.3 |
+| **M5A (LMMD, đích người lớn)** | LMMD có giúp khi nguồn DRR và đích X-quang đều là người lớn (NIH)? | 57 run (12 / 27 / 57 theo bước) | Spec viết 12/13, chờ duyệt; mã xong, **chưa chạy GPU** | Bổ sung sau khi thấy T6; spec `P1-M5A-lmmd-adult.md` |
 | **T6** (đề xuất, Đạt) | Khoảng cách miền do tuổi? M1 trên NIH người lớn so với nhi | Chỉ suy luận (+ 24 run chạy lại checkpoint T1) | Duyệt; mã + dữ liệu xong 12/12 (sửa đổi 2) | Chờ checkpoint. `RUNBOOK_FINAL_RUNS.md` |
 | **K1** (đề xuất, Đạt) | DRR có giá trị như tiền huấn luyện khi có K nhãn đích? | 15 ô × 12 tinh chỉnh 300 bước + probe | Duyệt; mã xong 12/12, kiểm gần trùng 0/211 | Chờ checkpoint. `RUNBOOK_FINAL_RUNS.md` |
 | **R1** (đề xuất mới 12/11) | Nguồn X-quang người lớn thật (NIH) so với nguồn DRR, đích VinDr | 16 run (~3 giờ GPU) | Duyệt; mã + dữ liệu (8.092 ảnh) xong 12/12 | Sẵn sàng chạy. `RUNBOOK_FINAL_RUNS.md` |

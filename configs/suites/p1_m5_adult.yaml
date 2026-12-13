@@ -1,0 +1,38 @@
+# P1-M5A (docs/specs/P1-M5A-lmmd-adult.md): LMMD DRR người lớn -> X-quang thật người lớn (NIH), đông đặc. 57 run, chạy theo bước (spec mục 4):
+#   bước 1: m1_f0..3 (12)   bước 2: m5_t0..4 (15)   bước 3: m5c_t0..4 + null_m5_t0..4 (30)
+# 30 epoch cố định, KHÔNG dừng sớm; kết quả chính đọc ở epoch cuối (predictions_test_last.csv). Fold CT nguồn giữ ra = fold đích mod 4.
+# Không cần VinDr-PCXR. Cần: source_splits/consolidation_Rm.yaml, drr/consolidation (imgcache hoặc cache), nih_adults/{manifest.csv, x256.npz}.
+name: p1_m5_adult
+description: 'P1-M5A: M1, M5 (LMMD), M5c (gamma 0), null M5 trên NIH người lớn'
+defaults:
+  sign: consolidation
+  profile: moderate
+  views: [ap]
+  select: source_val
+  epochs: 30
+  splits: data/processed/source_splits/consolidation_Rm.yaml
+  drr-out: data/processed/drr/consolidation
+  nih-target: data/processed/nih_adults/manifest.csv
+  out-dir: outputs/p1_m5_adult
+seeds: [0, 1, 2]
+variants:
+- {name: m1_f0, args: {arm: a0, target-fold: all, val-fold: 0}}
+- {name: m1_f1, args: {arm: a0, target-fold: all, val-fold: 1}}
+- {name: m1_f2, args: {arm: a0, target-fold: all, val-fold: 2}}
+- {name: m1_f3, args: {arm: a0, target-fold: all, val-fold: 3}}
+- {name: m5_t0, args: {arm: a1, gamma: 1, warmup-epochs: 10, target-fold: 0, val-fold: 0}}
+- {name: m5_t1, args: {arm: a1, gamma: 1, warmup-epochs: 10, target-fold: 1, val-fold: 1}}
+- {name: m5_t2, args: {arm: a1, gamma: 1, warmup-epochs: 10, target-fold: 2, val-fold: 2}}
+- {name: m5_t3, args: {arm: a1, gamma: 1, warmup-epochs: 10, target-fold: 3, val-fold: 3}}
+- {name: m5_t4, args: {arm: a1, gamma: 1, warmup-epochs: 10, target-fold: 4, val-fold: 0}}
+- {name: m5c_t0, args: {arm: a1, gamma: 0, warmup-epochs: 10, target-fold: 0, val-fold: 0}}
+- {name: m5c_t1, args: {arm: a1, gamma: 0, warmup-epochs: 10, target-fold: 1, val-fold: 1}}
+- {name: m5c_t2, args: {arm: a1, gamma: 0, warmup-epochs: 10, target-fold: 2, val-fold: 2}}
+- {name: m5c_t3, args: {arm: a1, gamma: 0, warmup-epochs: 10, target-fold: 3, val-fold: 3}}
+- {name: m5c_t4, args: {arm: a1, gamma: 0, warmup-epochs: 10, target-fold: 4, val-fold: 0}}
+- {name: null_m5_t0, args: {arm: a1, gamma: 1, warmup-epochs: 10, target-fold: 0, val-fold: 0, shuffle-labels: true}}
+- {name: null_m5_t1, args: {arm: a1, gamma: 1, warmup-epochs: 10, target-fold: 1, val-fold: 1, shuffle-labels: true}}
+- {name: null_m5_t2, args: {arm: a1, gamma: 1, warmup-epochs: 10, target-fold: 2, val-fold: 2, shuffle-labels: true}}
+- {name: null_m5_t3, args: {arm: a1, gamma: 1, warmup-epochs: 10, target-fold: 3, val-fold: 3, shuffle-labels: true}}
+- {name: null_m5_t4, args: {arm: a1, gamma: 1, warmup-epochs: 10, target-fold: 4, val-fold: 0, shuffle-labels: true}}
+summary: false
