@@ -42,8 +42,8 @@ image = (
     .add_local_dir(REPO / "scripts", "/repo/scripts", ignore=_IGNORE)
     .add_local_dir(REPO / "configs", "/repo/configs", ignore=_IGNORE)
 )
-data_vol = modal.Volume.from_name("cxr-drr-data")
-out_vol = modal.Volume.from_name("cxr-drr-outputs")
+data_vol = modal.Volume.from_name("cxr-drr-data", create_if_missing=True)
+out_vol = modal.Volume.from_name("cxr-drr-outputs", create_if_missing=True)
 VOLS = {"/repo/data": data_vol, "/repo/outputs": out_vol}
 app = modal.App("cxr-drr-suite", image=image)
 
@@ -85,7 +85,8 @@ def _warm(flags: list[str], root: Path = Path("/repo"), threads: int = 64) -> st
         dense = float(flag("--dense-hu")) if "--dense-hu" in flags else None   # T5 S-dense: imgcache có thẻ riêng
         tag = seg_data.config_tag(kw["weights"][0], kw["normal_w"], kw["T1"], kw["thresholds"][0], dense)
         files = list((root / flag("--drr-out") / "imgcache" / flag("--profile") / flag("--views") / tag).glob("*.npz"))
-    files += list((root / "data/processed/vindr_pcxr").glob("*/*.png"))
+    if "--nih-target" not in flags:                                       # P1-M5A: đích NIH, không đọc VinDr
+        files += list((root / "data/processed/vindr_pcxr").glob("*/*.png"))
     t0 = time.time()
     with ThreadPoolExecutor(threads) as ex:
         size = sum(ex.map(lambda p: len(p.read_bytes()), files))
@@ -175,6 +176,9 @@ def smoke(only: str = "m1_vis_onepose_f0", suite_file: str = DEFAULT_SUITE, epoc
     j = _jobs(suite_file, only, "0")[0]
     j["suite"] += "_smoke"
     j["out_dir"] = "outputs/modal_smoke"
+    if "a1" in j["flags"]:                  # LMMD chỉ bật sau khởi động: rút ngắn để chạy thử có đi qua LMMD thật
+        epochs = max(epochs, 3)
+        j["flags"] += ["--warmup-epochs", "1"]
     extra = SMOKE_FLAGS.get(j["script"], lambda e: ["--epochs", str(e), "--bootstrap", "100"])(epochs)
     j["flags"] += ["--out-dir", j["out_dir"], *extra]
     print(train_remote.remote(j))

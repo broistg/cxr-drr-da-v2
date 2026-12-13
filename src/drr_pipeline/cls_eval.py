@@ -19,7 +19,7 @@ from .target_data import MAIN
 def run_name(a) -> str:
     """Tên run xác định bởi các cờ (a: argparse.Namespace). Chỉ thêm hậu tố khi cờ khác mặc định."""
     s = f"{a.arm}_{a.profile}_{'+'.join(a.views)}_f{a.val_fold}_s{a.seed}" + (f"_{a.sign}" if getattr(a, "sign", None) else "") \
-        + (f"_cf{a.target_fold}" if getattr(a, "crossfit", None) else "")
+        + (f"_cf{a.target_fold}" if getattr(a, "crossfit", None) else "") + (f"_nihad{a.target_fold}" if getattr(a, "nih_target", None) else "")
     if a.arm == "a1":
         s += f"_g{a.gamma:g}_w{a.warmup_epochs}"
         if a.seed_labels:
@@ -61,7 +61,11 @@ def evaluate_scores(yv, tv, yt, st, roles: Sequence[str], n_boot: int = 2000, se
 def write_outputs(out: Path, result: dict, ids, roles, y, scores) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.json").write_text(json.dumps(result, indent=1), encoding="utf8")
-    with open(out / "predictions_test.csv", "w", newline="", encoding="utf8") as f:
+    write_predictions(out / "predictions_test.csv", ids, roles, y, scores)
+
+
+def write_predictions(path: Path, ids, roles, y, scores) -> None:
+    with open(path, "w", newline="", encoding="utf8") as f:
         wr = csv.writer(f)
         wr.writerow(["image_id", "role", "label", "score"])
         for i, r, yy, ss in zip(ids, roles, y, scores):
