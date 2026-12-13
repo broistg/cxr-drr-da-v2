@@ -50,11 +50,30 @@ H0 (Q1): AUROC(R1) − AUROC(M1) nằm trong (−0,03; +0,03).
 - **Lệch tư thế ở nguồn (đo 2026-12-12):** dương AP 52 % so với âm 16 %, và ảnh dương thường có chữ "PORTABLE", dây điện tim, ống. AUROC giữ ra ≥ 0,70 (điều kiện đọc) có thể đạt nhờ đường tắt này. Báo kèm (mô tả, không đổi luật): AUROC giữ ra chỉ PA (ghi mỗi epoch) và mốc logistic [tuổi, tuổi², giới, AP] trên nguồn (`summarize_r1.py`). **Đã đo mốc này (chỉ nhãn NIH, chưa chạy R1): 0,706 (chỉ PA 0,570)**, tức điều kiện đọc ≥ 0,70 đạt được bằng metadata. Đề xuất sửa đổi cho nhóm quyết trước khi chạy: `docs/DATA_CHECK_FINAL_RUNS.md` mục 5.
 - Tiền xử lý: NIH là MONOCHROME2; VinDr có MONOCHROME1 (đã chuyển khi tạo PNG). Kiểm mắt 10 ảnh mỗi bộ sau tiền xử lý trước khi huấn luyện.
 
-## 7. Kết quả (điền sau khi chạy)
-Chưa chạy.
+## 7. Kết quả (chạy 2026-12-13; báo cáo đầy đủ `outputs/p1_r1/_summary_r1.md`)
+Cấu hình đúng mục 3 và Sửa đổi 1 (mục 10), không đổi gì sau khi thấy số. M1 so sánh = 12 run T1 gốc (N = tất cả, seed 0–2). VinDr: 6.261 ảnh, 211 dương. CI bootstrap theo ảnh (1.000 lần).
+
+| nhánh | AUROC VinDr TB ± SD | AP TB | độ nhạy @ đặc hiệu 90 % |
+|---|---|---|---|
+| R1 (12 run) | 0,684 ± 0,030 | 0,081 | 0,272 |
+| M1 (T1 gốc, 12 run) | 0,615 ± 0,059 | 0,094 | 0,211 |
+| Null-R1 (4 run) | 0,509 ± 0,049 | 0,038 | 0,121 |
+
+- **Điều kiện đọc (Sửa đổi 1):** AUROC NIH người lớn giữ ra chỉ PA **0,850** (cần ≥ 0,70, đạt; toàn bộ 0,885, mô tả; mốc metadata 0,706 và chỉ PA 0,570). Null-R1 VinDr **0,509** (cần ≤ 0,60, đạt).
+- **Δ = R1 − M1 = +0,069 [+0,040; +0,097]** (CI theo ảnh, không gồm dao động giữa run; SD giữa run: R1 0,030, M1 0,059).
+- Theo tầng VinDr (mô tả): MONOCHROME1 R1 0,692 / M1 0,622; MONOCHROME2 0,461 / 0,644 (22 dương / 52 ảnh, không đọc được); tuổi < 6 tháng 0,653 / 0,626; 6–12 0,664 / 0,622; 12–24 0,704 / 0,643; ≥ 24 0,695 / 0,621.
+- NIH nhi (mô tả; cùng bệnh viện và cách rút nhãn với nguồn R1 nên R1 có lợi thế, không so với M1): gộp 0,827, trọng số tư thế 0,734, PA 0,796, AP 0,740.
+- Epoch được chọn (`best_epoch` trong `metrics.json`, kiểm chất lượng huấn luyện, không dùng để đổi cấu hình): ___ (điền; lệnh: `Get-ChildItem outputs/p1_r1 -Recurse -Filter metrics.json | % { $m = Get-Content $_.FullName -Raw | ConvertFrom-Json; "{0}: best_epoch={1} epochs_run={2}" -f $_.Directory.Name, $m.best_epoch, $m.epochs_run }`; nếu phần lớn best_epoch ≤ 2 thì chọn checkpoint đang thiên về tư thế, ghi vào mục 8).
+- Giới hạn: nhãn NIH do máy rút từ báo cáo (Consolidation lẫn Infiltration/Pneumonia); nhãn VinDr là hộp của một bác sĩ; nguồn lệch tư thế (dương AP nhiều hơn âm); số ca dương nguồn khác M1 (R1 là mốc "dữ liệu thật công khai sẵn có", không so cùng cỡ).
 
 ## 8. Kết luận và quyết định
-Theo mục 5. Ghi vào `docs/DECISIONS.md` và đặt cạnh T1, T6 trong báo cáo (ba thí nghiệm cùng trả lời "vì sao M1 không vượt B0").
+Theo mục 5 (đã chạy; điều kiện đọc đạt):
+- **Q1: X-quang người lớn thật tốt hơn DRR** (Δ +0,069, cận dưới CI +0,040 > +0,03).
+- **Q2: R1 không vượt B0** (0,684 ≤ 0,688). Hai số sát nhau; không tuyên bố R1 hơn B0.
+- Cách đọc chung: tổ hợp khác; báo như trên, không thêm diễn giải (mục 5).
+
+Diễn giải (không thêm điều kiện mới): (1) R1 học được tổn thương trên nguồn, không chỉ tư thế (giữ ra 0,850 so với mốc metadata 0,570 chỉ PA), nhưng chuyển sang đích nhi VinDr chỉ còn 0,684: khoảng cách nguồn-đích (người lớn/nhi, nhãn máy/nhãn hộp bác sĩ) vẫn lớn. (2) Với dấu hiệu đông đặc và đích VinDr-PCXR, DRR làm nguồn thay thế yếu hơn dữ liệu thật công khai; giá trị còn lại của DRR phải được kiểm ở chỗ khác (K1: tiền huấn luyện rồi thêm K nhãn đích; nhãn vị trí mà dữ liệu thật không có). (3) Không kết luận "dữ liệu thật luôn hơn DRR cùng cỡ" (không cùng cỡ mẫu và nhãn). (4) Ghi vào `docs/DECISIONS.md` (D67) và đặt cạnh T1, T6 trong báo cáo (ba thí nghiệm cùng trả lời "vì sao M1 không vượt B0"). Không chạy thêm R1; ghép R1 với M1 hay metadata nếu làm là "sau khi thấy số".
+
 
 ## 9. Việc trước khi chạy (2026-12-12: bước 2–3 đã làm; mã `train_real_src.py`, `configs/suites/p1_r1.yaml`, `summarize_r1.py`, test `tests/test_r1_t6_prep.py`; lệnh `docs/RUNBOOK_FINAL_RUNS.md` mục 4)
 1. Nhóm duyệt; ghi tên và ngày ở dòng đầu.

@@ -82,3 +82,11 @@ Hạn chế đã biết: 73% ảnh nhi từ 10 tuổi trở lên, gần như kh�
 - **Việc mở:** thêm seed 3 → 5 cho T1 theo quy tắc; QC mắt ≥ 20 ca DRR (điều kiện dừng a) chưa xác nhận; chưa kiểm giả thuyết "mask ReX nhạt/hộp nhỏ" (S-dense của P1-T5); chưa kiểm giả thuyết tuổi NIH nhi.
 
 **Bổ sung D66 (2026-12-03, chiều).** (1) Mức run (mô tả): T1 Δ(200 − 10) −0,039 ± 0,016, 2/12 cặp dương (vững); Δ(tất cả − 10) +0,025 ± 0,015, 9/12 (không vững); thật − null N=200 +0,023 ± 0,021 (không phân biệt với 0). T3 thật − null +0,154 ± 0,028, 12/12. (2) B0 metadata có trọng số tư thế (NIH nhi): tràn dịch 0,514 [0,480; 0,547], đông đặc 0,468 [0,428; 0,509]; theo cách sửa đổi đề xuất, T3 sẽ là "có tín hiệu" (0,684 [0,652; 0,715] > 0,547), nhưng sửa đổi đặt sau khi thấy số và chờ nhóm duyệt; kết luận gốc vẫn là "chưa chứng minh". (3) QC mắt hai bảng ảnh (Claude xem, chưa phải xác nhận của nhóm/bác sĩ): không thấy lỗi lật trái–phải hay trước/sau; nhiều viền mask không có tăng đậm độ nhìn thấy (khớp D64); khung hình và tương phản xương DRR khác VinDr thật. Kết quả T5 chưa có (thành viên khác đang chạy).
+
+## D67. Kết quả P1-R1: nguồn X-quang người lớn thật (NIH) so với DRR, đích VinDr-PCXR (2026-12-13; ghi nhận theo quy tắc đăng ký, nhóm chưa duyệt hướng tiếp)
+**Số liệu và cách đọc: `docs/specs/P1-R1-real-adult-source.md` mục 7–8 và Sửa đổi 1 (mục 10, viết trước khi chạy).**
+- Điều kiện đọc đạt: AUROC giữ ra chỉ PA 0,850 (≥ 0,70; metadata một mình 0,570 chỉ PA, 0,706 toàn bộ); Null-R1 0,509 (≤ 0,60).
+- **Q1: thật tốt hơn DRR.** R1 0,684 ± 0,030 so với M1 (T1 gốc) 0,615 ± 0,059; Δ +0,069 [+0,040; +0,097] (CI theo ảnh, không gồm dao động giữa run). **Q2: R1 không vượt B0** (0,684 ≤ 0,688).
+- Ý nghĩa: với đông đặc trên VinDr-PCXR, DRR không thay được dữ liệu thật công khai sẵn có và cả hai đều chưa vượt B0; giá trị của DRR cần được kiểm bằng K1 (khi có K nhãn đích) và bằng nhãn vị trí, không bằng vai trò "nguồn thay thế". Không so cùng cỡ mẫu; nhãn NIH do máy rút.
+- Việc mở: điền `best_epoch` của 12 run (kiểm chọn checkpoint không thiên về tư thế); ghi tên và ngày người duyệt spec R1; xoá Volume VinDr khi xong K1 nếu dùng Modal, ghi `docs/ACCESS_REGISTER.md`.
+
