@@ -80,6 +80,15 @@ def boot_scores(y, views, pids, scores: Dict[str, np.ndarray], pairs: Sequence[T
             "delta": {k: {"delta": dpoint[k], "lo": ci(bd[k])[0], "hi": ci(bd[k])[1]} for k in dpoint}}
 
 
+X1_SIGNS = ("pleural_effusion", "consolidation")
+
+
+def x1_union_rows(rows: Sequence[dict], signs: Sequence[str] = X1_SIGNS) -> List[dict]:
+    """Ảnh NIH nhi (tuổi < 18) dương ít nhất một dấu hiệu, hoặc âm ("No Finding") với mọi dấu hiệu, theo thứ tự manifest. Dùng chung cho cache X1 và đặc trưng ImageNet
+    (cache dùng chung `x256.npz` của eval_nih bị ghi đè theo dấu hiệu chấm gần nhất nên KHÔNG dùng cho X1)."""
+    return [r for r in rows if r["age"] < 18.0 and (any(r[s] == "positive" for s in signs) or all(r[s] == "negative" for s in signs))]
+
+
 # ---------------------------------------------------------------------------------------------- X1a
 def controls_x1a(rows: Sequence[dict], sign: str, m1_logit: np.ndarray, feats: Optional[np.ndarray], n_boot: int = 1000, seed: int = 0) -> dict:
     """rows = nih_eval.select(manifest, sign, 18); m1_logit = logit TB các run M1 cho đúng các ảnh đó; feats = đặc trưng ImageNet (n, 512) cùng thứ tự hoặc None."""
@@ -205,8 +214,10 @@ def occlusion_aggregate(real: Sequence[dict], null: Sequence[dict]) -> dict:
                 "rand_diff_mean": float(np.mean([r["rand_diff"] for r in rows])), "n_images": rows[0]["n_images"],
                 "bottom_drop_mean": float(np.mean([r["bottom_drop"] for r in rows])), "top_drop_mean": float(np.mean([r["top_drop"] for r in rows])), "runs": rows}
     R, Nl = agg(real), agg(null)
-    if R["n_runs"] < 12:
-        label = f"chưa đủ run M1 ({R['n_runs']}/12): chỉ mô tả"
+    if R["n_runs"] != 12:
+        label = f"không áp dụng luật: cần đúng 12 run M1 đã đăng ký (seed 0-2), có {R['n_runs']}: chỉ mô tả"
+    elif Nl["n_runs"] not in (0, 12):
+        label = f"không áp dụng luật: cần đúng 12 run null đã đăng ký, có {Nl['n_runs']}: chỉ mô tả"
     elif R["n_images"] < MIN_PATIENTS:
         label = "không kết luận (ít ảnh dương có hộp)"
     elif R["n_pass"] >= OCC_RUNS_MIN and (Nl["n_runs"] == 0 or Nl["n_pass"] <= OCC_NULL_MAX):

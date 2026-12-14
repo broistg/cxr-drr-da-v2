@@ -108,7 +108,16 @@ def test_occlusion_aggregate_rules():
     assert X.occlusion_aggregate(on, off)["label"] == "điểm dựa vào vùng tổn thương"
     assert X.occlusion_aggregate(off, off)["label"].startswith("điểm không dựa")
     assert X.occlusion_aggregate(on, on)["label"] == "không kết luận"          # null cũng thoả: đường tắt, không đọc là dựa vào tổn thương
-    assert X.occlusion_aggregate(on[:5], off)["label"].startswith("chưa đủ run")
+    assert X.occlusion_aggregate(on[:5], off)["label"].startswith("không áp dụng luật")
+    assert X.occlusion_aggregate(on + on[:8], off)["label"].startswith("không áp dụng luật")      # 20 run: không dùng ngưỡng 9/12 cho 20 run
     mixed = on[:6] + off[:6]
     assert X.occlusion_aggregate(mixed, off)["label"] == "không kết luận"
     assert X.occlusion_aggregate(on, off)["real"]["n_pass"] == 12
+
+
+def test_x1_union_rows_selects_union_and_normals():
+    base = {"age": 8.0}
+    rows = [{**base, "pleural_effusion": "positive", "consolidation": "other"}, {**base, "pleural_effusion": "other", "consolidation": "positive"},
+            {**base, "pleural_effusion": "negative", "consolidation": "negative"}, {**base, "pleural_effusion": "other", "consolidation": "negative"},
+            {"age": 30.0, "pleural_effusion": "positive", "consolidation": "negative"}]
+    assert len(X.x1_union_rows(rows)) == 3

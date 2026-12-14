@@ -17,8 +17,8 @@ from drr_pipeline import p1_summary as S  # noqa: E402
 from drr_pipeline import xcheck as X  # noqa: E402
 
 
-def pick(out_root: Path):
-    runs = [r for r in S.discover(out_root, "consolidation") if r["n"] == "all"]
+def pick(out_root: Path, seeds=(0, 1, 2)):
+    runs = [r for r in S.discover(out_root, "consolidation") if r["n"] == "all" and r["seed"] in seeds]
     sel = []
     for r in runs:
         a = json.loads((r["dir"] / "metrics.json").read_text(encoding="utf8")).get("args", {})
@@ -31,9 +31,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out-root", type=Path, default=Path("outputs/p1_t1"))
     ap.add_argument("--runs-list", action="store_true", help="chỉ in tên các run để dán vào lệnh `diagnose.py occlusion --runs`")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2], help="seed của 12 run đã đăng ký (T1 còn seed 3-4 chạy thêm: không dùng cho luật X1)")
     ap.add_argument("--out", type=Path, default=Path("outputs/x1"))
     a = ap.parse_args()
-    real, null = pick(a.out_root)
+    real, null = pick(a.out_root, tuple(a.seeds))
     if a.runs_list:
         print(" ".join(r["run"] for r in real + null))
         return

@@ -97,3 +97,16 @@ Hạn chế đã biết: 73% ảnh nhi từ 10 tuổi trở lên, gần như kh�
 - **Giới hạn:** chưa có đối chứng khởi tạo từ nguồn thật (R1, 0,684 zero-shot > M1 0,615); không nói DRR hơn dữ liệu thật. Thiếu `patient_id`; mức tuyệt đối có thể cao hơn thực. Đặt cạnh T1 (âm), R1 (thật hơn DRR zero-shot), K1 (DRR hữu ích khi có nhãn đích).
 - Việc mở: spec P1-K2 (khởi tạo từ R1 + K nhãn, nháp), cần nhóm duyệt TRƯỚC khi viết mã và chạy; ghi tên và ngày người duyệt K1.
 
+## D69. Kết quả P1-K2: khởi tạo từ nguồn X-quang người lớn thật (R1) rồi tinh chỉnh với K nhãn đích (2026-12-14; ghi nhận theo quy tắc đăng ký, nhóm chưa duyệt hướng tiếp)
+**Số liệu và cách đọc: `docs/specs/P1-K2-r1-init-klabels.md` mục 7–8.** 15 ô ghép cặp với K1; hướng chọn sau khi thấy số K1/R1.
+- **"DRR không kém thật"**: A-K − P-K = −0,012 [−0,030; +0,007] ở K = 20 (5/15 ô dương; 0/5 fold đạt +0,03); khởi tạo R1 cũng hơn ImageNet (+0,056) và hơn DRR nhãn xáo (+0,073).
+- **Hệ quả:** lợi ích của khởi tạo (D68) không riêng DRR; tiền huấn luyện X-quang ngực có nhãn nói chung đủ cho mức này. Không phát biểu DRR hơn dữ liệu thật; luật chỉ một chiều (không chứng minh tương đương).
+- Việc mở: giá trị riêng của DRR (nhãn vị trí, dấu hiệu thiếu nhãn người lớn công khai) chưa được chứng minh; ghi tên và ngày người duyệt spec K2.
+
+## D70. Kết quả P1-X1: ba phép kiểm bổ sung (2026-12-14; sau khi thấy số T1/T3/R1/K1; chỉ 12 run M1 đã đăng ký)
+**Số liệu: `docs/specs/P1-X1-controls.md` mục 7–8.** Không đổi kết luận đã đăng ký của T1, T3.
+- X1a: M1 bổ sung cho metadata (phép kiểm yếu vì META ≈ 0,5 khi có trọng số tư thế); M1 gộp không tách được khỏi probe ImageNet có nhãn NIH (Δ ≈ +0,03, CI chứa 0), M1 từng run không hơn probe.
+- X1b: theo luật "đặc hiệu một chiều", nhưng hai mô hình cho cùng kiểu xếp hạng (0,637 và 0,638): không có bằng chứng điểm theo dấu hiệu (mô tả).
+- X1c: "điểm dựa vào vùng tổn thương" (M1 9/12, null 1/12; sát ngưỡng, 72 ảnh dương có hộp): chỉ nói một phần điểm dựa vào vùng tổn thương.
+- Ghi chú quy trình: lần chạy đầu dùng nhầm 20 run; đã sửa mã (cờ `--seeds`, luật yêu cầu đúng 12 run) và chạy lại; số ghi là của lần chạy lại.
+

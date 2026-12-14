@@ -3,8 +3,8 @@
   python scripts/diagnose.py x1a --sign pleural_effusion --out-root outputs/p1_t3 --nih-dir outputs/nih/pleural_effusion
   python scripts/diagnose.py x1a --sign consolidation    --out-root outputs/p1_t1 --nih-dir outputs/nih/consolidation
 
-Cần: điểm NIH của 12 run M1 (N = tất cả, không null) do eval_nih.py ghi; manifest NIH nhi; (tuỳ chọn) đặc trưng ImageNet `outputs/nih_feats/resnet18_in_peds.npz`
-(extract_nih_feats.py; không có thì bỏ probe). Không cần GPU, không cần VinDr. Ghi <out>/x1a_<sign>.md và .json.
+Cần: điểm NIH của 12 run M1 (N = tất cả, không null) do eval_nih.py ghi; manifest NIH nhi; (tuỳ chọn) đặc trưng ImageNet `outputs/nih_feats/resnet18_in_peds_x1.npz`
+(dựng bằng extract_nih_feats.py --signs pleural_effusion consolidation, xem dưới; không có thì bỏ probe). Không cần GPU, không cần VinDr. Ghi <out>/x1a_<sign>.md và .json.
 Cột: M1 (TB logit 12 run), META (tuổi, tuổi², giới, AP; cross-fit theo fold bệnh nhân), STACK (META + M1), STACK_perm (META + M1 hoán vị: Δ phải ~ 0), PROBE (ImageNet đóng băng + logistic,
 CÓ nhãn NIH ngoài-fold), PROBE+META. AUROC trọng số tư thế, CI bootstrap theo bệnh nhân.
 """
@@ -53,12 +53,13 @@ def main():
     ap.add_argument("--out-root", type=Path, required=True, help="thư mục huấn luyện (outputs/p1_t3 hoặc outputs/p1_t1)")
     ap.add_argument("--nih-dir", type=Path, required=True, help="thư mục <run>_predictions.csv của eval_nih (outputs/nih/<sign>)")
     ap.add_argument("--manifest", type=Path, default=ROOT / "data/processed/nih_peds/manifest.csv")
-    ap.add_argument("--feats", type=Path, default=ROOT / "outputs/nih_feats/resnet18_in_peds.npz")
+    ap.add_argument("--feats", type=Path, default=ROOT / "outputs/nih_feats/resnet18_in_peds_x1.npz")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2], help="seed của 12 run M1 đã đăng ký (T1 còn seed 3-4 chạy thêm: KHÔNG dùng cho luật X1)")
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, default=Path("outputs/x1"))
     a = ap.parse_args()
-    runs = [r for r in S.discover(a.out_root, a.sign) if not r["null"] and r["n"] == "all" and (a.nih_dir / f"{r['run']}_predictions.csv").exists()]
+    runs = [r for r in S.discover(a.out_root, a.sign) if not r["null"] and r["n"] == "all" and r["seed"] in a.seeds and (a.nih_dir / f"{r['run']}_predictions.csv").exists()]
     if not runs:
         sys.exit(f"không có run M1 (N = tất cả, không null) đã chấm NIH trong {a.nih_dir}: chạy eval_nih.py --all trước")
     ref, lg, per = None, [], []
@@ -77,7 +78,12 @@ def main():
     if a.feats.exists():
         z = np.load(a.feats, allow_pickle=False)
         pos = {str(n): i for i, n in enumerate(z["names"])}
-        feats = z["F"][[pos[i] for i in ids]]
+        miss = [i for i in ids if i not in pos]
+        if miss:
+            print(f"CẢNH BÁO: {len(miss)}/{len(ids)} ảnh (vd {miss[:3]}) không có trong {a.feats} (tệp đặc trưng dựng từ cache khác): BỎ probe ImageNet. "
+                  "Dựng lại bằng đúng cache đang dùng: python scripts/extract_nih_feats.py --manifest data/processed/nih_peds/manifest.csv --signs pleural_effusion consolidation --cache data/processed/nih_peds/x256_x1.npz --out outputs/nih_feats/resnet18_in_peds_x1.npz")
+        else:
+            feats = z["F"][[pos[i] for i in ids]]
     else:
         print(f"CẢNH BÁO: không có {a.feats}: bỏ probe ImageNet (chạy extract_nih_feats.py)")
     res = X.controls_x1a(rows, a.sign, np.mean(lg, 0), feats, a.n_boot, a.seed)

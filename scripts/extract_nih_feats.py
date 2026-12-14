@@ -22,12 +22,18 @@ def main():
     ap.add_argument("--cache", type=Path, required=True)
     ap.add_argument("--images", type=Path, default=ROOT / "data/raw/nih/images")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--signs", nargs="+", default=None, help="P1-X1: dựng (hoặc dùng lại) cache RIÊNG cho hợp các ảnh dương/âm của các dấu hiệu này (nên đặt --cache sang tệp mới, vd x256_x1.npz)")
     a = ap.parse_args()
     import torch
     import eval_nih
     from drr_pipeline import k1
     from drr_pipeline.cls_net import Net
-    if a.cache.exists():                     # dùng NGUYÊN cache có sẵn (danh sách ảnh của nó); không dựng lại, không ghi đè cache người khác đang dùng
+    if a.signs:                              # X1: tập ảnh = hợp các dấu hiệu (nih_peds), cache riêng; dựng lại nếu danh sách ảnh khác
+        from drr_pipeline import nih_eval as NE
+        from drr_pipeline import xcheck
+        names = [r["image"] for r in xcheck.x1_union_rows(NE.read_manifest(a.manifest), a.signs)]
+        x = eval_nih.load_cached(a.images, names, a.cache)
+    elif a.cache.exists():                   # dùng NGUYÊN cache có sẵn (danh sách ảnh của nó); không dựng lại, không ghi đè cache người khác đang dùng
         z = np.load(a.cache, allow_pickle=False)
         names, x = [str(n) for n in z["names"]], z["x"]
     else:

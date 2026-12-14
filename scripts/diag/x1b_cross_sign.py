@@ -24,10 +24,15 @@ from drr_pipeline import xcheck as X  # noqa: E402
 SIGN_A, SIGN_B = "pleural_effusion", "consolidation"
 
 
-def score_sign(sign, out_root, rows, x, dev):
+def registered_runs(sign, out_root, seeds):
+    """12 run M1 đã đăng ký (N = tất cả, không null, seed 0-2); T1 còn seed 3-4 chạy thêm: không dùng cho luật X1."""
+    return [r for r in S.discover(out_root, sign) if not r["null"] and r["n"] == "all" and r["seed"] in seeds]
+
+
+def score_sign(sign, out_root, rows, x, dev, seeds=(0, 1, 2)):
     import torch
     from drr_pipeline.cls_net import Net
-    runs = [r for r in S.discover(out_root, sign) if not r["null"] and r["n"] == "all"]
+    runs = registered_runs(sign, out_root, seeds)
     if not runs:
         sys.exit(f"không có run M1 (N = tất cả, không null) của {sign} trong {out_root}")
     cols = {}
@@ -44,37 +49,39 @@ def main():
     ap.add_argument("--a-root", type=Path, default=Path("outputs/p1_t3"), help="run M1 tràn dịch")
     ap.add_argument("--b-root", type=Path, default=Path("outputs/p1_t1"), help="run M1 đông đặc (N = tất cả)")
     ap.add_argument("--manifest", type=Path, default=ROOT / "data/processed/nih_peds/manifest.csv")
-    ap.add_argument("--cache", type=Path, default=ROOT / "data/processed/nih_peds/x256.npz")
+    ap.add_argument("--cache", type=Path, default=ROOT / "data/processed/nih_peds/x256_x1.npz", help="cache RIÊNG của X1 (cache x256.npz dùng chung bị eval_nih ghi đè theo dấu hiệu)")
+    ap.add_argument("--images", type=Path, default=ROOT / "data/raw/nih/images")
     ap.add_argument("--analyze-only", action="store_true")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2], help="seed của run M1 đã đăng ký (mặc định 0 1 2)")
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, default=Path("outputs/x1"))
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     allrows = N.read_manifest(a.manifest)
-    rows = [r for r in allrows if r["age"] < 18.0 and any(r[s] == "positive" for s in (SIGN_A, SIGN_B)) or (r["age"] < 18.0 and r[SIGN_A] == "negative" and r[SIGN_B] == "negative")]
+    rows = X.x1_union_rows(allrows, (SIGN_A, SIGN_B))
     names = [r["image"] for r in rows]
     files = {SIGN_A: a.out / f"x1b_scores_{SIGN_A}.csv", SIGN_B: a.out / f"x1b_scores_{SIGN_B}.csv"}
     if not a.analyze_only:
         import torch
-        z = np.load(a.cache, allow_pickle=False)
-        pos = {str(n): i for i, n in enumerate(z["names"])}
-        miss = [n for n in names if n not in pos]
-        if miss:
-            sys.exit(f"cache thiếu {len(miss)} ảnh (vd {miss[:3]}): dựng lại bằng eval_nih/qc")
-        x = z["x"][[pos[n] for n in names]]
+        import eval_nih
+        x = eval_nih.load_cached(a.images, names, a.cache)               # dựng cache riêng nếu chưa có hoặc danh sách ảnh khác
         dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         for sign, root in ((SIGN_A, a.a_root), (SIGN_B, a.b_root)):
-            cols = score_sign(sign, root, rows, x, dev)
+            cols = score_sign(sign, root, rows, x, dev, a.seeds)
             with open(files[sign], "w", newline="", encoding="utf8") as f:
                 w = csv.writer(f); w.writerow(["image", *cols])
                 for i, n in enumerate(names):
                     w.writerow([n, *(f"{cols[c][i]:.6f}" for c in cols)])
     scores = {}
+    a_root_of = {SIGN_A: a.a_root, SIGN_B: a.b_root}
     for sign in (SIGN_A, SIGN_B):
         with open(files[sign], encoding="utf8", newline="") as f:
             d = list(csv.DictReader(f))
-        by = {r["image"]: [float(v) for k, v in r.items() if k != "image"] for r in d}
+        keep = {r["run"] for r in registered_runs(sign, a_root_of[sign], a.seeds)}
+        cols_used = [k for k in d[0] if k != "image" and (not keep or k in keep)]
+        print(f"{sign}: dùng {len(cols_used)} run (đăng ký: seed {a.seeds})")
+        by = {r["image"]: [float(r[k]) for k in cols_used] for r in d}
         if not all(n in by for n in names):
             sys.exit(f"{files[sign]} không khớp tập ảnh hiện tại: chạy lại không có --analyze-only")
         scores[sign] = np.mean([X.logit(by[n]) for n in names], axis=1)        # TB logit qua các run
