@@ -110,3 +110,10 @@ Hạn chế đã biết: 73% ảnh nhi từ 10 tuổi trở lên, gần như kh�
 - X1c: "điểm dựa vào vùng tổn thương" (M1 9/12, null 1/12; sát ngưỡng, 72 ảnh dương có hộp): chỉ nói một phần điểm dựa vào vùng tổn thương.
 - Ghi chú quy trình: lần chạy đầu dùng nhầm 20 run; đã sửa mã (cờ `--seeds`, luật yêu cầu đúng 12 run) và chạy lại; số ghi là của lần chạy lại.
 
+## D71. Kết quả P1-M5A: thích nghi miền LMMD từ DRR người lớn sang NIH người lớn, đông đặc (2026-12-14; ghi nhận theo quy tắc đăng ký, nhóm chưa duyệt hướng tiếp)
+**Số liệu và cách đọc: `docs/specs/P1-M5A-lmmd-adult.md` mục 8–9 và `outputs/p1_m5_adult/_summary.md`.** Đủ 57 run (12 M1, 15 M5, 15 M5c, 15 nullM5; mỗi run 30 epoch, đọc chính chỉ PA ở epoch cuối), chạy trên Kaggle T4 x2 tại commit `d60bbc3`.
+- Điều kiện đọc đạt: cổng bước 1 đạt (`M1 = 0,741 [0,700; 0,773]`, `M1 − B0 = +0,239 [+0,180; +0,293]`); `nullM5 = 0,503 [0,482; 0,525]` (≤ 0,60); không run nào sụp nhãn giả (`0/15`).
+- **Kết luận theo luật đăng ký: không kết luận.** `Δ(M5 − M1) = +0,003 [−0,024; +0,031]` (`1/4` fold CT nguồn ≥ +0,03): cận trên CI vượt nhẹ +0,03 nên không thỏa "không có hiệu quả", nhưng cũng không đạt tiêu chí "có hiệu quả".
+- **Đối chứng BatchNorm (M5c, `γ = 0`):** `M5c = 0,773 [0,737; 0,806]`, `M5c − M1 = +0,032 [+0,016; +0,049]`; trong khi `M5 − M5c = −0,029 [−0,050; −0,006]` (phụ trọng số tư thế: `M5 − M5c = −0,052 [−0,074; −0,028]`). Cho thấy trên cặp người lớn → người lớn này, thêm LMMD không mang lại lợi ích vượt M1 và kém hơn việc chỉ cho ảnh đích qua BatchNorm (`M5c`) ở epoch cuối.
+- **Giới hạn:** thí nghiệm bổ sung sau khi thấy T6; chỉ kết luận cho người lớn (không suy ra cho VinDr-PCXR); nhãn NIH do máy rút và pool đích có 27 % dương (chỉ đông đặc và No Finding); CI bootstrap theo bệnh nhân chưa gồm dao động giữa run (SD giữa ô `0,046`–`0,057`). Ghi nhận tên/ngày người duyệt spec P1-M5A nếu nhóm xác nhận.
+

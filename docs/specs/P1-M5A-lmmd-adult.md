@@ -139,8 +139,75 @@ Gửi cho nhóm `outputs/p1_m5_adult` (trừ `resume.pt`), gồm `_summary.md`, 
 - **Chưa chạy trên GPU**: smoke ở bước 0 là bắt buộc.
 
 ## 8. Kết quả (điền sau khi chạy)
-Commit: ___  GPU: ___  Giây/epoch M1 / M5: ___ / ___  Bước đã chạy: ___
-Chưa chạy.
+Commit: `d60bbc3` (chạy trên Kaggle)  GPU: `Kaggle T4 x2` (song song 2 shard)  Giây/epoch M1 / M5: `37,6` / `58,5` (M5c `48,1`, nullM5 `60,6`)  Bước đã chạy: `0–3, đủ 57 run`
+
+Chạy đủ 57 run (2026-12-13 đến 2026-12-14), đúng 30 epoch mỗi run, không sửa mã hay ngưỡng sau khi thấy số. Báo cáo máy sinh tại `outputs/p1_m5_adult/_summary.md` và `_summary.json`. Lưu ý: chạy bằng `scripts/run_suite.py` trên Kaggle nên mỗi run có `metrics.json`, `predictions_test.csv`, `predictions_test_last.csv`, `best.pt`, `last.pt` (không có `run_info.json` như `modal_suite.py`). Số ô đã có: M1 15 (từ 12 run), M5 15, M5c 15, nullM5 15.
+
+**Chính: chỉ PA, epoch cuối**
+
+| nhánh | AUROC [CI 95%] | SD giữa ô |
+|---|---|---|
+| M1 | 0,741 [0,700; 0,773] | 0,057 |
+| M5c | 0,773 [0,737; 0,806] | 0,050 |
+| M5 | 0,744 [0,706; 0,778] | 0,046 |
+| nullM5 | 0,503 [0,482; 0,525] | 0,049 |
+| B0 | 0,502 [0,455; 0,548] | - |
+
+- M1 − B0: +0,239 [+0,180; +0,293] (cổng bước 1 ĐẠT: M1 = 0,741 ≥ 0,65 và cận dưới CI = +0,180 > 0)
+- M5 − M1: +0,003 [−0,024; +0,031]
+- M5c − M1: +0,032 [+0,016; +0,049]
+- M5 − M5c: −0,029 [−0,050; −0,006]
+- M5 − nullM5: +0,241 [+0,195; +0,280]
+- Δ(M5 − M1) theo fold CT nguồn: 0: +0,004, 1: −0,010, 2: −0,032, 3: +0,051 (1/4 fold ≥ +0,03)
+
+**Phụ: gộp, trọng số tư thế, epoch cuối**
+
+| nhánh | AUROC [CI 95%] | SD giữa ô |
+|---|---|---|
+| M1 | 0,690 [0,663; 0,718] | 0,042 |
+| M5c | 0,719 [0,692; 0,748] | 0,037 |
+| M5 | 0,667 [0,643; 0,692] | 0,046 |
+| nullM5 | 0,495 [0,479; 0,511] | 0,030 |
+| B0 | 0,506 [0,482; 0,531] | - |
+
+- M1 − B0: +0,184 [+0,147; +0,220]
+- M5 − M1: −0,023 [−0,049; +0,003]
+- M5c − M1: +0,029 [+0,013; +0,043]
+- M5 − M5c: −0,052 [−0,074; −0,028]
+- M5 − nullM5: +0,171 [+0,143; +0,201]
+- Δ(M5 − M1) theo fold CT nguồn: 0: −0,031, 1: −0,007, 2: −0,031, 3: −0,016
+
+**Phụ: chỉ PA, checkpoint `source_val`**
+
+| nhánh | AUROC [CI 95%] | SD giữa ô |
+|---|---|---|
+| M1 | 0,780 [0,744; 0,811] | 0,052 |
+| M5c | 0,780 [0,741; 0,810] | 0,047 |
+| M5 | 0,787 [0,751; 0,817] | 0,054 |
+| nullM5 | 0,563 [0,539; 0,586] | 0,081 |
+| B0 | 0,502 [0,455; 0,548] | - |
+
+- M1 − B0: +0,278 [+0,220; +0,333]
+- M5 − M1: +0,007 [−0,012; +0,026]
+- M5c − M1: −0,000 [−0,018; +0,018]
+- M5 − M5c: +0,007 [−0,005; +0,020]
+- M5 − nullM5: +0,224 [+0,183; +0,260]
+- Δ(M5 − M1) theo fold CT nguồn: 0: −0,007, 1: +0,014, 2: −0,040, 3: +0,075
+
+Nhãn giả dương ở epoch cuối (không nhánh nào bị sụp < 0,02 hoặc > 0,98):
+- M5: TB `0,501`, từ `0,490` đến `0,506`; `0/15` run bị sụp.
+- nullM5: TB `0,496`, từ `0,494` đến `0,498`; `0/15` run bị sụp.
 
 ## 9. Kết luận và quyết định
-Theo mục 5. Chưa chạy.
+Theo luật mục 5 (`m5_adult.verdict`, chỉ PA, epoch cuối): **không kết luận**.
+- Cổng bước 1 đạt (`M1 = 0,741 ≥ 0,65`, `M1 − B0 = +0,239 [+0,180; +0,293]`), `nullM5 = 0,503 ≤ 0,60` nên kết quả hợp lệ để đọc.
+- `Δ(M5 − M1) = +0,003 [−0,024; +0,031]`: cận trên CI (+0,03065) vượt nhẹ ngưỡng `+0,03` nên không rơi vào mục 1 ("không có hiệu quả", cần CI nằm trọn trong `(−0,03; +0,03)`), nhưng điểm ước lượng gần `0`, cận dưới `< 0`, và chỉ `1/4` fold CT nguồn có `Δ ≥ +0,03` nên không đạt mục 4 ("có hiệu quả"). Do đó kết luận chính thức theo quy tắc đăng ký là **không kết luận**.
+- Mô tả (từ các nhánh đối chứng đã chạy): nhánh chỉ cho ảnh đích qua BatchNorm không có LMMD (**M5c**, `γ = 0`) đạt `0,773` (`M5c − M1 = +0,032 [+0,016; +0,049]`), trong khi bật LMMD lại thấp hơn M5c (`M5 − M5c = −0,029 [−0,050; −0,006]`; ở bảng phụ trọng số tư thế `M5 − M5c = −0,052 [−0,074; −0,028]`). Ở epoch cuối của M5 không ghi nhận sụp nhãn giả (`0/15`). Trên cặp dữ liệu người lớn → người lớn này, chưa có bằng chứng LMMD giúp cải thiện vượt M1, và phần tăng ở epoch cuối xuất hiện khi cập nhật BatchNorm (`M5c`) chứ không đến từ thành phần LMMD.
+
+Giới hạn phải ghi trong báo cáo (theo mục 6):
+1. Kết quả chỉ nói về **người lớn** (thí nghiệm bổ sung đặt ra sau khi thấy kết quả T6), không suy ra cho đích trẻ em (VinDr-PCXR).
+2. Nhãn NIH do máy rút từ báo cáo (nhiễu, dễ lẫn với Infiltration/Pneumonia); pool đích là mẫu có chủ đích (27 % dương, chỉ gồm đông đặc và No Finding), nên hiệu năng tuyệt đối có thể lạc quan hơn thực tế.
+3. CT-RATE và NIH vẫn khác bệnh viện, quần thể, thiết bị và cách gán nhãn, nên Δ không đo riêng khoảng cách DRR/X-quang.
+4. CI 95% bootstrap theo bệnh nhân trong từng fold đích, chưa gồm dao động giữa các lần huấn luyện (SD giữa ô của các nhánh là `0,046`–`0,057`).
+5. Thực thi trên **Kaggle T4 x2** (2 shard song song, commit `d60bbc3`).
+Ghi vào `docs/DECISIONS.md` (D71).
