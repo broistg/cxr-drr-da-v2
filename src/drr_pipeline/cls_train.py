@@ -39,6 +39,7 @@ class Data:
     seed_idx: Optional[np.ndarray] = None
     is_seed: Optional[np.ndarray] = None
     sup_pw: Optional[float] = None
+    mix: Optional[dict] = None            # P1-K3c: nguồn NIH thật {x, y, xv, yv, pa_v} (mixsrc.load_nih_mix); chỉ nhánh a0
 
 
 def make_seed_labels(data: Data, a, ) -> None:
@@ -131,6 +132,22 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator, ckpt_path=N
             x = d.xtr[idx]
         return net.tensor(x), torch.from_numpy(ytr[idx]).to(dev).float()
 
+    mix = d.mix is not None
+    if mix:                                                  # P1-K3c: batch 1:1 NIH thật + DRR; epoch = một lượt qua NIH huấn luyện
+        from . import mixsrc as MXS
+        assert d.arm == "a0" and not ppc and a.pixel_adapt == "none" and not getattr(a, "adabn", False), "nguồn trộn chỉ cho a0 thuần (không poses-per-case/pixel-adapt/adabn)"
+        half = MXS.half_batch(a.batch_size)
+        n_nih = len(d.mix["x"])
+
+        def mix_batch(perm_nih, i):
+            bn = perm_nih[i:i + half]
+            bd = rng.integers(0, d.n_tr, a.batch_size - half)
+            xs = src_transform(np.stack([d.src_tr.get(int(k), rng)[0] for k in bd]), rng)
+            yb_np = np.concatenate([d.mix["y"][bn], ytr[bd]]).astype(np.float32)
+            is_nih = np.r_[np.ones(len(bn), bool), np.zeros(len(bd), bool)]
+            return (net.tensor(np.concatenate([d.mix["x"][bn], xs])), torch.from_numpy(yb_np).to(dev),
+                    torch.from_numpy(MXS.loss_weights(yb_np, is_nih)).to(dev))
+
     patience = getattr(a, "patience", None)
     min_epoch = (a.warmup_epochs + patience) if d.arm == "a1" and patience else 0
 
@@ -150,11 +167,15 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator, ckpt_path=N
             start = epochs
     for ep in range(start, epochs):
         model.train()
-        perm = sample_epoch(groups, ppc, rng) if groups is not None else rng.permutation(d.n_tr)    # mặc định không đổi (cùng rng)
+        perm = sample_epoch(groups, ppc, rng) if groups is not None else rng.permutation(n_nih if mix else d.n_tr)    # mặc định không đổi (cùng rng)
+        step = half if mix else a.batch_size
         t0, tot, lm_tot, tp_tot, n_it = time.time(), 0.0, 0.0, 0.0, 0
         lam = a.gamma * Lm.ramp(ep, a.warmup_epochs, epochs) if d.arm == "a1" else 0.0
-        for i in range(0, len(perm) - a.batch_size + 1, a.batch_size):
-            xb, yb = batch(perm[i:i + a.batch_size])
+        for i in range(0, len(perm) - step + 1, step):
+            if mix:
+                xb, yb, wb = mix_batch(perm, i)
+            else:
+                xb, yb = batch(perm[i:i + a.batch_size])
             if d.arm == "a1":
                 tidx = rng.integers(0, len(d.xpool), a.batch_size)
                 if a.seed_frac and d.seed_idx is not None:           # E13: lấy mẫu quá mức ảnh seed
@@ -178,6 +199,10 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator, ckpt_path=N
                     loss = loss + F.binary_cross_entropy_with_logits(
                         lsb, torch.from_numpy(d.ypool[sidx]).to(dev).float(), pos_weight=torch.tensor([d.sup_pw], device=dev))
                 lm_tot += float(lm.detach()); tp_tot += float(pt.mean())
+            elif mix:
+                with torch.autocast(**net.amp):
+                    lg = model(net.to_input(augment(xb))).squeeze(1).float()
+                loss = (F.binary_cross_entropy_with_logits(lg, yb, reduction="none") * wb).mean()
             else:
                 with torch.autocast(**net.amp):
                     loss = lossf(model(net.to_input(augment(xb))).squeeze(1).float(), yb)
@@ -188,12 +213,20 @@ def fit(net: Net, a, d: Data, epochs: int, rng: np.random.Generator, ckpt_path=N
         sched.step()
         sv, yv_s = predict_source()
         tv = net.predict(d.xv)
-        h = {"epoch": ep, "loss": tot / max(1, len(perm)), "n_images": len(perm), "pos_frac": float(np.mean(ytr[perm])) if len(perm) else float("nan"), "source_val_auroc": Mx.auroc(yv_s, sv), "target_val_auroc": Mx.auroc(d.yv, tv),
+        h = {"epoch": ep, "loss": tot / max(1, len(perm)), "n_images": len(perm), "pos_frac": float(np.mean(ytr[perm])) if (len(perm) and not mix) else float("nan"), "source_val_auroc": Mx.auroc(yv_s, sv), "target_val_auroc": Mx.auroc(d.yv, tv),
              "sec": round(time.time() - t0, 1)}
         if d.arm == "a1":
             h.update({"lambda": lam, "lmmd": lm_tot / max(1, n_it), "target_pseudo_pos_rate": tp_tot / max(1, n_it)})
+        if mix:                                                  # AUROC NIH người lớn giữ ra (mọi tư thế = tiêu chí; PA = điều kiện đọc)
+            sn = net.predict(d.mix["xv"])
+            h["nih_val_auroc"] = Mx.auroc(d.mix["yv"], sn)
+            h["nih_val_auroc_PA"] = Mx.auroc(d.mix["yv"][d.mix["pa_v"]], sn[d.mix["pa_v"]])
         hist.append(h)
-        crit = h["target_val_auroc"] if a.select == "target_val" else h["source_val_auroc"]
+        if a.select == "mix_mean":
+            assert mix, "--select mix_mean cần --mix-nih"
+            crit = MXS.select_crit(h["source_val_auroc"], h["nih_val_auroc"])
+        else:
+            crit = h["target_val_auroc"] if a.select == "target_val" else h["source_val_auroc"]
         if crit > best:
             best, best_state, last_improve = crit, net.state(), ep
             h["best"] = True

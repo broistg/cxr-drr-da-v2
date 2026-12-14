@@ -67,7 +67,11 @@ def main():
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--wd", type=float, default=1e-4)
-    ap.add_argument("--select", choices=["target_val", "source_val"], default="target_val")
+    ap.add_argument("--select", choices=["target_val", "source_val", "mix_mean"], default="target_val",
+                    help="mix_mean (P1-K3c, cần --mix-nih): trung bình AUROC DRR source_val và NIH người lớn giữ ra")
+    ap.add_argument("--mix-nih", type=Path, default=None, help="P1-K3c: manifest NIH người lớn (data/processed/nih_r1/manifest.csv). Batch 1:1 NIH thật + DRR, epoch = một lượt qua NIH huấn luyện; "
+                                                                "fold NIH giữ ra = --val-fold. Chỉ a0, --select mix_mean, --crossfit, --target-fold all")
+    ap.add_argument("--mix-images", type=Path, default=ROOT / "data/raw/nih/images", help="ảnh NIH gốc (chỉ cần khi chưa có x256.npz cạnh manifest)")
     ap.add_argument("--no-pretrained", action="store_true", help="random init instead of ImageNet weights")
     ap.add_argument("--shuffle-labels", action="store_true", help="sanity control: permute the training labels")
     ap.add_argument("--min-pct", type=float, default=None, help="override positive_min_inf_pct_of_foot")
@@ -108,6 +112,12 @@ def main():
         assert a.sign and a.select == "source_val" and a.arm in ("a0", "a1") and not a.crossfit, "--nih-target cần --sign, --select source_val, nhánh a0/a1, không --crossfit"
         assert not (a.seed_labels or a.seed_supervised), "--nih-target không hỗ trợ nhãn đích (--seed-labels/--seed-supervised)"
         assert a.target_fold != "all" or (a.arm == "a0" and not a.adabn and a.pixel_adapt == "none"), "--target-fold all chỉ cho nhánh a0 không dùng ảnh đích"
+    if a.mix_nih:
+        assert a.arm == "a0" and a.select == "mix_mean" and a.sign and a.crossfit and a.target_fold == "all" and not a.nih_target and not a.adabn \
+            and a.pixel_adapt == "none" and not a.poses_per_case and not (a.seed_labels or a.seed_supervised), \
+            "--mix-nih cần a0, --select mix_mean, --sign, --crossfit, --target-fold all; không adabn/pixel-adapt/poses-per-case/nhãn đích"
+    elif a.select == "mix_mean":
+        raise SystemExit("--select mix_mean cần --mix-nih")
     if a.pixel_adapt != "none" or a.drr_blur > 0 or a.drr_noise > 0:
         assert a.arm in ("a0", "a1"), "--pixel-adapt / --drr-blur / --drr-noise đổi nguồn DRR: chỉ nhánh a0 / a1"
     run = CE.run_name(a)
@@ -192,11 +202,18 @@ def main():
     if a.shuffle_labels:
         d.ytr = rng.permutation(d.ytr.copy())
         print("SANITY CONTROL: training labels shuffled")
+    if a.mix_nih:
+        from drr_pipeline import mixsrc as MXS
+        d.mix = MXS.load_nih_mix(str(a.mix_nih), str(a.mix_images), None, a.sign, a.val_fold, rng if a.shuffle_labels else None)
+        print(f"nguồn trộn: NIH huấn luyện {len(d.mix['x'])} ({int(d.mix['y'].sum())} dương), giữ ra fold {a.val_fold}: {len(d.mix['xv'])} ({int(d.mix['yv'].sum())} dương, PA {int(d.mix['pa_v'].sum())})"
+              + (" | nhãn NIH huấn luyện đã xáo" if a.shuffle_labels else ""))
 
     # ---- huấn luyện ----
     net = Net(dev, pretrained=not a.no_pretrained)
     ckpt = out / "resume.pt"
     meta = {"run": run, "epochs": epochs, "n_tr": int(d.n_tr), "n_src_val": len(src_val), "n_test": int(len(yt))}
+    if d.mix:
+        meta["n_nih"] = int(len(d.mix["x"]))                # chỉ nhánh trộn: không đổi meta của run cũ (resume.pt)
     hist, best_state, last_state = CT.fit(net, a, d, epochs, rng, ckpt_path=ckpt, ckpt_meta=meta)
 
     # ---- đánh giá: checkpoint đã chọn (chính) và epoch cuối (phụ) ----
@@ -218,6 +235,8 @@ def main():
            "epochs": epochs, "epochs_run": len(hist), "min_pct": min_pct, "best_epoch": be["epoch"], "select": a.select,
            "source_val_auroc": be["source_val_auroc"], "target_val_auroc": be["target_val_auroc"],
            "test": test_best, "test_last_epoch": test_last, **extra, "history": hist}
+    if d.mix:
+        res.update({"mix_heldout_auroc": be["nih_val_auroc"], "mix_heldout_auroc_PA": be["nih_val_auroc_PA"], "mix_n_nih_train": int(len(d.mix["x"]))})
     if nih:                                             # ghi trước metrics.json: run có metrics.json thì chắc chắn đủ tệp
         CE.write_predictions(out / "predictions_test_last.csv", idt, rolet, yt, st_last)
     CE.write_outputs(out, res, idt, rolet, yt, st)

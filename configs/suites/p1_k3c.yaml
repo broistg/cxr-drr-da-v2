@@ -1,0 +1,43 @@
+# P1-K3c (docs/specs/P1-K3c-mixed-source.md): nguồn trộn = batch 1:1 (16 NIH người lớn thật + 16 DRR); epoch = một lượt qua NIH huấn luyện; chọn checkpoint theo
+# TB(AUROC DRR source_val, AUROC NIH giữ ra); 30 epoch, patience 5 (như R1). 12 MX (4 fold x seed 0-2) + 4 MX-null (nhãn xáo cả hai nguồn, seed 0).
+# Cần: cache DRR đông đặc (như T1), data/processed/nih_r1/{manifest.csv, x256.npz}, VinDr (DUA). Không đẩy cache DRR lên nền tảng ngoài.
+# Thử trước một run: python scripts/run_suite.py configs/suites/p1_k3c.yaml --dry-run ; tổng hợp: python scripts/summarize_k3c.py
+name: p1_k3c
+description: 'P1-K3c: nguồn trộn NIH thật + DRR (đông đặc), chấm VinDr-PCXR'
+defaults:
+  patience: 5
+  epochs: 30
+  arm: a0
+  sign: consolidation
+  profile: moderate
+  views: [ap]
+  select: mix_mean
+  mix-nih: data/processed/nih_r1/manifest.csv
+  splits: data/processed/source_splits/consolidation_Rm.yaml
+  drr-out: data/processed/drr/consolidation
+  crossfit: data/processed/vindr_pcxr/crossfit.csv
+  target-fold: all
+  out-dir: outputs/p1_k3c
+seeds: [0, 1, 2]
+variants:
+- name: mx_f0
+  args: {val-fold: 0}
+- name: mx_f1
+  args: {val-fold: 1}
+- name: mx_f2
+  args: {val-fold: 2}
+- name: mx_f3
+  args: {val-fold: 3}
+- name: null_mx_f0
+  args: {val-fold: 0, shuffle-labels: true}
+  seeds: [0]
+- name: null_mx_f1
+  args: {val-fold: 1, shuffle-labels: true}
+  seeds: [0]
+- name: null_mx_f2
+  args: {val-fold: 2, shuffle-labels: true}
+  seeds: [0]
+- name: null_mx_f3
+  args: {val-fold: 3, shuffle-labels: true}
+  seeds: [0]
+summary: false

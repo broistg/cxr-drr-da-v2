@@ -36,7 +36,8 @@ def run_name(a) -> str:
         s += f"_bl{a.drr_blur:g}"
     if a.drr_noise > 0:
         s += f"_nz{a.drr_noise:g}"
-    return s + ("_adabn" if a.adabn else "") + ("_shuffled" if a.shuffle_labels else "") + ("_selsrc" if a.select == "source_val" else "")
+    return s + ("_mix" if getattr(a, "mix_nih", None) else "") + ("_adabn" if a.adabn else "") + ("_shuffled" if a.shuffle_labels else "") \
+        + ("_selsrc" if a.select == "source_val" else "") + ("_selmix" if a.select == "mix_mean" else "")
 
 
 def evaluate_scores(yv, tv, yt, st, roles: Sequence[str], n_boot: int = 2000, seed: int = 0) -> dict:
