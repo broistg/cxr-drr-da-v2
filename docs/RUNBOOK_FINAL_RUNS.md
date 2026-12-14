@@ -79,3 +79,12 @@ R1 không phụ thuộc bước 1 (M1 so sánh là T1 gốc), nên chạy song s
 ## 5. Sau cùng
 - Điền mục 7–8 ba spec; `docs/DECISIONS.md`.
 - Xoá Volume có VinDr (`& $M volume delete cxr-drr-data` sau khi đã lấy hết kết quả) và ghi ngày vào `docs/ACCESS_REGISTER.md` (cam kết DUA).
+
+## 6. K2 và X1 (viết 2026-12-14; chạy local; chạy được sau khi nhóm duyệt spec tương ứng)
+```powershell
+# K2: khởi tạo từ R1 thật + K nhãn đích (spec P1-K2; cần outputs/p1_r1 có best.pt của 12 run R1 và outputs/p1_k1)
+& $PY scripts/run_suite.py configs/suites/p1_k2.yaml --dry-run      # 15 ô
+& $PY scripts/run_suite.py configs/suites/p1_k2.yaml
+& $PY scripts/summarize_k2.py --k1-root outputs/p1_k1 --root outputs/p1_k2
+# X1a/b/c: lệnh ở docs/specs/P1-X1-controls.md mục 5
+```

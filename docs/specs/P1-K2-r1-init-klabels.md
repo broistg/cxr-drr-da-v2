@@ -11,7 +11,7 @@ H1 (DRR còn giá trị riêng): A-K không hơn P-K. H2 (thật ≥ DRR): A-K h
 - Dùng đúng 15 ô và bộ K nhãn của K1 (cùng (fold đích k, seed s), cùng hoán vị nhãn và `neg_ratio`; `select_labeled` tất định theo (k, s, K)), nên ghép cặp trực tiếp với P-K, T-K, N-K đã có. **Không chạy lại P/N/T.**
 - **A-K:** khởi tạo từ `best.pt` của run R1 (`outputs/p1_r1/r1_consolidation_f{k mod 4}_s{s}`; cùng quy tắc ghép fold nguồn `k mod 4` với K1), tinh chỉnh toàn mạng đúng cấu hình K1 (300 bước, batch 32, AdamW lr 1e-4, wd 1e-4, cosine, `pos_weight` 3, checkpoint bước cuối). K ∈ {10, 20, 40, tất cả}, K chính = 20: 15 ô × 4 K = 60 run ngắn.
 - Không rò rỉ: R1 chỉ thấy NIH người lớn (chọn checkpoint bằng NIH giữ ra), chưa thấy ảnh VinDr nào.
-- Cần mã: thêm nhánh "A" vào `train_k1.py` (cờ `--arms A`, `--init-root-r1`), thêm vào `summarize_k2` (hoặc mở rộng `summarize_k1`). Không đổi mã nhánh đã chạy; một test kiểm tính tất định của bộ K nhãn giữa các lần chạy (cùng danh sách ảnh với `labeled_ids` của K1).
+- Mã (viết 2026-12-14, trước khi chạy K2): nhánh A trong `scripts/train_k1.py` (`--arms A --init-root-r1 outputs/p1_r1`; không nằm trong nhánh mặc định của K1 nên suite K1 không đổi), `src/drr_pipeline/k1.py` (`r1_run_name`, `check_r1_run` kiểm đúng run R1: không null, đúng fold giữ ra `k mod 4` và seed; `verdict_k2`), `configs/suites/p1_k2.yaml` (15 ô), `scripts/summarize_k2.py` (ghép ô K1 và K2; DỪNG nếu ảnh chấm hoặc `labeled_ids` khác nhau), test trong `tests/test_k1.py`. Mã nhánh đã chạy (P, N, T, probe) không đổi.
 - Chi phí: khoảng 60 run × 1–2 phút ≈ 1–2 giờ GPU.
 
 ## 3. Chỉ số
@@ -32,8 +32,8 @@ Nguồn R1 và M1 khác số ca dương và loại nhãn (nhãn máy so với nh
 ## 6. Việc trước khi chạy
 1. Nhóm và TS. Sách duyệt (K chính, luật mục 4); ghi tên và ngày ở dòng đầu.
 2. Xác nhận 12 `best.pt` R1 trong `outputs/p1_r1` (tải về từ Volume nếu cần).
-3. Mã nhánh A + test; một run thử.
-4. 60 run; tổng hợp; điền mục 7–8 và `docs/DECISIONS.md`.
+3. Mã nhánh A + test: đã viết (mục 2). Chạy thử một ô: `python scripts/train_k1.py --target-fold 0 --seed 0 --arms A --steps 20 --out-dir outputs/p1_k2_smoke` (số không dùng).
+4. Chạy local: `python scripts/run_suite.py configs/suites/p1_k2.yaml --dry-run` (15 ô), rồi `python scripts/run_suite.py configs/suites/p1_k2.yaml`; Modal: `modal run --detach cloud/modal_suite.py::suite --suite-file configs/suites/p1_k2.yaml`. Tổng hợp: `python scripts/summarize_k2.py --k1-root outputs/p1_k1 --root outputs/p1_k2` (cần cả `outputs/p1_k1`, có `labeled_ids`); điền mục 7–8 và `docs/DECISIONS.md`.
 
 ## 7. Kết quả (điền sau khi chạy)
 Chưa chạy.

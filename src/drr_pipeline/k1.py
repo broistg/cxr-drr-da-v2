@@ -44,6 +44,13 @@ ARM_NAMES = {"P": "P-K (M1 → tinh chỉnh)", "N": "N-K (null → tinh chỉnh)
              "PL": "PL-K (M1 đóng băng + logistic, mô tả)", "B0": "B0-K (7 yếu tố B0)", "S": "S-K (logit M1 + B0)"}
 COMPARE = ("T", "L", "N", "B0", "S")     # Δ = P-K - X-K
 
+# ---- P1-K2 (docs/specs/P1-K2-r1-init-klabels.md): nhánh A = khởi tạo từ best.pt của R1 (NIH người lớn thật), tinh chỉnh cùng cách; KHÔNG nằm trong FINETUNE_ARMS
+# để suite K1 (mặc định mọi nhánh) không đổi và không đòi checkpoint R1.
+K2_ARMS = ("A",)
+ARM_NAMES["A"] = "A-K (R1 thật → tinh chỉnh)"
+K2_EQ = 0.03                             # ngưỡng tương đương (cùng R1)
+K2_COMPARE = ("P", "T", "N")             # Δ = A-K - X-K; chính là A - P
+
 
 def k_label(K) -> str:
     return "all" if K == "all" else str(int(K))
@@ -74,6 +81,33 @@ def check_init_run(run_dir: Path, null: bool) -> dict:
     if bad:
         raise ValueError(f"{run_dir.name}: không phải run M1/null N = tất cả đúng cấu hình T1 ({', '.join(bad)})")
     return {"run": run_dir.name, "dir": str(run_dir), "patience": a.get("patience"), "val_fold": a.get("val_fold"), "seed": a.get("seed")}
+
+
+def r1_run_name(target_fold: int, seed: int, sign: str = "consolidation") -> str:
+    """Run R1 (train_real_src.py) dùng làm khởi tạo nhánh A của ô (k, s): fold NIH giữ ra = k mod 4, cùng seed (quy tắc cố định trước, spec K2 mục 2)."""
+    return f"r1_{sign}_f{target_fold % N_SOURCE_FOLDS}_s{seed}"
+
+
+def check_r1_run(run_dir: Path, target_fold: int, seed: int) -> dict:
+    """Kiểm checkpoint R1 đúng loại (R1 thật, không xáo nhãn, không giới hạn ảnh, đúng fold giữ ra và seed). Trả mô tả để ghi vào metrics."""
+    run_dir = Path(run_dir)
+    if not (run_dir / "best.pt").exists():
+        raise FileNotFoundError(f"thiếu {run_dir / 'best.pt'}: cần checkpoint R1 (outputs/p1_r1, spec K2 mục 6)")
+    a = json.loads((run_dir / "metrics.json").read_text(encoding="utf8"))["args"]
+    bad = []
+    if a.get("arm") != "r1":
+        bad.append(f"arm={a.get('arm')}")
+    if a.get("shuffle_labels"):
+        bad.append("shuffle_labels=True")
+    if a.get("max_train"):
+        bad.append(f"max_train={a.get('max_train')}")
+    if int(a.get("val_fold", -1)) != target_fold % N_SOURCE_FOLDS:
+        bad.append(f"val_fold={a.get('val_fold')}")
+    if int(a.get("seed", -1)) != seed:
+        bad.append(f"seed={a.get('seed')}")
+    if bad:
+        raise ValueError(f"{run_dir.name}: không phải run R1 đúng cấu hình cho ô (k={target_fold}, s={seed}) ({', '.join(bad)})")
+    return {"run": run_dir.name, "dir": str(run_dir), "val_fold": a.get("val_fold"), "seed": a.get("seed")}
 
 
 def select_labeled(y: np.ndarray, target_fold: int, seed: int, K, neg_ratio: int = NEG_RATIO) -> np.ndarray:
@@ -297,3 +331,23 @@ def verdict(d: Dict[str, dict], table: Dict[Tuple[str, str], dict], losses_ok: b
     else:
         label = "không kết luận"
     return {"label": label, "conditions": cond, "t_all": t_all, "l_all": l_all}
+
+
+def verdict_k2(d: Dict[str, dict], losses_ok: bool, t_all: float) -> dict:
+    """Luật spec K2 mục 4 ở K = 20. ``d["P"]`` = paired_delta(A_20, P_20), ``d["T"]`` = paired_delta(A_20, T_20) (mô tả); ``t_all`` = AUROC T-K ở K = tất cả."""
+    ap = d.get("P", {})
+    cond = {"thật hơn DRR: cận dưới CI của A−P > 0 và Δ ≥ +0,03 ở ≥ 3/5 fold": bool(ap.get("lo", -1) > 0 and ap.get("n_folds_ge", 0) >= FOLDS_MIN),
+            "DRR không kém thật: cận trên CI của A−P < +0,03": bool(ap.get("hi", 1) < K2_EQ)}
+    if not losses_ok:
+        label = "không đọc (loss huấn luyện A-K không giảm: lỗi)"
+    elif np.isfinite(t_all) and t_all < NOREAD_MAX:
+        label = "không đọc (T-K ở K = tất cả < 0,60)"
+    elif not ap.get("n"):
+        label = "chưa đủ dữ liệu (thiếu A-K hoặc P-K)"
+    elif list(cond.values())[0]:
+        label = "thật hơn DRR (khởi tạo từ nguồn X-quang người lớn thật tốt hơn DRR khi có K nhãn đích)"
+    elif list(cond.values())[1]:
+        label = "DRR không kém thật (A-K không hơn P-K đủ nhiều)"
+    else:
+        label = "không kết luận"
+    return {"label": label, "conditions": cond, "t_all": t_all}

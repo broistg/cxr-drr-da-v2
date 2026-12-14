@@ -1,0 +1,26 @@
+# P1-K2 (docs/specs/P1-K2-r1-init-klabels.md): nhánh A = khởi tạo best.pt của R1 (NIH người lớn thật) rồi tinh chỉnh với K nhãn đích; 15 ô = 5 fold đích x 3 seed.
+# Cùng bộ K nhãn và chuỗi batch với K1 nên ghép cặp với P/T/N đã chạy ở outputs/p1_k1 (KHÔNG chạy lại P/N/T). Cần outputs/p1_r1/r1_consolidation_f{0..3}_s{0..2}/best.pt (12 run R1),
+# VinDr-PCXR (DUA). Chạy: python scripts/run_suite.py configs/suites/p1_k2.yaml --dry-run   hoặc   modal run --detach cloud/modal_suite.py::suite --suite-file configs/suites/p1_k2.yaml
+# Tổng hợp (cần cả outputs/p1_k1): python scripts/summarize_k2.py
+name: p1_k2
+description: 'P1-K2: khởi tạo từ nguồn thật R1 rồi tinh chỉnh với K nhãn đích (đông đặc, VinDr-PCXR)'
+train-script: scripts/train_k1.py
+defaults:
+  arm: k2
+  sign: consolidation
+  arms: [A]
+  init-root-r1: outputs/p1_r1
+  out-dir: outputs/p1_k2
+seeds: [0, 1, 2]
+variants:
+- name: k2_t0
+  args: {target-fold: 0}
+- name: k2_t1
+  args: {target-fold: 1}
+- name: k2_t2
+  args: {target-fold: 2}
+- name: k2_t3
+  args: {target-fold: 3}
+- name: k2_t4
+  args: {target-fold: 4}
+summary: false
