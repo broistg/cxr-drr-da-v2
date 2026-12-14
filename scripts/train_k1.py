@@ -53,10 +53,11 @@ def main():
     ap.add_argument("--arm", default="k1", help="chỉ để run_suite/modal_suite đọc (suite bắt buộc có 'arm'); không đổi gì")
     ap.add_argument("--sign", default="consolidation")
     ap.add_argument("--init-root", type=Path, default=Path("outputs/p1_t1"), help="thư mục chứa run M1/null N = tất cả (best.pt) của T1 hoặc bản chạy lại")
-    ap.add_argument("--init-root-r1", type=Path, default=Path("outputs/p1_r1"), help="thư mục chứa run R1 (best.pt); chỉ dùng cho nhánh A (K2)")
+    ap.add_argument("--init-root-r1", type=Path, default=Path("outputs/p1_r1"), help="thư mục chứa run R1 (best.pt); chỉ dùng cho nhánh A (K2) và AN (K3b)")
     ap.add_argument("--ks", nargs="+", type=parse_k, default=list(k1.K_VALUES))
     ap.add_argument("--arms", nargs="+", default=list(k1.FINETUNE_ARMS + k1.PROBE_ARMS),
-                    choices=list(k1.FINETUNE_ARMS + k1.PROBE_ARMS + k1.K2_ARMS), help="mặc định = nhánh của K1; thêm A cho K2 (không nằm trong mặc định)")
+                    choices=list(k1.FINETUNE_ARMS + k1.PROBE_ARMS + k1.K2_ARMS + k1.K3B_ARMS),
+                    help="mặc định = nhánh của K1; thêm A cho K2, AN cho K3b (không nằm trong mặc định)")
     ap.add_argument("--steps", type=int, default=k1.STEPS, help="đăng ký 300; chỉ đổi khi chạy thử (smoke)")
     ap.add_argument("--vindr-dir", type=Path, default=ROOT / "data/processed/vindr_pcxr")
     ap.add_argument("--crossfit", type=Path, default=ROOT / "data/processed/vindr_pcxr/crossfit.csv")
@@ -90,6 +91,8 @@ def main():
         init["N"] = k1.check_init_run(a.init_root / k1.init_run_name(k, s, True, a.sign), null=True)
     if "A" in a.arms:
         init["A"] = k1.check_r1_run(a.init_root_r1 / k1.r1_run_name(k, s, a.sign), k, s)
+    if "AN" in a.arms:
+        init["AN"] = k1.check_r1_run(a.init_root_r1 / k1.r1_run_name(k, s, a.sign, null=True), k, s, null=True)
     print("khởi tạo:", {x: v["run"] for x, v in init.items()})
 
     # ---- dữ liệu đích: fold k chỉ để chấm
@@ -147,6 +150,10 @@ def main():
         net = Net(dev, pretrained=False)
         net.model.load_state_dict(torch.load(Path(init["A"]["dir"]) / "best.pt", map_location="cpu"))
         cols["R1_init"], cols_v["R1_init"] = net.predict(xe), net.predict(xv)
+    if "AN" in init:
+        net = Net(dev, pretrained=False)
+        net.model.load_state_dict(torch.load(Path(init["AN"]["dir"]) / "best.pt", map_location="cpu"))
+        cols["NULLR1_init"], cols_v["NULLR1_init"] = net.predict(xe), net.predict(xv)
     if "L" in a.arms:
         net = Net(dev, pretrained=True)
         feats["L"] = (k1.features(net, xe), k1.features(net, xv), k1.features(net, xl))
@@ -171,18 +178,18 @@ def main():
             se_v = B.b0_strict(Zl[i], yk, Ze)
             cols[k1.col("S", K)], cols_v[k1.col("S", K)] = se_v[:len(ye)], se_v[len(ye):]
         # ---- nhánh tinh chỉnh (GPU)
-        for arm in k1.FINETUNE_ARMS + k1.K2_ARMS:
+        for arm in k1.FINETUNE_ARMS + k1.K2_ARMS + k1.K3B_ARMS:
             if arm not in a.arms:
                 continue
             net = Net(dev, pretrained=arm == "T")
-            if arm in ("P", "N", "A"):
+            if arm in ("P", "N", "A", "AN"):
                 net.model.load_state_dict(torch.load(Path(init[arm]["dir"]) / "best.pt", map_location="cpu"))
             t1 = time.time()
             losses = k1.finetune(net, xl[i], yk, bseed, steps=a.steps)
             c = k1.col(arm, K)
             cols[c], cols_v[c] = net.predict(xe), net.predict(xv)
             info["losses"][c], info["loss_ok"][c] = losses, k1.loss_decreased(losses)
-            if nih is not None and K == k1.K_MAIN and arm in ("P", "T", "A"):
+            if nih is not None and K == k1.K_MAIN and arm in ("P", "T", "A", "AN"):
                 nih["scores"][c] = net.predict(nih["x"])
             print(f"  {c}: {time.time() - t1:.0f}s, loss {losses[0]:.3f} -> {losses[-1]:.3f}, AUROC {Mx.auroc(ye, cols[c]):.3f}", flush=True)
             del net

@@ -1,0 +1,25 @@
+# P1-K3b (docs/specs/P1-K3-complementarity-nullinit.md): khởi tạo từ Null-R1 (nhãn NIH xáo) rồi tinh chỉnh với K nhãn đích; 15 ô = 5 fold đích x 3 seed, cùng bộ K nhãn
+# và chuỗi batch với K1/K2. Cần outputs/p1_r1/r1_consolidation_f{0..3}_s0_shuffled/best.pt (4 run Null-R1 có sẵn), VinDr-PCXR (DUA).
+# Chạy: python scripts/run_suite.py configs/suites/p1_k3b.yaml --dry-run   Tổng hợp: python scripts/summarize_k3.py --part b
+name: p1_k3b
+description: 'P1-K3b: khởi tạo Null-R1 rồi tinh chỉnh với K nhãn đích (đông đặc, VinDr-PCXR)'
+train-script: scripts/train_k1.py
+defaults:
+  arm: k3b
+  sign: consolidation
+  arms: [AN]
+  init-root-r1: outputs/p1_r1
+  out-dir: outputs/p1_k3b
+seeds: [0, 1, 2]
+variants:
+- name: k3b_t0
+  args: {target-fold: 0}
+- name: k3b_t1
+  args: {target-fold: 1}
+- name: k3b_t2
+  args: {target-fold: 2}
+- name: k3b_t3
+  args: {target-fold: 3}
+- name: k3b_t4
+  args: {target-fold: 4}
+summary: false

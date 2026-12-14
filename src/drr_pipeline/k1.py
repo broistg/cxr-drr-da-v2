@@ -51,6 +51,12 @@ ARM_NAMES["A"] = "A-K (R1 thật → tinh chỉnh)"
 K2_EQ = 0.03                             # ngưỡng tương đương (cùng R1)
 K2_COMPARE = ("P", "T", "N")             # Δ = A-K - X-K; chính là A - P
 
+# ---- P1-K3b (docs/specs/P1-K3-complementarity-nullinit.md): nhánh AN = khởi tạo từ Null-R1 (nhãn NIH xáo), tinh chỉnh cùng cách. Chỉ có Null-R1 seed 0, fold giữ ra 0..3:
+# ô (k, s) dùng ``r1_consolidation_f{k mod 4}_s0_shuffled`` cho MỌI seed s (quy tắc cố định trước); seed s chỉ đổi chuỗi batch tinh chỉnh.
+K3B_ARMS = ("AN",)
+ARM_NAMES["AN"] = "AN-K (Null-R1 → tinh chỉnh)"
+NULL_R1_SEED = 0
+
 
 def k_label(K) -> str:
     return "all" if K == "all" else str(int(K))
@@ -83,12 +89,15 @@ def check_init_run(run_dir: Path, null: bool) -> dict:
     return {"run": run_dir.name, "dir": str(run_dir), "patience": a.get("patience"), "val_fold": a.get("val_fold"), "seed": a.get("seed")}
 
 
-def r1_run_name(target_fold: int, seed: int, sign: str = "consolidation") -> str:
-    """Run R1 (train_real_src.py) dùng làm khởi tạo nhánh A của ô (k, s): fold NIH giữ ra = k mod 4, cùng seed (quy tắc cố định trước, spec K2 mục 2)."""
+def r1_run_name(target_fold: int, seed: int, sign: str = "consolidation", null: bool = False) -> str:
+    """Run R1 (train_real_src.py) dùng làm khởi tạo nhánh A của ô (k, s): fold NIH giữ ra = k mod 4, cùng seed (quy tắc cố định trước, spec K2 mục 2).
+    ``null`` (nhánh AN, K3b): run Null-R1 ``..._s0_shuffled``, seed của run luôn là NULL_R1_SEED bất kể seed của ô."""
+    if null:
+        return f"r1_{sign}_f{target_fold % N_SOURCE_FOLDS}_s{NULL_R1_SEED}_shuffled"
     return f"r1_{sign}_f{target_fold % N_SOURCE_FOLDS}_s{seed}"
 
 
-def check_r1_run(run_dir: Path, target_fold: int, seed: int) -> dict:
+def check_r1_run(run_dir: Path, target_fold: int, seed: int, null: bool = False) -> dict:
     """Kiểm checkpoint R1 đúng loại (R1 thật, không xáo nhãn, không giới hạn ảnh, đúng fold giữ ra và seed). Trả mô tả để ghi vào metrics."""
     run_dir = Path(run_dir)
     if not (run_dir / "best.pt").exists():
@@ -97,13 +106,13 @@ def check_r1_run(run_dir: Path, target_fold: int, seed: int) -> dict:
     bad = []
     if a.get("arm") != "r1":
         bad.append(f"arm={a.get('arm')}")
-    if a.get("shuffle_labels"):
-        bad.append("shuffle_labels=True")
+    if bool(a.get("shuffle_labels")) != null:
+        bad.append(f"shuffle_labels={a.get('shuffle_labels')} (cần {null})")
     if a.get("max_train"):
         bad.append(f"max_train={a.get('max_train')}")
     if int(a.get("val_fold", -1)) != target_fold % N_SOURCE_FOLDS:
         bad.append(f"val_fold={a.get('val_fold')}")
-    if int(a.get("seed", -1)) != seed:
+    if int(a.get("seed", -1)) != (NULL_R1_SEED if null else seed):
         bad.append(f"seed={a.get('seed')}")
     if bad:
         raise ValueError(f"{run_dir.name}: không phải run R1 đúng cấu hình cho ô (k={target_fold}, s={seed}) ({', '.join(bad)})")
