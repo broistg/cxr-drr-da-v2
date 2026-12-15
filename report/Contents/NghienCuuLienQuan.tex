@@ -1,0 +1,178 @@
+% Cột căn trái cho bảng (định nghĩa lại không gây lỗi)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\textit{Chương này điểm lại các công trình đã công bố có liên quan trực tiếp tới đề tài: (i) các phương pháp sinh DRR từ CT, (ii) huấn luyện mô hình X-quang ngực bằng DRR, (iii) thu hẹp khoảng cách giữa DRR và phim thật, (iv) phân loại, phát hiện và phân vùng trên X-quang ngực, (v) nhãn yếu và đường tắt, (vi) học sâu trên X-quang ngực trẻ em. Nguyên lý của các kỹ thuật đã có ở chương~3 và không nhắc lại ở đây. Phần cuối tổng hợp các công trình gần nhất và chỉ ra khoảng trống mà đề tài nhắm tới. Các con số được trích từ bản công bố của từng bài, kèm điều kiện đo khi điều kiện đó ảnh hưởng tới cách hiểu con số.}
+\label{sec:lienquan}
+
+\subsection{Các phương pháp sinh DRR từ CT}
+\label{sec:lq-sim}
+$\indent$ Mục này khảo sát các công trình đề xuất cách sinh DRR. Công thức chiếu đã được trình bày ở mục~\ref{sec:lt-drr}, nên ở đây nhóm chỉ xét mỗi công trình giải quyết vấn đề gì, đạt kết quả nào và còn hạn chế gì. Các công trình được chia thành năm nhóm, tóm tắt ở Bảng~\ref{tab:drr-methods}. Mục~\ref{sec:lq-sim-compare} điểm qua những nghiên cứu đã so sánh trực tiếp các cách sinh với nhau.
+
+\subsubsection{Tăng tốc phép chiếu}
+$\indent$ DRR ban đầu được dùng chủ yếu để căn chỉnh CT với ảnh X-quang trong xạ trị và can thiệp. Thuật toán căn chỉnh phải sinh lại DRR rất nhiều lần, nên các công trình thời kỳ này tập trung vào tốc độ. Siddon \cite{siddon1985fast} đưa ra cách tính chính xác độ dài đường đi của tia qua từng voxel. Jacobs và cộng sự \cite{jacobs1998fast} cải tiến thuật toán này bằng cách xác định lần lượt voxel kế tiếp trên tia, nhờ đó giảm đáng kể thời gian tính. Biến thể Siddon--Jacobs được cài đặt trong thư viện ITK và là công cụ mà DRR-RATE \cite{hou2024drrrate} sử dụng.
+
+Hai hướng khác tránh việc dò từng tia. Russakoff và cộng sự \cite{russakoff2005fast} tính trước một trường suy giảm (\textit{attenuation field}), tức một bảng lưu giá trị tích phân của các tia, rồi tra bảng khi cần ảnh ở tư thế mới. Trên dữ liệu cột sống của bốn bệnh nhân, việc căn chỉnh nhanh hơn khoảng mười lần so với dò tia mà độ chính xác gần như không đổi. Đổi lại, phương pháp cần một bước tính trước cho mỗi CT và chỉ dùng được trong phạm vi chuyển động đã định. Spoerk và cộng sự \cite{spoerk2007fast} chiếu từng voxel lên mặt phẳng ảnh (\textit{splatting}) bằng GPU, giảm 70--90\% thời gian so với bản chạy trên CPU. Các bộ công cụ mã nguồn mở như Plastimatch \cite{sharp2010plastimatch} và TIGRE \cite{biguri2016tigre} cũng có chức năng sinh ảnh chiếu từ CT và thường được dùng làm mốc so sánh. Điểm chung của nhóm này là chỉ mô phỏng phần suy giảm của chùm tia, chưa xét tán xạ và nhiễu.
+
+\subsubsection{Mô phỏng quá trình vật lý}
+$\indent$ Nhóm thứ hai ưu tiên độ giống thật. Mô phỏng Monte Carlo theo dõi từng photon nên tái hiện được cả tán xạ, nhưng rất chậm. Badal và Badano \cite{badal2009accelerating} đưa mô phỏng này lên GPU và nhanh hơn 27 lần so với một nhân CPU. gDRR \cite{jia2012gdrr} kết hợp hai cách: dò tia để tính tín hiệu chính, Monte Carlo để tính tán xạ và nhiễu, có xét phổ đa năng lượng và đáp ứng đầu thu. Với một ảnh chiếu của CT chùm nón, phần dò tia mất 1,2--2,3 giây còn phần Monte Carlo mất 28,1--95,3 giây. Tán xạ tính được lệch 3,8\% so với phần mềm chuẩn EGSnrc.
+
+DeepDRR \cite{unberath2018deepdrr} thay các bước tốn kém bằng mạng nơ-ron để sinh được dữ liệu ở quy mô huấn luyện. Một mạng tách CT thành không khí, mô mềm và xương, một mạng khác ước lượng tán xạ, còn phần suy giảm được tính theo phổ năng lượng của nguồn tia rồi thêm nhiễu. Mỗi ảnh $615\times479$ mất khoảng 2 giây, trong khi theo các tác giả, một ảnh Monte Carlo với $10^{10}$ photon mất khoảng 4 giờ. Ở bài toán tìm mốc giải phẫu vùng chậu, mô hình học trên DeepDRR dự đoán được trên ảnh thật chụp từ thi thể, còn mô hình học trên DRR thông thường thì không. Tuy vậy, bài báo chỉ minh hoạ so sánh này bằng hình và dẫn sang một công trình khác cho phần số liệu. gVirtualXray \cite{pointon2023gvxr} mô phỏng suy giảm trên mô hình bề mặt dạng lưới tam giác thay vì trên voxel. Công cụ này chỉ lệch 3,12\% so với Monte Carlo và mất 23 mili giây mỗi ảnh, nhưng bỏ qua tán xạ và đòi hỏi phải phân vùng CT thành các bề mặt trước.
+
+\subsubsection{Bộ sinh khả vi và biểu diễn học được}
+$\indent$ DiffDRR \cite{gopalakrishnan2022diffdrr} viết lại thuật toán Siddon thành các phép toán tensor trên PyTorch, nhờ đó chạy trên GPU và tính được đạo hàm theo tư thế chụp. Ảnh $200\times200$ được sinh trong 72,7 mili giây, so với 1.784 mili giây của Plastimatch trên CPU, và sai khác giữa hai bên rất nhỏ (RMSE khoảng $8{,}3\times10^{-4}$ trên thang cường độ 0--1). Mục tiêu của công trình là căn chỉnh ảnh trong phẫu thuật. Chính các tác giả lưu ý rằng ảnh sinh ra chưa thực tế vì không mô phỏng tán xạ, và điều này có thể hạn chế việc dùng chúng để tiền huấn luyện.
+
+DDGS-CT \cite{gao2024ddgs} biểu diễn khối ảnh CT bằng một tập phân bố Gauss ba chiều (\textit{Gaussian splatting}), trong đó một phần phụ thuộc hướng nhìn để xấp xỉ tán xạ. Phương pháp cho ảnh gần với ảnh tham chiếu hơn các phương pháp cùng họ, và căn chỉnh tư thế chính xác hơn DiffDRR trong thực nghiệm của bài báo. Hạn chế đối với việc tạo dữ liệu quy mô lớn là phải tối ưu một mô hình riêng cho từng CT.
+
+\subsubsection{Chiếu song song có trọng số}
+$\indent$ Các công trình trên X-quang ngực thường đơn giản hoá hình học bằng chùm tia song song, với lý do nguồn tia ở xa bệnh nhân. Campo và cộng sự \cite{campo2018emphysema} biến đổi giá trị HU qua một hàm mũ theo định luật Lambert--Beer rồi lấy trung bình dọc theo hướng trước--sau. Gozes và Greenspan \cite{gozes2018lung,gozes2020bone} phát triển cách sinh ảnh của mình dựa trên công trình này.
+
+Hai công trình khác thay đổi trọng số của các voxel trên tia để làm rõ cấu trúc cần quan sát. softMip \cite{meyer2008softmip} sắp xếp các voxel trên tia theo cường độ rồi gán trọng số theo thứ hạng, cho kết quả nằm giữa phép chiếu trung bình và phép chiếu cường độ cực đại. Trên phantom chụp bằng bảy máy CT, ảnh softMip ít nhiễu hơn phép chiếu cực đại và sắc nét hơn phép chiếu trung bình. Carey và cộng sự \cite{carey2021thoracic} áp dụng ý tưởng tương tự cho từng lát dày 2 cm của CT liều siêu thấp. Trên 22 bệnh nhân, ba bác sĩ đọc ảnh này đạt AUC 0,803 so với 0,648 khi đọc phim X-quang thường, đối với nhóm bệnh phổi khu trú. Cần lưu ý rằng đây là một chồng ảnh lát dày chứ không phải một ảnh chiếu duy nhất, và hàm trọng số do một bác sĩ chọn bằng mắt. Các phép chiếu có trọng số phục vụ việc đọc ảnh, nên giá trị điểm ảnh không còn là tích phân suy giảm vật lý.
+
+\subsubsection{Kết hợp phép chiếu với mô hình dịch ảnh}
+$\indent$ Nhóm gần đây nhất giữ phép chiếu đơn giản để bảo đảm hình học, sau đó dùng mạng nơ-ron để sửa diện mạo. RealDRR \cite{dhont2020realdrr} dò tia để có ảnh thô rồi dùng mạng sinh có điều kiện để chuyển sang dạng giống ảnh chụp thật, học từ 800 ảnh chiếu của hai bệnh nhân. Trên bệnh nhân chưa gặp, phương pháp tốt hơn phương pháp đối chứng ở mọi chỉ số tương đồng. Tuy nhiên, cách học này cần CT và ảnh chụp của cùng bệnh nhân ở cùng hình học, và dữ liệu chỉ gồm vùng chậu, đầu và một phantom ngực.
+
+Angaitkar và cộng sự \cite{angaitkar2026anatomy} bỏ yêu cầu ghép cặp đó. CT được tách thành xương, phổi và mô mềm ngoài phổi, mỗi phần được chiếu riêng theo phổ năng lượng. Phần xương và phần mô mềm được dịch sang diện mạo phim thật, còn phần phổi giữ nguyên để không làm sai lệch các vân phổi. Khoảng cách FID, đo mức khác biệt giữa hai phân phối ảnh (càng thấp càng giống), so với phim VinDr-CXR giảm xuống 8,2, trong khi bốn bộ sinh mã nguồn mở nằm trong khoảng 14,5--16,5.
+
+\begin{table}[H]
+	\centering
+	\caption{Các nhóm phương pháp sinh DRR từ CT. Thời gian lấy từ từng bài báo, đo trên phần cứng và kích thước ảnh khác nhau nên không so trực tiếp được. MC: Monte Carlo.}
+	\label{tab:drr-methods}
+	\footnotesize
+	\begin{tabularx}{\textwidth}{L{2.5cm} L{3.4cm} X X}
+		\toprule
+		\textbf{Nhóm} & \textbf{Công trình} & \textbf{Kết quả chính} & \textbf{Hạn chế khi tạo dữ liệu huấn luyện} \\
+		\midrule
+		Tăng tốc phép chiếu & Siddon \cite{siddon1985fast}, Jacobs \cite{jacobs1998fast}, trường suy giảm \cite{russakoff2005fast}, splatting \cite{spoerk2007fast} & Căn chỉnh nhanh hơn khoảng 10 lần nhờ tính trước; GPU giảm 70--90\% thời gian & Không có tán xạ, nhiễu \\
+		Mô phỏng vật lý & MC trên GPU \cite{badal2009accelerating}, gDRR \cite{jia2012gdrr}, DeepDRR \cite{unberath2018deepdrr}, gVirtualXray \cite{pointon2023gvxr} & gDRR: tán xạ lệch 3,8\% so với EGSnrc; DeepDRR: khoảng 2 giây/ảnh; gVirtualXray: lệch 3,12\% so với MC & MC chậm; DeepDRR và gVirtualXray cần phân vùng vật liệu hoặc bề mặt trước \\
+		Khả vi, biểu diễn học được & DiffDRR \cite{gopalakrishnan2022diffdrr}, DDGS-CT \cite{gao2024ddgs} & DiffDRR: 72,7 ms cho ảnh $200\times200$, RMSE khoảng $8{,}3\times10^{-4}$ so với Plastimatch & DiffDRR không có tán xạ; DDGS-CT phải tối ưu riêng từng CT \\
+		Song song có trọng số & Campo \cite{campo2018emphysema}, softMip \cite{meyer2008softmip}, Carey \cite{carey2021thoracic} & Carey: AUC 0,803 so với 0,648 của phim thường khi bác sĩ đọc & Không có độ phân kỳ của chùm tia; trọng số chọn theo mục đích đọc ảnh \\
+		Chiếu kết hợp dịch ảnh & RealDRR \cite{dhont2020realdrr}, Angaitkar \cite{angaitkar2026anatomy} & Angaitkar: FID 8,2 so với 14,5--16,5 của các bộ sinh mã nguồn mở & Cần ảnh thật để học; RealDRR cần ảnh ghép cặp \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\subsubsection{Các nghiên cứu so sánh cách sinh DRR}
+\label{sec:lq-sim-compare}
+$\indent$ Ba công trình đã so sánh trực tiếp nhiều cách sinh, mỗi công trình trả lời một câu hỏi khác nhau.
+
+\textbf{Cách sinh có ảnh hưởng tới mô hình học trên DRR không?} Trong SyntheX, Gao và cộng sự \cite{gao2023synthex} tạo DRR khớp chính xác tư thế của 366 ảnh X-quang khớp háng thật, nên diện mạo là khác biệt duy nhất giữa hai bộ ảnh. Mô hình học trên DeepDRR định vị mốc giải phẫu trên ảnh thật tốt hơn mô hình học trên DRR dò tia đơn giản và DRR đã tăng tương phản bằng ngưỡng HU. Đáng chú ý, tăng cường ảnh thật mạnh có lợi cho DeepDRR nhưng lại làm kết quả của DRR đơn giản kém đi. Các tác giả giải thích rằng tương phản của xương trên DRR đơn giản vốn đã thấp.
+
+\textbf{DRR có giữ được thông tin bệnh trên lồng ngực không?} Paalvast và cộng sự \cite{paalvast2025drrquality} so sánh bốn cách sinh (DeepDRR, Campo, softMip và Carey) trên 197 bệnh nhân có cả CT liều siêu thấp và phim X-quang. CheXNet huấn luyện trên phim thật đạt AUC 0,80 trên phim và 0,75--0,82 trên bốn loại DRR, khác biệt không có ý nghĩa thống kê ($p > 0{,}26$). softMip cho AUC cao nhất. Sáu bác sĩ chỉ chấm chất lượng DRR ở mức 3,0--3,5 trên thang 6. Có nhãn bệnh chỉ gồm khoảng mười ca, nên các tác giả coi đây là nghiên cứu thăm dò.
+
+\textbf{Các bộ sinh mã nguồn mở khác nhau thế nào trên CT-RATE?} Angaitkar và cộng sự \cite{angaitkar2026anatomy} chiếu 22.124 khối ảnh CT của CT-RATE bằng DeepDRR, Plastimatch, TIGRE và một bản tối ưu của DiffDRR, rồi chấm bằng một mạng phân loại chỉ học trên phim CheXpert. AUROC trung bình của bốn dấu hiệu là 0,800 với DeepDRR và 0,772--0,782 với ba bộ còn lại. Riêng đông đặc, DeepDRR đạt 0,773 và DiffDRR đạt 0,747. Với tràn dịch màng phổi, hai con số là 0,885 và 0,842. Ảnh đã dịch sang diện mạo phim thật có FID thấp hơn hẳn nhưng AUROC trung bình chỉ 0,774. Như vậy, ảnh giống phim hơn về phân phối chưa chắc mang nhiều thông tin bệnh hơn.
+
+Đề tài dùng DiffDRR, thuộc nhóm chỉ mô phỏng suy giảm đơn năng. Lựa chọn này phù hợp với nhu cầu sinh nhiều tư thế và chiếu mặt nạ tổn thương cùng hình học với ảnh, nhưng các so sánh trên cho thấy nó không phải bộ sinh cho kết quả tốt nhất. Đây là một giới hạn cần tính đến khi đọc kết quả của đề tài.
+
+\subsection{Huấn luyện mô hình X-quang ngực bằng DRR}
+\label{sec:lq-drr}
+$\indent$ Mục này xét các công trình dùng DRR làm dữ liệu huấn luyện, sắp theo bài toán. Với mỗi công trình, nhóm ghi rõ mô hình đã được kiểm tra trên phim thật hay chưa, vì đó là câu hỏi chính của đề tài.
+
+\subsubsection{Phân loại và định lượng bệnh phổi}
+$\indent$ \textbf{DRR4Covid} \cite{zhang2020drr4covid} là công trình gần nhất và là xuất phát điểm của nhóm. Bộ sinh DRR dựa trên thuật toán Siddon--Jacobs, có thêm trọng số cho voxel tổn thương để điều chỉnh độ rõ của tổn thương và sinh nhãn điểm ảnh đi kèm (mục~\ref{sec:lt-drr-weighted}). Từ bộ COVID-19-CT-Seg gồm 20 CT, chỉ 10 CT còn giữ giá trị HU được dùng. Mỗi CT cho 40 DRR thẳng và 40 DRR nghiêng, tổng cộng 800 DRR. Một mạng FCN với xương sống ResNet-18 vừa phân loại vừa phân vùng, được thích nghi miền bằng LMMD. Trên 794 ca bình thường và 794 ca COVID-19, mô hình không dùng nhãn X-quang đạt AUC phân loại 0,989. Nhóm nhận thấy ba điểm cần thận trọng khi kế thừa: (i) việc khuếch đại tổn thương được thiết kế cho tổn thương mờ của COVID-19 và không có cơ sở vật lý cho các dấu hiệu khác, (ii) ca ``bình thường'' được tạo bằng cách làm nhạt tổn thương trên chính CT bệnh, có thể để lại dấu vết mà mạng học được, (iii) ca dương và ca âm của tập kiểm tra đến từ hai bộ dữ liệu khác nhau, nhưng bài báo không so với một mức tham chiếu chỉ dùng các đặc điểm ngoài tổn thương.
+
+\textbf{Mortani Barbosa và cộng sự} \cite{barbosa2020covid} định lượng vùng phổi mờ do COVID-19. Tổn thương được khoanh trên CT rồi chiếu song song cùng với ảnh để làm nhãn diện tích. Tập huấn luyện gồm DRR của 1.929 CT, cộng thêm 727 phim X-quang thật của ca chứng. Trên 86 bệnh nhân có CT và phim chụp cách nhau dưới 48 giờ, sai số tuyệt đối trung bình so với tỉ lệ tổn thương đo trên CT là 9,56--9,78\%, còn của trung bình hai chuyên gia là 11,98\%. Khác biệt này không có ý nghĩa thống kê.
+
+\textbf{DRR-RATE} (Hou và cộng sự \cite{hou2024drrrate}) sinh 50.188 DRR thẳng từ toàn bộ CT-RATE (21.304 bệnh nhân) bằng công cụ Siddon--Jacobs của ITK, kèm báo cáo và 18 nhãn bất thường mức ảnh suy từ báo cáo. CheXNet huấn luyện và kiểm tra trên DRR-RATE đạt AUC 0,66--0,95 cho sáu nhãn chung với CheXpert, trong đó tràn dịch màng phổi 0,95, tim to 0,92, đông đặc 0,74 và xẹp phổi 0,72. Khi huấn luyện trên CheXpert rồi kiểm tra trên DRR-RATE, tràn dịch còn 0,70 và đông đặc còn 0,62, trong khi kiểm tra trên chính CheXpert hai nhãn này đạt 0,95 và 0,84. Các tác giả quy mức giảm cho dịch chuyển miền. Công trình mới thử chiều từ phim thật sang DRR, ngược với chiều mà đề tài cần.
+
+Ba công trình khác mở rộng ý tưởng lấy nhãn định lượng từ CT. Campo và cộng sự \cite{campo2018emphysema} ước lượng mức khí phế thũng với nhãn là tỉ lệ thể tích phổi giảm tỉ trọng (LAA\%). Mô hình đạt sai số trung bình 3,96 điểm và AUC 0,907 ở ngưỡng 10\%, nhưng chỉ đánh giá trên ảnh mô phỏng. Saeed và cộng sự \cite{saeed2025cac} dùng DiffDRR để phát hiện vôi hoá động mạch vành từ 667 CT tim, đạt AUC 0,754 cũng chỉ trên DRR, và để việc chuyển sang phim thật cho nghiên cứu sau. Dorosti và cộng sự \cite{dorosti2025lung} ước lượng thể tích phổi bằng U-Net học trên DRR chùm nón có xét phổ năng lượng, sinh từ 5.959 CT. Trên 72 người có cả phim và CT, tương quan với thể tích đo trên CT là $r = 0{,}97$ ở DRR và $r = 0{,}91$ ở phim thật. Đây là một trong số ít công trình đo trên cùng người ở cả hai loại ảnh.
+
+\subsubsection{Phát hiện nốt phổi}
+$\indent$ Schultheiss và cộng sự \cite{schultheiss2021lung} chèn nốt phổi lấy từ 5 CT vào 855 CT của bộ LUNA16 rồi chiếu song song, nhờ đó biết chính xác vị trí từng nốt. Trên 201 ảnh tổng hợp, RetinaNet và U-Net được so với chín bác sĩ. Mạng tốt nhất đạt điểm wAFROC, chỉ số gộp khả năng phát hiện và định vị, là 0,81, nằm trong khoảng 0,54--0,87 của các bác sĩ. Các tác giả nêu rõ hạn chế: ảnh đọc là ảnh mô phỏng, số hình dạng nốt còn ít và phép chiếu chưa xét phổ đa năng lượng.
+
+\subsubsection{Phân vùng giải phẫu}
+$\indent$ Đây là bài toán mà nhãn chiếu từ CT được dùng ở quy mô lớn nhất. Gozes và Greenspan \cite{gozes2018lung} phân vùng phổi trên 516 CT của LIDC-IDRI rồi chiếu xuống để huấn luyện mạng phân vùng và làm rõ cấu trúc phổi, sau đó áp dụng lên phim của NIH. PAX-Ray \cite{seibold2022paxray} và bản mở rộng PAXRay++ \cite{seibold2023paxraypp} chiếu nhãn của nhiều cấu trúc nhỏ, trong đó PAXRay++ có 14.374 ảnh với 159 lớp giải phẫu. Cả hai chiếu song song dọc theo trục rồi ánh xạ lại tương phản và làm nổi xương. Với PAXRay++, cách kết xuất được chọn bằng quan sát trực quan.
+
+Hai công trình mới dùng chính CT-RATE. RadGenome-Anatomy \cite{ye2026radgenome} cộng giá trị suy giảm dọc theo trục, với cùng cách đổi HU sang suy giảm tương đối như đề tài nhưng không có độ phân kỳ của chùm tia. Mô hình chỉ học trên ảnh chiếu đạt Dice trung bình 0,777 cho phổi và tim trên 247 phim thật của bộ JSRT. AnyCXR \cite{dong2025anycxr} dùng DiffDRR sinh 126.410 ảnh từ 2.982 CT, thay đổi ngẫu nhiên cả hình học lẫn diện mạo. Mặt nạ do mô hình dự đoán trên 40 phim thật chỉ cần chỉnh sửa ít, nhưng các tác giả lưu ý rằng chuyên gia bắt đầu từ chính kết quả của mô hình nên con số này không phải ước lượng khách quan về độ chính xác.
+
+\subsubsection{Giảm bóng xương}
+$\indent$ Giảm bóng xương giúp làm rõ phần mô mềm bị xương sườn và xương đòn che. Phương pháp của Eslami và cộng sự \cite{eslami2020image} học đồng thời giảm xương và phân vùng cơ quan, nhưng cần cặp ảnh có xương và không xương, vốn khó thu thập trên phim thật. CT giải quyết được điểm này vì xương có thể được tách trước khi chiếu. Gozes và Greenspan \cite{gozes2020bone} huấn luyện U-Net trên các cặp DRR sinh từ 664 CT rồi áp dụng lên phim của NIH. Han và cộng sự \cite{han2021rsgan} chuyển tri thức về xương sườn từ DRR sang phim thật mà không cần ảnh ghép cặp, và báo cáo rằng kết hợp phim gốc với ảnh đã giảm xương cải thiện phân loại bệnh phổi. Angaitkar và cộng sự \cite{angaitkar2026anatomy} kiểm tra trên ba bộ phim thật (TBX11K, Node21 và VinDr-CXR). Khi dùng đồng thời phim gốc và ảnh đã giảm xương, độ nhạy phát hiện tổn thương tăng ở cả sáu cấu hình thử nghiệm.
+
+Cho và cộng sự \cite{cho2022bone} áp dụng hướng này cho \emph{trẻ em}. Một mạng dịch ảnh học trên DRR người lớn được dùng để chuyển 129 DRR trẻ em thành ảnh giống phim, từ đó có dữ liệu ghép cặp để huấn luyện mạng giảm xương cho phim nhi. Một bác sĩ chấm kết quả trung bình 3,31 trên thang 5. Đây là công trình duy nhất mà nhóm tìm thấy có dùng DRR cho X-quang ngực trẻ em. Bài toán là xử lý ảnh, không phải nhận biết dấu hiệu bệnh.
+
+\subsection{Thu hẹp khoảng cách giữa DRR và phim thật}
+\label{sec:lq-gap}
+$\indent$ Các công trình ở mục~\ref{sec:lq-sim} thu hẹp khoảng cách bằng cách làm cho DRR giống thật hơn. Một hướng khác giữ nguyên bộ sinh và xử lý khoảng cách khi huấn luyện mô hình.
+
+\textbf{Dịch ảnh có ràng buộc nhiệm vụ.} TD-GAN (Zhang và cộng sự \cite{zhang2018tdgan}) phân vùng nhiều cơ quan trên ảnh topogram, tức ảnh định vị chụp trước khi quét CT. Mạng phân vùng học trên 815 DRR có nhãn. Một mạng CycleGAN \cite{zhu2017cyclegan} cải tiến chuyển ảnh thật sang dạng giống DRR, và mạng phân vùng đã học được dùng để buộc ảnh sau khi chuyển giữ đúng cấu trúc cơ quan. Không dùng nhãn của 153 topogram, phương pháp đạt Dice trung bình 85\%, gần mức học có giám sát (88\%), trong khi áp dụng trực tiếp mạng học trên DRR thì ``thất bại hoàn toàn''. Bài toán ở đây là các cơ quan lớn, khác với tổn thương nhỏ.
+
+\textbf{Căn chỉnh đặc trưng.} DRR4Covid \cite{zhang2020drr4covid} dùng LMMD để kéo gần đặc trưng của DRR và phim thật theo từng lớp. Đây là công trình duy nhất trong Bảng~\ref{tab:related} thích nghi ở mức đặc trưng cho một dấu hiệu bệnh phổi, và là cơ sở để nhóm thử nghiệm cùng kỹ thuật này với dấu hiệu khác.
+
+\textbf{Ngẫu nhiên hoá miền.} SyntheX \cite{gao2023synthex} không dùng ảnh thật khi huấn luyện mà thay đổi mạnh diện mạo của DRR. Ở bài toán khớp háng, mô hình học trên DRR quy mô lớn có sai số định vị mốc 6,29 mm, thấp hơn 8,15 mm của mô hình học trên ảnh thật. Kết quả không lặp lại ở bài toán gần với đề tài nhất là phân vùng tổn thương phổi COVID-19. Trên 2.951 phim thật, mô hình học trên DRR đạt F1 53,3\% so với 73,5\% của mô hình học trên phim thật, và độ chính xác dương tính (precision) 48,5\% so với 73,7\%. Các tác giả quy chênh lệch này cho cách khoanh tổn thương không thống nhất giữa CT và phim.
+
+Các kết quả trên cho thấy việc chuyển từ DRR sang phim thật đã thành công với xương, cơ quan và dụng cụ phẫu thuật, còn với tổn thương phổi thì bằng chứng ít hơn và kém nhất quán hơn.
+
+\textbf{Lựa chọn của đề tài.} Ba hướng trên có ưu và nhược điểm khác nhau. Dịch ảnh sửa trực tiếp diện mạo, nhưng phải huấn luyện thêm một mạng sinh ảnh và có nguy cơ làm thay đổi tổn thương. Angaitkar và cộng sự \cite{angaitkar2026anatomy} không dịch phần phổi để tránh nguy cơ này, và ảnh sau khi dịch tuy giống phim hơn nhưng không cho AUROC cao hơn (mục~\ref{sec:lq-sim-compare}). Căn chỉnh đặc trưng không sửa ảnh, nhưng LMMD phụ thuộc vào nhãn giả do chính mô hình dự đoán. Ngẫu nhiên hoá miền không cần ảnh đích, nhưng ở tổn thương phổi, mô hình của SyntheX vẫn kém mô hình học trên phim thật. Vì chi phí và nguy cơ làm mất tổn thương của mạng sinh ảnh, nhóm ưu tiên các phương pháp đơn giản hơn: khớp histogram và FDA ở mức điểm ảnh, AdaBN và LMMD ở mức đặc trưng (mục~\ref{sec:lt-da-select}). Dịch ảnh chỉ được xét tiếp nếu các phương pháp này cho thấy khoảng cách chủ yếu nằm ở diện mạo của ảnh.
+
+\subsection{Phân loại, phát hiện và phân vùng trên X-quang ngực}
+\label{sec:lq-arch}
+$\indent$ Bài tổng quan của Çallı và cộng sự \cite{calli2021survey} xếp các nghiên cứu học sâu trên X-quang ngực theo nhiệm vụ: dự đoán mức ảnh, phân vùng, định vị, sinh ảnh và thích nghi miền. Mục này điểm qua các công trình tiêu biểu của ba nhiệm vụ đầu.
+
+\textbf{Phân loại.} CheXNet \cite{rajpurkar2017chexnet} là DenseNet-121 khởi tạo từ ImageNet và tinh chỉnh trên NIH ChestX-ray14 \cite{wang2017chestxray8}. Với viêm phổi, mô hình đạt F1 0,435 so với 0,387 của trung bình các bác sĩ tham gia. CheXpert \cite{irvin2019chexpert} cung cấp 224.316 phim của 65.240 bệnh nhân và là bộ chuẩn phổ biến cho bài toán đa nhãn. Trên bộ này, Ke và cộng sự \cite{ke2021chextransfer} so sánh 16 kiến trúc tích chập và không thấy mối liên hệ giữa độ chính xác trên ImageNet và hiệu năng trên X-quang. Kết quả này ủng hộ việc dùng một mạng nhỏ như ResNet-18 làm mô hình cơ sở.
+
+\textbf{Định vị yếu và phát hiện.} Cùng với ChestX-ray8, Wang và cộng sự \cite{wang2017chestxray8} huấn luyện mạng phân loại từ nhãn mức ảnh rồi sinh hộp từ bản đồ nhiệt, và đánh giá trên 983 ảnh có hộp do bác sĩ vẽ. Saporta và cộng sự \cite{saporta2022saliency} so sánh bảy phương pháp tạo bản đồ giải thích trên CheXpert. Grad-CAM nhìn chung định vị tốt nhất trong bảy phương pháp, nhưng tất cả đều kém bác sĩ, và khoảng cách lớn hơn ở các tổn thương nhỏ, nhiều ổ hoặc có hình dạng phức tạp. Khi có nhãn hộp, có thể huấn luyện trực tiếp mô hình định vị. Hệ thống VinDr-CXR \cite{pham2022vindrsystem} học từ 51.485 phim có hộp do bác sĩ vẽ và đạt độ nhạy 80,2\% với 14 loại tổn thương, ở mức một dương tính giả trên mỗi phim. Quy mô nhãn hộp này lớn hơn nhiều so với 211 ảnh đông đặc có hộp mà nhóm có trên VinDr-PCXR. Vì vậy nhóm không huấn luyện mạng phát hiện, mà chỉ dùng hộp để đánh giá.
+
+\textbf{Phân vùng.} Vẽ mặt nạ tổn thương trên phim tốn nhiều công và khó thống nhất, nên các công trình ở mục~\ref{sec:lq-drr} lấy mặt nạ từ CT: Gozes và Greenspan \cite{gozes2018lung} cho phổi, DRR4Covid \cite{zhang2020drr4covid} và Mortani Barbosa \cite{barbosa2020covid} cho tổn thương COVID-19. Nhóm làm theo hướng này với U-Net \cite{ronneberger2015unet} huấn luyện trên DRR, dùng mặt nạ ReXGroundingCT làm nhãn và đánh giá bằng hộp của VinDr-PCXR.
+
+\subsection{Nhãn yếu và vấn đề đường tắt}
+\label{sec:lq-shortcut}
+$\indent$ Các mô hình ở mục~\ref{sec:lq-arch} đạt hiệu năng cao trên dữ liệu người lớn khi có lượng lớn nhãn. Hai dòng nghiên cứu sau đó chỉ ra giới hạn của các con số này.
+
+\textbf{Chất lượng nhãn rút từ báo cáo.} Nhãn của NIH và CheXpert được rút tự động từ báo cáo bằng xử lý ngôn ngữ. Khi một bác sĩ chẩn đoán hình ảnh xem lại khoảng 700 ảnh của ChestX-ray14, Oakden-Rayner \cite{oakdenrayner2020exploring} thấy giá trị dự đoán dương của nhãn so với nội dung ảnh thường thấp hơn 10--30 điểm phần trăm so với con số trong tài liệu gốc, cùng với các hiện tượng phân tầng ẩn, ví dụ phần lớn ảnh tràn khí màng phổi đã có ống dẫn lưu, nên mô hình có thể học ``ống dẫn lưu'' thay vì ``tràn khí''. Nhóm dùng NIH làm đích phụ với nhận thức về giới hạn này (mục~\ref{sec:dulieu-nih}).
+
+\textbf{Đường tắt.} Zech và cộng sự \cite{zech2018confounding} huấn luyện mô hình phát hiện viêm phổi trên dữ liệu của ba hệ thống bệnh viện và thấy hiệu năng trên bệnh viện ngoài thấp hơn đáng kể so với trên tập kiểm tra nội bộ ở 3/5 phép so sánh. Mạng nhận ra được \emph{hệ thống bệnh viện} của phim với độ chính xác trên 99,9\%, và cả \emph{khoa chụp} trong cùng bệnh viện (ví dụ phim chụp tại giường ở khoa cấp cứu). Vì tỉ lệ viêm phổi khác nhau giữa các bệnh viện (34,2\% so với khoảng 1\%), chỉ việc xếp ảnh theo bệnh viện đã cho AUC 0,861 trên tập gộp. DeGrave và cộng sự \cite{degrave2021shortcuts} cho thấy các mô hình phát hiện COVID-19 trên X-quang dựa vào các đặc điểm ngoài phổi như chữ đánh dấu bên, chú thích trên phim và vùng biên ảnh, và sụp đổ khi kiểm tra trên nguồn dữ liệu khác. Geirhos và cộng sự \cite{geirhos2020shortcut} khái quát hiện tượng này thành \emph{học đường tắt}: mạng chọn lời giải dễ nhất thoả mãn dữ liệu huấn luyện, và một chỉ số cao chỉ có ý nghĩa khi đã loại trừ được các lời giải tắt. Bài học này là cơ sở của các mức tham chiếu B0 và đối chứng xáo nhãn trong giao thức của đề tài (mục~\ref{sec:lt-danhgia}).
+
+\subsection{Học sâu trên X-quang ngực trẻ em}
+\label{sec:lq-peds}
+$\indent$ So với người lớn, dữ liệu X-quang nhi công khai rất ít. Bộ của Kermany và cộng sự \cite{kermany2018cell} gồm 5.856 phim ngực trẻ em từ 1 đến 5 tuổi tại Quảng Châu, chỉ có nhãn ``viêm phổi / bình thường'' ở mức ảnh, không có thông tin định vị. VinDr-PCXR (PediCXR) \cite{pham2023pedicxr} có cả hộp giới hạn mức tổn thương lẫn nhãn bệnh mức ảnh cho trẻ em, với 9.125 phim từ Việt Nam (chi tiết ở mục~\ref{sec:dulieu-vindr}). Mô hình chẩn đoán nhiều bệnh do chính nhóm tác giả công bố trên bộ này \cite{tran2021pediatric} chỉ đạt AUC 0,709 trên 777 ca kiểm tra, và các tác giả nhận định hiệu năng còn thấp so với chuyên gia.
+
+\textbf{Chuyển giao từ người lớn sang trẻ em.} Một số công trình đã đo trực tiếp khoảng cách này trên X-quang thật. Rollan-Martinez-Herrera và cộng sự \cite{rollan2024adult} huấn luyện mạng phân loại viêm phổi trên phim người lớn của NIH, CheXpert và PadChest. AUC đạt 0,95 trên người lớn và giảm còn 0,82 trên 5.856 phim của trẻ 1--5 tuổi. Inácio và cộng sự \cite{inacio2026adults} huấn luyện trên VinDr-CXR (người lớn) và kiểm tra trên chính VinDr-PCXR, với sáu mô hình nền và hai mạng tích chập trên bài toán năm nhãn. AUROC trung bình theo nhãn giảm từ khoảng 92\% xuống khoảng 78\%, và mọi mô hình đều giảm. Về thích nghi miền, TUNA-Net của Tang và cộng sự \cite{tang2019tunanet} dịch phim người lớn có nhãn sang dạng giống phim trẻ em không nhãn bằng mạng sinh có ràng buộc nhiệm vụ. Phương pháp đạt AUC 96,3\% cho viêm phổi ở trẻ em, gần mức học có giám sát (98,1\%). Các công trình này đều dùng phim người lớn thật làm nguồn. Với DRR, nhóm chỉ tìm thấy công trình giảm bóng xương của Cho và cộng sự \cite{cho2022bone} (mục~\ref{sec:lq-drr}). Khi đó khoảng cách giữa hai nhóm tuổi còn cộng thêm khoảng cách giữa ảnh mô phỏng và ảnh thật.
+
+\textbf{Mô hình nền trên phim trẻ em.} Trong nghiên cứu của Inácio và cộng sự \cite{inacio2026adults}, Rad-DINO \cite{perezgarcia2025raddino} giữ AUROC khoảng 80\% trên trẻ em ở cả ba cách tinh chỉnh. Vì không cần DRR, các mô hình loại này là mốc so sánh cho những phương pháp dựa trên DRR. Nhóm đã dùng BiomedCLIP \cite{zhang2023biomedclip} và Rad-DINO làm mốc tham chiếu trong thử nghiệm sơ bộ (mục~\ref{sec:kq-pilot}).
+
+\subsection{Tổng hợp và khoảng trống nghiên cứu}
+\label{sec:lq-gapsummary}
+$\indent$ Bảng~\ref{tab:related} tóm tắt các công trình dùng DRR cho X-quang ngực theo nguồn CT, cách sinh DRR, bài toán và việc có đánh giá trên phim thật hay không. Trừ công trình của Cho, không bài nào trong bảng báo cáo kết quả riêng cho trẻ em.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{L{2.5cm} L{2.6cm} L{2.9cm} L{3.9cm} L{2.6cm}}
+	\caption{Các công trình dùng DRR sinh từ CT cho X-quang ngực}
+	\label{tab:related}\\
+	\toprule
+	\textbf{Công trình} & \textbf{Nguồn CT} & \textbf{Cách sinh DRR} & \textbf{Bài toán, kết quả chính} & \textbf{Đánh giá trên phim thật} \\
+	\midrule
+	\endfirsthead
+	\toprule
+	\textbf{Công trình} & \textbf{Nguồn CT} & \textbf{Cách sinh DRR} & \textbf{Bài toán, kết quả chính} & \textbf{Đánh giá trên phim thật} \\
+	\midrule
+	\endhead
+	\bottomrule
+	\endlastfoot
+	\multicolumn{5}{l}{\textit{Bệnh và tổn thương phổi}} \\
+	DRR4Covid \cite{zhang2020drr4covid} & 10 CT COVID-19 & Siddon--Jacobs, có trọng số tổn thương & Phân loại, phân vùng tổn thương; LMMD; AUC 0,989 & Có, 1.588 phim \\
+	Mortani Barbosa \cite{barbosa2020covid} & 1.929 CT & Song song, có tăng độ phân giải bằng mạng & Định lượng vùng phổi mờ; MAE 9,6\% so với 12,0\% của chuyên gia & Có, 86 bệnh nhân \\
+	SyntheX \cite{gao2023synthex} & 143 CT COVID-19 & DeepDRR & Phân vùng tổn thương; F1 53,3\% so với 73,5\% khi học trên phim thật & Có, 2.951 phim \\
+	DRR-RATE \cite{hou2024drrrate} & CT-RATE, 21.304 bệnh nhân & Siddon--Jacobs (ITK) & Phân loại 18 nhãn; đông đặc 0,74 trong miền DRR & Chỉ thử phim thật $\to$ DRR \\
+	Campo \cite{campo2018emphysema} & CT của 7.377 người & Song song, hàm mũ & Hồi quy khí phế thũng; AUC 0,907 & Không \\
+	Schultheiss \cite{schultheiss2021lung} & 855 CT, nốt chèn thêm & Song song & Phát hiện nốt phổi; wAFROC 0,81 & Không \\
+	\midrule
+	\multicolumn{5}{l}{\textit{Giải phẫu, đo lường và xử lý ảnh}} \\
+	TD-GAN \cite{zhang2018tdgan} & CT có nhãn cơ quan & Mô phỏng hình học máy chụp & Phân vùng cơ quan; Dice 85\% không nhãn đích & Có, 153 topogram \\
+	Dorosti \cite{dorosti2025lung} & 5.959 CT & Chùm nón, phổ đa năng lượng & Thể tích phổi; $r = 0{,}91$ trên phim thật & Có, 72 người \\
+	Saeed \cite{saeed2025cac} & 667 CT tim & DiffDRR & Vôi hoá mạch vành; AUC 0,754 & Không \\
+	RadGenome-Anatomy \cite{ye2026radgenome} & CT-RATE, 25.692 lần chụp & Song song, tổng suy giảm & Phân vùng giải phẫu; Dice 0,777 trên JSRT & Có \\
+	AnyCXR \cite{dong2025anycxr} & 2.982 CT của CT-RATE & DiffDRR, ngẫu nhiên hoá miền & Phân vùng 54 cấu trúc & Có, 40 phim \\
+	Angaitkar \cite{angaitkar2026anatomy} & 6.000 CT của CT-RATE & Siddon--Jacobs đa năng lượng, chiếu theo mô & Giảm xương; tăng độ nhạy phát hiện tổn thương & Có, ba bộ dữ liệu \\
+	Cho \cite{cho2022bone} & CT người lớn, 129 DRR trẻ em & DRR kết hợp mạng dịch ảnh & Giảm xương; bác sĩ chấm 3,31/5 & Phim \textbf{trẻ em} \\
+	\midrule
+	\textbf{Đề tài này} & CT-RATE và mặt nạ ReXGroundingCT & DiffDRR (Siddon) & Phân loại theo dấu hiệu; định vị bằng U-Net; so với B0, nhãn xáo và nguồn phim người lớn thật & VinDr-PCXR (\textbf{trẻ em}), NIH dưới 18 tuổi \\
+\end{longtable}
+}
+
+Từ Bảng~\ref{tab:related} và các mục trên, nhóm rút ra bốn khoảng trống mà đề tài hướng tới:
+\begin{enumerate}
+	\item \textbf{Chưa có đánh giá DRR cho nhận biết dấu hiệu bệnh ở trẻ em.} Công trình duy nhất dùng DRR cho phim nhi mà nhóm tìm thấy là giảm bóng xương \cite{cho2022bone}, còn các công trình chuyển từ người lớn sang trẻ em (mục~\ref{sec:lq-peds}) dùng phim thật làm nguồn. Chuyển giao từ CT người lớn sang X-quang nhũ nhi (VinDr-PCXR có tuổi trung vị 12 tháng) gộp cả khoảng cách kỹ thuật lẫn khoảng cách giải phẫu, và nhóm chưa tìm thấy công trình nào đo khoảng cách gộp này.
+	\item \textbf{Chiều chuyển giao DRR $\to$ phim thật với dấu hiệu khu trú còn ít bằng chứng.} Trong DRR-RATE, đông đặc chỉ đạt AUC 0,74 ngay trong miền DRR. Khi áp dụng mô hình học trên CheXpert lên DRR của CT-RATE, hai công trình cho hai con số khác nhau: 0,62 \cite{hou2024drrrate} và 0,75--0,77 tuỳ bộ sinh \cite{angaitkar2026anatomy}. Cả hai đều là chiều phim thật $\to$ DRR. Theo chiều ngược lại, kết quả tốt tập trung vào xương, cơ quan và thể tích phổi, còn tổn thương phổi mới được thử chủ yếu với COVID-19. Cũng chưa rõ với các dấu hiệu này DRR có ích đến đâu so với X-quang người lớn thật sẵn có. Vì vậy nhóm đặt hai nguồn cạnh nhau trong hai tình huống: không có nhãn đích, và có $K$ nhãn đích để tinh chỉnh.
+	\item \textbf{Thiếu mức tham chiếu ngoài tổn thương.} Các báo cáo thường so với mô hình không thích nghi hoặc mô hình học trên ảnh thật, hiếm khi so với một bộ phân loại chỉ dùng tuổi, tư thế, độ sáng. Trong khi đó, các nghiên cứu về đường tắt cho thấy thiếu mốc này có thể dẫn tới kết luận sai, và thử nghiệm sơ bộ của nhóm đã gặp đúng tình huống ấy (mục~\ref{sec:kq-pilot}).
+	\item \textbf{Nhãn nguồn và ca âm.} DRR-RATE dùng nhãn mức CT suy từ báo cáo, còn DRR4Covid tạo ảnh ``bình thường'' bằng cách làm nhạt tổn thương trên chính CT bệnh. Với ReXGroundingCT, vốn có mặt nạ 3D thật nhưng chỉ chú giải tối đa ba thể hiện mỗi finding ở tập huấn luyện, câu hỏi chọn ca âm sao cho sạch và không tạo đường tắt cần được giải quyết có kiểm chứng (mục~\ref{sec:pp-neg}).
+\end{enumerate}
+Đề tài không đặt mục tiêu vượt các công trình trên về một chỉ số, mà xây dựng dữ liệu và giao thức để trả lời câu hỏi chuyển giao cho trẻ em. Các chương tiếp theo trình bày dữ liệu (chương~5), phương pháp (chương~6) và kết quả (chương~7).

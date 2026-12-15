@@ -1,0 +1,279 @@
+% !TeX TXS-program:bibliography = txs:///biber
+\documentclass[a4paper, 12pt]{article}
+\usepackage[utf8]{vietnam}
+\usepackage{geometry}
+\usepackage{a4wide,amssymb,epsfig,latexsym,array,hhline,fancyhdr}
+\usepackage{multicol,longtable,amscd}
+\usepackage{graphicx}
+\usepackage{graphics}
+\usepackage{enumerate}
+\usepackage{enumitem}
+\usepackage{lscape}
+\usepackage[paper=portrait,pagesize]{typearea}
+\usepackage{color}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{makecell}
+\usepackage{caption}
+\usepackage{rotating}
+\usepackage{titlesec}
+\usepackage{csquotes}
+\usepackage[export]{adjustbox}
+\usepackage{float}
+% natbib bị bỏ: xung đột với biblatex (lỗi "Incompatible package natbib" ở bản mẫu)
+\usepackage{subcaption}
+\usepackage{rotating}
+\usepackage[backend=biber,sorting=none]{biblatex}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+
+\addbibresource{outro/reference.bib}
+\titleclass{\subsubsubsection}{straight}[\subsection]
+
+\newcounter{subsubsubsection}[subsubsection]
+\renewcommand\thesubsubsubsection{\thesubsubsection.\arabic{subsubsubsection}}
+\renewcommand\theparagraph{\thesubsubsubsection.\arabic{paragraph}} % optional; useful if paragraphs are to be numbered
+
+\titleformat{\subsubsubsection}
+  {\normalfont\normalsize\bfseries}{\thesubsubsubsection}{1em}{}
+\titlespacing*{\subsubsubsection}
+{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{5}{\z@}%
+  {3.25ex \@plus1ex \@minus.2ex}%
+  {-1em}%
+  {\normalfont\normalsize\bfseries}}
+\renewcommand\subparagraph{\@startsection{subparagraph}{6}{\parindent}%
+  {3.25ex \@plus1ex \@minus .2ex}%
+  {-1em}%
+  {\normalfont\normalsize\bfseries}}
+\def\toclevel@subsubsubsection{4}
+\def\toclevel@paragraph{5}
+\def\toclevel@paragraph{6}
+\def\l@subsubsubsection{\@dottedtocline{4}{7em}{4em}}
+\def\l@paragraph{\@dottedtocline{5}{10em}{5em}}
+\def\l@subparagraph{\@dottedtocline{6}{14em}{6em}}
+\makeatother
+
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+
+\usepackage{lastpage}
+\usepackage[dvipsnames]{xcolor} %Edit color text
+\usepackage{listings}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+\usepackage[unicode]{hyperref}
+% Ghi chú cần bổ sung: hiện chữ đỏ trong bản nháp, tìm bằng "TODO"
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\figdir}{Images/figs}
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+\definecolor{gray}{rgb}{0.4,0.4,0.4}
+\definecolor{darkblue}{rgb}{0.0,0.0,0.6}
+\definecolor{lightblue}{rgb}{0.0,0.0,0.9}
+\definecolor{cyan}{rgb}{0.0,0.6,0.6}
+\definecolor{darkred}{rgb}{0.6,0.0,0.0}
+
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  showstringspaces=false,
+  numbers=left,                   % where to put the line-numbers
+  numberstyle=\tiny\color{gray},  % the style that is used for the line-numbers
+  stepnumber=1,
+  numbersep=5pt,                  % how far the line-numbers are from the code
+  backgroundcolor=\color{white},      % choose the background color. You must add \usepackage{color}
+  showspaces=false,               % show spaces adding particular underscores
+  showstringspaces=false,         % underline spaces within strings
+  showtabs=false,                 % show tabs within strings adding particular underscores
+  frame=none,                   % adds a frame around the code
+  rulecolor=\color{black},        % if not set, the frame-color may be changed on line-breaks within not-black text (e.g. commens (green here))
+  tabsize=2,                      % sets default tabsize to 2 spaces
+  captionpos=b,                   % sets the caption-position to bottom
+  breaklines=true,                % sets automatic line breaking
+  breakatwhitespace=false,        % sets if automatic breaks should only happen at whitespace
+  title=\lstname,                   % show the filename of files included with \lstinputlisting;
+                                  % also try caption instead of title  
+  commentstyle=\color{gray}\upshape
+}
+
+
+\lstdefinelanguage{XML}
+{
+  morestring=[s][\color{mauve}]{"}{"},
+  morestring=[s][\color{black}]{>}{<},
+  morecomment=[s]{<?}{?>},
+  morecomment=[s][\color{dkgreen}]{<!--}{-->},
+  stringstyle=\color{black},
+  identifierstyle=\color{lightblue},
+  keywordstyle=\color{red},
+  morekeywords={xmlns,xsi,noNamespaceSchemaLocation,type,id,x,y,source,target,version,tool,transRef,roleRef,objective,eventually}% list your attributes here
+}
+
+\hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true} 
+\def\thesislayout{	% A4: 210 × 297
+	\geometry{
+		a4paper,
+		total={160mm,220mm},  % fix over page
+		left=30mm,
+		top=30mm,
+	}
+}
+\thesislayout
+
+\RequirePackage{listings}
+
+\setlength{\headheight}{40pt}
+\setstretch{1.25}
+\pagestyle{fancy}
+
+\fancyhead{} % clear all header fields
+\fancyhead[L]{
+ \begin{tabular}{rl}
+    \begin{picture}(25,15)(0,0)
+    \put(0,-8){\includegraphics[width=8mm, height=8mm]{Images/Logo BK.png}}
+   \end{picture}&
+	\begin{tabular}{l}
+		\textbf{\bf \ttfamily Trường Đại Học Bách Khoa Tp.Hồ Chí Minh}\\
+		\textbf{\bf \ttfamily Khoa Khoa Học \& Kỹ Thuật Máy Tính}
+	\end{tabular} 	
+ \end{tabular}
+}
+\fancyhead[R]{
+	\begin{tabular}{l}
+		\tiny \bf \\
+		\tiny \bf 
+	\end{tabular}  }
+\fancyfoot{} % clear all footer fields
+\fancyfoot[L]{\scriptsize \ttfamily Đồ án chuyên ngành KHMT HK261}
+\fancyfoot[R]{\scriptsize \ttfamily Trang {\thepage}/{\pageref{LastPage}}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\sloppy
+
+%space remove between caption, figure, and text
+\captionsetup[table]{labelfont={small,bf},textfont={small,it},belowskip=-1pt,aboveskip=7pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\begin{document}
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay,inner sep=0,outer sep=0]
+     \draw[black,line width=0.5pt] ([xshift=-1.5cm,yshift=-2cm]current page.north east) coordinate (A)--([xshift= 2.5cm,yshift=-2cm]current page.north west) coordinate(B)--([xshift=2.5cm,yshift=2cm]current page.south west) coordinate (C)--([xshift=-1.5cm,yshift=2cm]current page.south east) coordinate(D)--cycle;
+
+     \draw[black,line width=4pt] ([xshift=-1.6cm,yshift=-2.1cm]current page.north east) coordinate (A)--([xshift= 2.6cm,yshift=-2.1cm]current page.north west) coordinate(B)--([xshift= 2.61cm,yshift=2.1cm]current page.south west) coordinate (C)--([xshift=-1.6cm,yshift=2.1cm]current page.south east) coordinate(D)--cycle;
+\end{tikzpicture}
+\begin{center}
+    \fontsize{15pt}{17pt}\selectfont
+    \textbf{ĐẠI HỌC QUỐC GIA TP.HCM}\\
+    \textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA}\\
+    \textbf{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}
+\end{center}%%
+%%
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=4cm]{Images/Logo BK.png}
+\end{figure}%
+%%
+\begin{tikzpicture}
+    \node at (.45\textwidth, 2) {\fontsize{15}{17}\selectfont\textbf{BÁO CÁO}};
+    \node at (.45\textwidth, 1) {\fontsize{15}{17}\selectfont\textbf{ĐỒ ÁN CHUYÊN NGÀNH}};
+    \draw[thick,white] (-.5,.5) -- (.98\textwidth,.5);
+    \node at (.475\textwidth, -0.6){\fontsize{17}{18}\selectfont\textbf{PHÁT HIỆN BỆNH TRÊN ẢNH X-QUANG NGỰC}};
+    \node at (.475\textwidth, -1.6){\fontsize{17}{18}\selectfont\textbf{SỬ DỤNG DỮ LIỆU TỔNG HỢP TỪ ẢNH CT}};
+    \node at (.475\textwidth, -2.6){\fontsize{17}{18}\selectfont\textbf{VÀ KỸ THUẬT THÍCH NGHI MIỀN}};
+    \node at (.475\textwidth, -3.8){\fontsize{14}{16}\selectfont\textbf{NGÀNH: KHOA HỌC MÁY TÍNH}};
+    \draw[thick,white] (-.5,-4.3) -- (.98\textwidth,-4.3);
+\end{tikzpicture}\par
+%%
+\vspace{.3cm}%%
+\begin{table}[h!]
+    \raggedleft
+    \bfseries
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lll}
+        TỔ CHUYÊN MÔN: & Trí tuệ Nhân tạo & \\
+        GVHD:  & TS. Lê Thành Sách & \\
+        ĐỒNG HƯỚNG DẪN: & Nhóm bác sĩ Bệnh viện Nhi đồng 2 & \\
+        & ---o0o--- &  \\
+        SVTH 1: & Nguyễn Lê Thảo Ly & 2312010 \\
+        SVTH 2: & Đoàn Công Vinh & 2313906 \\
+        SVTH 3: & Nguyễn Nhật Thiên Hữu & 2311382 \\
+        SVTH 4: & Lê Tiến Đạt & 2310653 \\
+    \end{tabular}
+\end{table}%%
+\begin{center}
+    \vspace{0.1cm}
+    {TP. HỒ CHÍ MINH, 12/2026}
+\end{center}
+
+\thispagestyle{empty}
+\end{titlepage}
+
+\newpage
+\input{Contents/Loicamdoan}
+\newpage
+\input{Contents/Loicamon}
+\newpage
+\input{Contents/Tomtat}
+
+\newpage
+\tableofcontents % Table of Contents
+\newpage
+\listoffigures % List of Figures
+\newpage
+\listoftables % List of Tables
+\newpage
+\input{Contents/VietTat}
+
+\newpage
+\section{TỔNG QUAN}
+\input{Contents/TongQuan}
+
+\newpage
+\section{ĐỘNG LỰC CỦA ĐỀ TÀI}
+\input{Contents/DongLuc}
+
+\newpage
+\section{CƠ SỞ LÝ THUYẾT}
+\input{Contents/CoSoLyThuyet}
+
+\newpage
+\section{CÁC NGHIÊN CỨU LIÊN QUAN}
+\input{Contents/NghienCuuLienQuan}
+
+\newpage
+\section{KHẢO SÁT VÀ LỰA CHỌN DỮ LIỆU}
+\input{Contents/DuLieu}
+
+\newpage
+\section{PHƯƠNG PHÁP ĐỀ XUẤT}
+\input{Contents/PhuongPhap}
+
+\newpage
+\section{THỰC NGHIỆM VÀ KẾT QUẢ}
+\input{Contents/ThucNghiem}
+
+\newpage
+\section{TỔNG KẾT}
+\input{Contents/TongKet}
+
+\newpage
+\include{outro/tai_lieu_tham_khao}
+
+\newpage
+\appendix
+\input{Contents/PhuLuc}
+
+\end{document}

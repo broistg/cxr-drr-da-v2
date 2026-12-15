@@ -1,0 +1,68 @@
+\textit{Trong chương này, nhóm giới thiệu sơ lược về đề tài, mục tiêu và phạm vi của giai đoạn đồ án chuyên ngành, câu hỏi nghiên cứu, các đóng góp chính và cấu trúc của báo cáo.}
+
+\subsection{Giới thiệu đề tài}
+$\indent$ X-quang ngực (\textit{chest X-ray}, CXR) là xét nghiệm hình ảnh được chỉ định nhiều nhất trong thực hành lâm sàng hô hấp: thiết bị phổ biến tới tuyến huyện, thời gian chụp vài giây, chi phí thấp và liều bức xạ nhỏ. Đặc biệt ở trẻ em, nhóm bệnh nhân nhạy cảm với bức xạ hơn người lớn, X-quang gần như luôn là lựa chọn đầu tay trước khi cân nhắc chụp cắt lớp vi tính (CT). Song chính ưu điểm ``chụp nhanh, chiếu một lần'' lại là điểm yếu của X-quang đối với trí tuệ nhân tạo: toàn bộ lồng ngực ba chiều được chiếu chồng lên một mặt phẳng, nên xương sườn, tim, cơ hoành và tổn thương phổi đè lên nhau. Việc gán nhãn vị trí tổn thương trên ảnh hai chiều vì thế vừa tốn công vừa thiếu nhất quán giữa các bác sĩ, và dữ liệu X-quang nhi có nhãn chi tiết còn rất hạn chế.
+
+CT thì ngược lại: mỗi voxel được tái tạo riêng, tổn thương có ranh giới rõ trong không gian ba chiều và có thể được khoanh vùng tương đối chính xác. Từ quan sát đó, đề tài đặt ra hướng tiếp cận: \textbf{dùng CT có nhãn làm nguồn dữ liệu trung gian} -- chiếu CT thành ảnh X-quang giả lập (\textit{Digitally Reconstructed Radiograph}, DRR) và chiếu mặt nạ tổn thương ba chiều thành nhãn hai chiều tương ứng -- để huấn luyện mô hình phát hiện bệnh, sau đó đánh giá và cải thiện mô hình trên X-quang thật. Điểm cần nhấn mạnh là đề tài \emph{không} chẩn đoán trên CT; CT chỉ là phương tiện để có được dữ liệu X-quang có nhãn mà không cần chụp thêm cho bệnh nhân nào.
+
+Vì DRR và X-quang thật khác nhau về vật lý tạo ảnh (phổ tia, tán xạ, nhiễu đầu thu, hậu xử lý của từng hãng máy) và về đối tượng (CT công khai chủ yếu của người lớn chụp ở tư thế nằm, trong khi X-quang nhi thường chụp đứng hoặc nằm tại giường), một mô hình chỉ học từ DRR có thể không chuyển giao được sang ảnh thật. Khoảng cách này gọi là \textbf{khoảng cách miền} (\textit{domain gap}); các kỹ thuật thu hẹp nó gọi là \textbf{thích nghi miền} (\textit{domain adaptation}). Đề tài được chia làm hai giai đoạn: giai đoạn đồ án chuyên ngành (báo cáo này) xây dựng đường ống dữ liệu, giao thức đánh giá và mô hình cơ sở; giai đoạn đồ án tốt nghiệp tập trung vào thích nghi miền, giảm ảnh hưởng của khung xương và kết hợp dữ liệu thật với dữ liệu tổng hợp.
+
+Đề tài được đồng hướng dẫn bởi nhóm bác sĩ Bệnh viện Nhi đồng 2, nên miền đích cuối cùng là X-quang ngực trẻ em. Do dữ liệu của bệnh viện chưa sẵn sàng trong giai đoạn này, toàn bộ thí nghiệm được thực hiện trên dữ liệu công khai, với thiết kế cho phép thêm đích bệnh viện về sau mà không phải thay đổi giao thức.
+
+\subsection{Mục tiêu và phạm vi của giai đoạn đồ án chuyên ngành}
+$\indent$ Bảng~\ref{tab:yeucau} đối chiếu năm yêu cầu của đề cương giai đoạn 1 với nội dung tương ứng trong báo cáo.
+
+\begin{table}[H]
+\centering
+\caption{Đối chiếu yêu cầu giai đoạn 1 với nội dung thực hiện}
+\label{tab:yeucau}
+\small
+\begin{tabularx}{\textwidth}{p{5.6cm} X p{1.4cm}}
+\toprule
+\textbf{Yêu cầu trong đề cương} & \textbf{Nội dung đã thực hiện} & \textbf{Mục} \\
+\midrule
+Tìm hiểu ảnh y khoa, CT, X-quang ngực, nguyên lý tạo ảnh, biểu hiện tổn thương & Vật lý suy giảm tia X, thang HU, so sánh biểu hiện bốn dấu hiệu trên CT và X-quang & \ref{sec:lt-anh} \\
+Tìm hiểu học máy, học sâu, kiến trúc cho phân loại/phát hiện/phân vùng & CNN, ResNet, học chuyển giao, bài toán phân loại -- phát hiện -- phân vùng, thích nghi miền, chỉ số đánh giá & \ref{sec:lt-hocsau}--\ref{sec:lt-danhgia} \\
+Khảo sát, lựa chọn và tiền xử lý dữ liệu công khai & So sánh 15 bộ dữ liệu; chọn CT-RATE + ReXGroundingCT (nguồn), VinDr-PCXR và NIH nhi (đích); sửa HU, spacing, hướng trục của CT-RATE & \ref{sec:dulieu}, \ref{sec:pp-ct} \\
+Quy trình cơ sở sinh DRR từ CT và chuyển nhãn 3D thành 2D & Đường ống DiffDRR, DRR thường và DRR có trọng số, nhãn chiếu theo tỉ lệ đóng góp, chạy theo lô trên A100 & \ref{sec:pp-drr}, \ref{sec:kq-drr} \\
+Xây dựng, huấn luyện, đánh giá mô hình cơ sở trên dữ liệu thật và tổng hợp; phân tích tính khả thi & Mô hình ResNet-18; giao thức M1/B0/null; mức B0 trên hai đích; thử nghiệm sơ bộ trên COVID-19; đặc tả đăng ký trước cho các thí nghiệm chính & \ref{sec:pp-model}--\ref{sec:pp-protocol}, \ref{sec:kq-b0}--\ref{sec:kq-khathi} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Phạm vi.} Giai đoạn này giới hạn ở: CT ngực không cản quang, X-quang ngực thẳng, bài toán \emph{phân loại nhị phân theo từng dấu hiệu} (có/không có dấu hiệu), với hai dấu hiệu chính là \textbf{đông đặc phổi} (\textit{consolidation}) và \textbf{tràn dịch màng phổi} (\textit{pleural effusion}). Tràn khí màng phổi và tim to được khảo sát nhưng hoãn lại vì thiếu CT có mặt nạ (mục~\ref{sec:dulieu-chon}). Các nội dung sau được chủ động để lại cho giai đoạn đồ án tốt nghiệp: thích nghi miền đầy đủ, giảm xương (\textit{bone suppression}), mô phỏng vật lý tia X đầy đủ (phổ năng lượng, tán xạ, nhiễu đầu thu), và bài toán định vị tổn thương.
+
+\subsection{Câu hỏi nghiên cứu}
+$\indent$ Câu hỏi nghiên cứu được phát biểu theo từng dấu hiệu $s \in \{\text{đông đặc}, \text{tràn dịch}\}$:
+
+\begin{mdframed}[linewidth=0.6pt,innertopmargin=6pt,innerbottommargin=6pt]
+\textit{Ảnh DRR sinh từ CT có mặt nạ tổn thương có giúp phát hiện dấu hiệu $s$ trên X-quang thật -- trước hết ở người lớn, sau đó ở trẻ em -- vượt mức mà các yếu tố không phải tổn thương (tuổi, tư thế chụp, độ sáng, thiết bị) tự đạt được hay không; và thích nghi miền có cải thiện thêm không?}
+\end{mdframed}
+
+Cách đặt câu hỏi này có chủ đích: câu hỏi không phải ``AUROC đạt bao nhiêu'' mà là ``AUROC có phản ánh việc nhìn thấy tổn thương hay không''. Thử nghiệm sơ bộ của nhóm (mục~\ref{sec:kq-pilot}) cho thấy một mô hình có AUROC 0,62--0,68 trên X-quang nhi hoàn toàn có thể đạt được con số đó chỉ nhờ tuổi và độ sáng ảnh, nên mọi kết quả trong đề tài đều được đọc so với các mức tham chiếu này.
+
+\subsection{Đóng góp chính của giai đoạn 1}
+\begin{itemize}
+    \item \textbf{Đường ống dữ liệu CT $\rightarrow$ DRR có nhãn} cho CT-RATE và ReXGroundingCT: phát hiện và sửa ba lỗi của tệp gốc (giá trị chưa phải HU, khoảng cách điểm ảnh trong header sai, hướng trục sai), sinh DRR bằng DiffDRR với nhãn chiếu từ mặt nạ 3D, chạy theo lô tải--chuẩn hoá--chiếu--xoá với tốc độ đo được 0,18 giây/tư thế trên A100.
+    \item \textbf{Bộ dữ liệu nguồn cân bằng}: quy trình chọn ca âm theo ba mức tin cậy từ báo cáo, ghép cặp 1:1 theo tuổi, độ phân giải và hãng máy; nhánh đối chứng CT bình thường chặt với bộ lọc báo cáo được kiểm định bằng gán nhãn tay hai người.
+    \item \textbf{Giao thức đánh giá chống đường tắt}: bài toán nhị phân theo dấu hiệu, chia tập theo bệnh nhân, chọn mô hình bằng \texttt{source\_val}, mức tham chiếu B0, đối chứng xáo nhãn, đánh giá cross-fit trên VinDr-PCXR, đánh giá theo tầng tư thế trên NIH nhi, và quy tắc đọc kết quả được đăng ký trước khi chạy.
+    \item \textbf{Số đo về đường tắt}: định lượng mức các yếu tố ngoài tổn thương đạt được trên cả hai miền đích, làm ngưỡng mà mọi mô hình trong giai đoạn 2 phải vượt.
+    \item \textbf{Thử nghiệm sơ bộ trên COVID-19} kiểm chứng đường ống đầu-cuối và rút ra các bài học phương pháp luận.
+\end{itemize}
+
+\subsection{Cấu trúc báo cáo}
+$\indent$ \textbf{Phần 1 -- Tổng quan:} giới thiệu đề tài, mục tiêu, phạm vi, câu hỏi nghiên cứu và đóng góp.
+
+\textbf{Phần 2 -- Động lực của đề tài:} gánh nặng bệnh hô hấp ở trẻ em, so sánh liều bức xạ và chi phí giữa X-quang và CT, khó khăn gán nhãn X-quang, và lý do khai thác CT làm nguồn nhãn.
+
+\textbf{Phần 3 -- Cơ sở lý thuyết:} nguyên lý tạo ảnh X-quang và CT, DRR, học sâu cho ảnh y khoa, khoảng cách miền và thích nghi miền, chỉ số và phương pháp thống kê.
+
+\textbf{Phần 4 -- Các nghiên cứu liên quan:} các công trình dùng DRR để huấn luyện mô hình X-quang và các hướng thu hẹp khoảng cách miền.
+
+\textbf{Phần 5 -- Khảo sát và lựa chọn dữ liệu:} so sánh các bộ dữ liệu CT và X-quang, lý do lựa chọn, đặc điểm của từng bộ được chọn.
+
+\textbf{Phần 6 -- Phương pháp đề xuất:} chuẩn hoá CT, xây dựng nhãn, chọn ca âm, sinh DRR, mô hình cơ sở và giao thức đánh giá.
+
+\textbf{Phần 7 -- Thực nghiệm và kết quả:} kết quả của từng khâu trong đường ống, mức tham chiếu trên miền đích, thử nghiệm sơ bộ và phân tích tính khả thi.
+
+\textbf{Phần 8 -- Tổng kết:} kết quả đạt được, hạn chế và kế hoạch giai đoạn đồ án tốt nghiệp.

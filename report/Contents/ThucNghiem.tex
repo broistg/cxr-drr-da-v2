@@ -1,0 +1,249 @@
+\textit{Trong chương này, nhóm trình bày kết quả đo được ở từng khâu của đường ống, các mức tham chiếu trên hai miền đích, kết quả thử nghiệm sơ bộ, trạng thái các thí nghiệm chính, và phân tích tính khả thi của hướng tiếp cận. Mọi con số được chép từ đầu ra của các script và nhật ký quyết định của kho mã; số nào phụ thuộc lựa chọn sau khi đã thấy dữ liệu đều được ghi chú.}
+
+\subsection{Môi trường thực nghiệm}
+\begin{table}[H]
+\centering
+\caption{Cấu hình máy tính}
+\label{tab:env}
+\small
+\begin{tabularx}{\textwidth}{p{3.2cm} X X}
+\toprule
+& \textbf{Máy cá nhân} & \textbf{Máy phòng thí nghiệm} \\
+\midrule
+GPU & NVIDIA RTX 3050 Laptop, 6 GB & 1 $\times$ NVIDIA A100-PCIE, 40 GB (dùng chung) \\
+CPU / RAM & -- & 64 CPU, 515.620 MiB RAM \\
+Hệ điều hành & Windows & Linux 6.8 (driver 535) \\
+Phần mềm & Python 3.12, PyTorch (CUDA), DiffDRR & PyTorch cu126, DiffDRR \\
+Đĩa trống (19/11/2026) & -- & 937,6 GiB \\
+Vai trò & phát triển, thử nghiệm sơ bộ & sinh DRR theo lô, huấn luyện \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Kết quả chuẩn hoá CT}
+$\indent$ Bảng~\ref{tab:ct-fix} tóm tắt các thông số của hai ca kiểm tra trước và sau khi chuẩn hoá. Sau khi ghi lại, mặt nạ ReX của ca dương nằm đúng trong phế trường ở cả ba mặt cắt và không khí ngoài cơ thể về khoảng $-1000$ HU. Hướng giải phẫu mới được xác định bằng mắt trên hai ca, nên QC có hệ thống trên ít nhất 20 ca DRR (hướng tim, vòm hoành, khớp nhãn chiếu) là điều kiện trước khi chạy thí nghiệm chính.
+
+\begin{table}[H]
+\centering
+\caption{Thông số CT-RATE trước và sau chuẩn hoá (2 ca kiểm tra)}
+\label{tab:ct-fix}
+\small
+\begin{tabularx}{\textwidth}{p{3.0cm} X X}
+\toprule
+\textbf{Thông số} & \textbf{Tệp phát hành} & \textbf{Sau \texttt{prepare\_ctrate\_case.py}} \\
+\midrule
+Giá trị voxel & 7.012--10.406 và 0--17.038 (chưa phải HU) & HU = giá trị $- 8192$, cắt $[-1024, 3071]$, \texttt{int16} \\
+Không khí ngoài cơ thể & $\approx$ 7.192 & $\approx -1000$ HU \\
+Spacing $(x, y, z)$ & 1,0 / 1,0 / 1,0 mm (header) & 0,61--0,66 / 0,61--0,66 / 1,0 mm (metadata) \\
+Hướng trục & ghi RAS, affine đơn vị & LPS, affine $\mathrm{diag}(-s_x, -s_y, s_z)$ \\
+Mặt nạ ReX & $(F, H, W, D)$, cùng lưới CT & labelmap 1 kênh cho dấu hiệu \\
+Kích thước tệp & CT thô $\approx$ 113 MB & CT chuẩn hoá 76--88 MB, nhãn $\approx$ 0,3 MB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Hiệu năng đường ống sinh DRR}
+\label{sec:kq-drr}
+$\indent$ Trên A100 (PyTorch cu126), sinh 40 tư thế (20 thường + 20 dương, sáu phép chiếu mỗi tư thế) cho một ca mất \textbf{7 giây}, tức khoảng 0,18 giây/tư thế -- nhanh hơn khoảng 6 lần so với ước tính ban đầu 1,1 giây/tư thế đo trên máy 6 GB. Mỗi tệp bộ đệm chiếm khoảng 12 MB cho một (ca, hồ sơ, góc nhìn). Ở lần chạy thí điểm hai ca, tải ba tệp mất 22 giây và chuẩn hoá mất 12,8 và 9,5 giây mỗi ca (chủ yếu CPU, một luồng).
+
+\begin{table}[H]
+\centering
+\caption{Ước tính tài nguyên cho toàn bộ nguồn (nhánh Rm, hai dấu hiệu, một hồ sơ, một góc nhìn)}
+\label{tab:cost}
+\small
+\begin{tabular}{lr}
+\toprule
+\textbf{Hạng mục} & \textbf{Giá trị} \\
+\midrule
+Số ca CT (dương + âm, hai dấu hiệu) & $\approx$ 1.789 \\
+Dung lượng CT thô cần tải & $\approx$ 307 GB \\
+Thời gian GPU sinh DRR ($1.789 \times 7$ s) & $\approx$ 3,5 giờ \\
+Thời gian tải (ngoại suy, một luồng) & $\approx$ 5 giờ \\
+Thời gian chuẩn hoá (ngoại suy, một luồng) & $\approx$ 5,5 giờ \\
+Bộ đệm DRR & $\approx$ 20--25 GB \\
+Đỉnh đĩa khi chạy theo lô (2 lô $\times$ 20 ca) & $\approx$ 8 GB + bộ đệm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Điểm nghẽn vì vậy là \emph{tải và chuẩn hoá CT}, không phải GPU -- lý do đường ống được tổ chức thành các lô chồng lấn tải và chiếu, xoá CT sau khi kiểm bộ đệm. Kế hoạch tải tính cho cả hai nhánh Rm và N là 2.027 volume, 349,11 GB CT và 1,37 GB mặt nạ (khoảng 172 MB mỗi CT), vẫn nằm trong giới hạn dừng đã đăng ký (dung lượng dưới chỗ trống trừ 20\%).
+
+\subsection{Chọn ca âm và cân bằng metadata}
+\label{sec:kq-balance}
+
+\subsubsection{Kiểm tra độ sạch của ca âm ReX}
+$\indent$ Bước kiểm tra chỉ dùng metadata (không tải CT) cho hai kết quả: (i) tỉ lệ CT không có finding nhưng báo cáo vẫn nhắc dấu hiệu (\texttt{share\_mention}) không vượt quá 8,6\% ở mọi dấu hiệu và mọi tập, và tỉ lệ dương ở train ngang với val/test -- tức chú giải từng phần của tập train không gây thiếu ca dương rõ rệt; (ii) \emph{mọi} CT của ReX có ít nhất một finding. Hệ quả của (ii) là ca âm ReX là CT \emph{bất thường} không có dấu hiệu $s$ (``âm khó''), không phải CT bình thường -- điều dẫn tới việc chuẩn bị nhánh N làm đối chứng.
+
+\subsubsection{Cân bằng giữa ca dương và ca âm}
+$\indent$ Bảng~\ref{tab:balance} và Hình~\ref{fig:balance} cho AUROC phân biệt ca dương và ca âm \emph{chỉ bằng metadata} (tuổi, giới, đường kính tái tạo, spacing, số lát, hãng máy; hồi quy logistic kiểm chứng chéo 5 fold).
+
+\begin{table}[H]
+\centering
+\caption{AUROC lối tắt từ metadata giữa ca dương và từng nhánh ca âm}
+\label{tab:balance}
+\small
+\begin{tabularx}{\textwidth}{p{5.0cm} cc X}
+\toprule
+\textbf{Nhánh ca âm} & \textbf{Đông đặc} & \textbf{Tràn dịch} & \textbf{Ghi chú} \\
+\midrule
+R: ReX, chọn ngẫu nhiên & 0,633 & 0,750 & tuổi trung vị dương 43/57, âm 37/38 \\
+N-strict: CT-RATE, 18 nhãn = 0 & 0,816 & 0,876 & tuổi trung vị âm 32--33; lệch spacing \\
+N-relevant: 12 nhãn X-quang = 0 & 0,796 & 0,859 & \\
+\textbf{Rm: ReX, ghép cặp \eqref{eq:match}} & \textbf{0,486} & \textbf{0,440} & $|\mathrm{SMD}| \leq 0{,}03$ trừ giới (tràn dịch $-0{,}20$) \\
+\textbf{N ghép cặp + giới, caliper 5 năm} & \textbf{0,439} & \textbf{0,410} & 522/521 và 154/153 cặp; $|\mathrm{SMD}| \leq 0{,}05$ / $0{,}09$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\figdir/cohort_balance.pdf}
+    \caption[AUROC lối tắt từ metadata theo nhánh ca âm]{AUROC lối tắt từ metadata theo nhánh ca âm. Đường liền: 0,5 (không phân biệt được); nét đứt: ngưỡng chấp nhận 0,55; chấm: ngưỡng cảnh báo 0,70}
+    \label{fig:balance}
+\end{figure}
+
+Ba nhận xét. \textbf{Thứ nhất}, chọn ca âm ngẫu nhiên tạo ra một lối tắt đáng kể: với tràn dịch, chỉ riêng metadata đã phân biệt hai nhóm với AUROC 0,75 (SMD tuổi $+0{,}95$), vì bệnh nhân tràn dịch lớn tuổi hơn hẳn. Một mô hình ảnh có thể học ``trông già hơn'' thay vì ``có dịch''. \textbf{Thứ hai}, CT bình thường của CT-RATE còn lệch nhiều hơn (0,80--0,88) nếu không ghép cặp -- người khoẻ mạnh trẻ hơn, chụp trên máy khác. \textbf{Thứ ba}, ghép cặp theo \eqref{eq:match} đưa cả hai nhánh về dưới 0,5 và đạt mọi ngưỡng đăng ký trước (ghép được $\geq$ 80\%, AUROC $<$ 0,55, $|\mathrm{SMD}| < 0{,}1$). AUROC thấp hơn 0,5 rõ rệt là một hiệu ứng của ghép 1:1 khi kiểm chứng chéo (cặp của một ca dương nằm trong tập khớp, nên bộ phân loại học ngược chiều), không phải tín hiệu khai thác được. Dư lượng còn lại -- lệch giới ở nhánh Rm tràn dịch (nữ 52\% so với 42\%) -- được ghi nhận và không sửa, để không thay đổi phương pháp sau khi đã thấy số.
+
+\subsection{Kiểm định bộ lọc báo cáo cho nhánh N}
+\label{sec:kq-filter}
+$\indent$ Trong 6.924 CT-RATE thoả định nghĩa ``bình thường'' theo nhãn, số báo cáo bị bộ lọc loại thay đổi mạnh qua các lần sửa luật (Hình~\ref{fig:filter}). Luật ban đầu (mượn từ nhánh R) loại tới 5.840 báo cáo (84\%) đối với tràn dịch -- không phải vì 84\% ca có dịch (nhãn đã bằng 0) mà vì luật coi mọi câu phủ định có dấu phẩy là khẳng định, và khớp cả ``pericardial effusion''. Lần 2 xử lý danh sách phủ định và loại trừ màng ngoài tim; lần 3 sửa trường hợp thuật ngữ đứng cuối danh sách phủ định (``no nodule, \dots or consolidation is detected''). Ở lần 3, mọi câu mẫu gây loại đều là khẳng định thật hoặc tiền sử bệnh (loại là thận trọng), ngoại trừ một ca tràn dịch tai giữa.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\figdir/report_filter.pdf}
+    \caption{Số báo cáo bị loại qua các phiên bản bộ lọc (thang logarit)}
+    \label{fig:filter}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả gán nhãn tay hai người đọc độc lập (luật lần 3, mẫu ngẫu nhiên hạt giống 0)}
+\label{tab:review}
+\small
+\begin{tabular}{lcc}
+\toprule
+& \textbf{Đông đặc} & \textbf{Tràn dịch} \\
+\midrule
+Nhóm được giữ: có/nghi ngờ (người thứ nhất) & 1/100 & 1/100 \\
+\quad khoảng Wilson 95\% & 0,2\% -- 5,4\% & 0,2\% -- 5,4\% \\
+Nhóm được giữ: có/nghi ngờ theo ít nhất một người & 1/100 & 1/100 \\
+Nhóm bị loại: thật sự có dấu hiệu & 5/7 & 4/10 \\
+Tỉ lệ trùng khớp giữa hai người & 99,1\% ($n = 107$) & 100\% ($n = 110$) \\
+Cohen $\kappa$ & 0,905 & 1,000 \\
+Ngưỡng đăng ký trước ($\leq 5\%$) & Đạt & Đạt \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Độ nhiễm ước lượng 1\% đạt ngưỡng đăng ký trước, dù cận trên Wilson (5,4\%) hơi vượt 5\%. Trong nhóm bị loại, các ca không có dấu hiệu là tiền sử đã khỏi, tràn dịch màng ngoài tim, tràn dịch tai giữa -- loại thận trọng chấp nhận được. Hai giới hạn cần nói rõ: người đọc là thành viên nhóm, không phải bác sĩ; và việc kiểm chỉ trên văn bản, nên trường hợp báo cáo bỏ sót tổn thương có trên ảnh không phát hiện được. Một lỗi quy trình cũng được phát hiện và sửa: Excel tự bỏ số 0 đầu của mã mục (``001'' thành ``1''), khiến lần chấm đầu chỉ khớp 8/107 và 11/110 mục; kết quả lần đó bị huỷ và công cụ chấm được sửa để chuẩn hoá mã.
+
+\subsection{Mức tham chiếu trên miền đích}
+\label{sec:kq-b0}
+
+\subsubsection{VinDr-PCXR}
+$\indent$ Bảng~\ref{tab:b0-vindr} tổng hợp B0 theo dấu hiệu. Trên test chính thức, chỉ đông đặc (35 ảnh dương) và tim to (29) có đủ ảnh để tính; khoảng tin cậy rộng khoảng $\pm$0,10, quá rộng để phân biệt một mô hình với B0 -- lý do chuyển sang cross-fit trên tập gộp (211 ảnh dương đông đặc, khoảng tin cậy hẹp lại khoảng $\pm$0,04).
+
+\begin{table}[H]
+\centering
+\caption{Mức tham chiếu B0 trên VinDr-PCXR (hồi quy logistic trên 7 yếu tố ngoài tổn thương)}
+\label{tab:b0-vindr}
+\small
+\begin{tabularx}{\textwidth}{p{2.0cm} p{2.0cm} X X p{2.4cm}}
+\toprule
+\textbf{Dấu hiệu} & \makecell[l]{\textbf{Ảnh dương}\\\textbf{(gộp / test)}} & \textbf{B0 cross-fit [CI 95\%]} & \textbf{B0 strict, test [CI 95\%]} & \textbf{Đánh giá được?} \\
+\midrule
+Đông đặc & 211 / 35 & \todo{điểm} [\todo{}, \textbf{0,688}] & \todo{từ \texttt{outputs/b0}} & Có (đích chính) \\
+Tim to & 190 / 29 & \todo{} & 0,652 [0,564, 0,734] & Hoãn \\
+Tràn dịch & 17 / 3 & -- & -- & Không ($< 30$) \\
+Tràn khí & 4 / 0 & -- & -- & Không \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ngưỡng then chốt cho đông đặc là \textbf{0,688} -- cận trên khoảng tin cậy của B0 cross-fit: mô hình học từ DRR phải vượt mức này mới được coi là đã học tổn thương. Để so sánh, ở thử nghiệm sơ bộ trên cùng bộ dữ liệu, B0 cho nhóm viêm phổi đạt 0,684 (kiểm chứng chéo trên test), và tuổi là yếu tố đơn lẻ mạnh nhất.
+
+\subsubsection{NIH ChestX-ray14 dưới 18 tuổi}
+$\indent$ Bảng~\ref{tab:b0-nih} và Hình~\ref{fig:nih}(b) cho thấy tuổi và giới hầu như không phân biệt được ca dương với ca âm (AUROC 0,45--0,58), nhưng \textbf{tư thế chụp} là một đường tắt mạnh: tỉ lệ ảnh AP là 69,3\% ở ca tràn dịch và 79,1\% ở ca đông đặc, so với chỉ 39,5\% ở ca No Finding. Chỉ từ tuổi, giới và tư thế, một hồi quy logistic đạt AUROC 0,659 (tràn dịch) và 0,672 (đông đặc).
+
+\begin{table}[H]
+\centering
+\caption{Đường tắt metadata trên NIH dưới 18 tuổi (CI 95\% bootstrap theo bệnh nhân)}
+\label{tab:b0-nih}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Dấu hiệu} & \textbf{Tuổi} & \makecell{\textbf{Tuổi}\\\textbf{+ giới}} & \makecell{\textbf{Tuổi + giới}\\\textbf{+ tư thế}} & \makecell{\textbf{AP ở}\\\textbf{ca dương}} & \makecell{\textbf{AP ở}\\\textbf{ca âm}} \\
+\midrule
+Tràn khí & 0,553 & 0,583 & 0,600 [0,518, 0,701] & 56,1\% & 39,5\% \\
+Tràn dịch & 0,499 & 0,512 & \textbf{0,659 [0,619, 0,697]} & 69,3\% & 39,5\% \\
+Đông đặc & 0,493 & 0,452 & \textbf{0,672 [0,632, 0,708]} & 79,1\% & 39,5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kết quả này có hai hệ quả trực tiếp cho thiết kế. Một là, AUROC gộp trên NIH nhi \emph{không} được đọc trực tiếp: phải báo cáo theo từng tầng tư thế và AUROC có trọng số tư thế, và phải vượt cận trên 0,697 (tràn dịch) hoặc 0,708 (đông đặc). Hai là, tầng PA của đông đặc chỉ chứa khoảng 21\% ảnh dương, nên nhiều khả năng dưới 30 bệnh nhân dương -- khi đó kết luận trên NIH cho đông đặc sẽ được ghi ``không kết luận'' theo quy tắc đã đặt.
+
+\input{Contents/ThuNghiemSoBo}
+
+\subsection{Trạng thái các thí nghiệm chính trên CT-RATE/ReX}
+\label{sec:kq-main}
+$\indent$ Tại thời điểm viết bản nháp này (28/11/2026), các thành phần sau đã sẵn sàng: tệp chia fold có vai trò và cặp ghép cho Rm và N, kế hoạch tải, đường ống chạy theo lô đã chạy thử trên A100, tệp cross-fit của VinDr-PCXR, tệp kê khai và fold của NIH nhi, script đánh giá NIH có trọng số tư thế, và các cấu hình thí nghiệm T1 (84 lần chạy), T3 (24 lần chạy). Các bước còn lại trước khi có số: (1) chạy \texttt{run\_rex\_stream.py} cho toàn bộ ca Rm; (2) QC bằng mắt ít nhất 20 ca DRR dương và âm; (3) chạy kiểm tra ngắn đường huấn luyện PyTorch trên GPU sau khi tách mô-đun; (4) tải đủ ảnh NIH nhi. Bảng~\ref{tab:t1} và~\ref{tab:t3} là khung kết quả sẽ được điền, theo đúng các chỉ số đã đăng ký.
+
+\begin{table}[H]
+\centering
+\caption{P1-T1: AUROC phát hiện đông đặc theo số CT dương nguồn $N$ (đích VinDr-PCXR, cross-fit; trung bình 4 fold $\times$ 3 hạt giống)}
+\label{tab:t1}
+\small
+\begin{tabular}{lccccc}
+\toprule
+& $N = 10$ & $N = 30$ & $N = 100$ & $N = 200$ & \makecell{Tất cả\\($\approx$ 385)} \\
+\midrule
+M1 (AUROC $\pm$ SD giữa run) & \todo{} & \todo{} & \todo{} & \todo{} & \todo{} \\
+Null (xáo nhãn) & \todo{} & -- & -- & \todo{} & -- \\
+Thật $-$ null & \todo{} & -- & -- & \todo{} & -- \\
+\midrule
+\multicolumn{6}{l}{B0 cross-fit: cận trên 0,688. $\Delta(N{=}200 - N{=}10)$ [CI ghép cặp]: \todo{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{P1-T3: AUROC phát hiện tràn dịch trên NIH dưới 18 tuổi (4 fold $\times$ 3 hạt giống)}
+\label{tab:t3}
+\small
+\begin{tabular}{lcccc}
+\toprule
+& \textbf{Gộp} & \textbf{Gộp, trọng số tư thế} & \textbf{Chỉ PA} & \textbf{Chỉ AP} \\
+\midrule
+M1 & \todo{} & \todo{} & \todo{} & \todo{} \\
+Null & \todo{} & \todo{} & \todo{} & \todo{} \\
+Số bệnh nhân dương & 139 & 139 & \todo{} & \todo{} \\
+\midrule
+\multicolumn{5}{l}{B0 metadata (tuổi + giới + tư thế): 0,659 [0,619, 0,697]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phân tích tính khả thi và thảo luận}
+\label{sec:kq-khathi}
+
+\subsubsection{Những gì đã được chứng minh là khả thi}
+\begin{itemize}
+    \item \textbf{Kỹ thuật:} chuyển CT-RATE + mặt nạ ReX thành DRR có nhãn chiếu là khả thi ở quy mô toàn bộ nguồn (khoảng 1.800 ca) với tài nguyên của phòng thí nghiệm: 3,5 giờ GPU, điểm nghẽn là tải dữ liệu và được giải quyết bằng chạy theo lô.
+    \item \textbf{Dữ liệu nguồn sạch và cân bằng:} có thể chọn ca âm sao cho metadata không phân biệt được hai nhóm (AUROC 0,44--0,49), và có một nhánh CT bình thường với độ nhiễm đo được khoảng 1\%.
+    \item \textbf{Đánh giá đáng tin:} hai miền đích có mức tham chiếu đã đo, với ngưỡng cụ thể mà mô hình phải vượt (0,688 cho đông đặc trên VinDr-PCXR; 0,697 cho tràn dịch trên NIH nhi).
+    \item \textbf{Đầu-cuối:} thử nghiệm sơ bộ cho thấy chuỗi CT $\rightarrow$ DRR $\rightarrow$ phân loại $\rightarrow$ đánh giá trên X-quang thật hoạt động, và ở đích người lớn mô hình học từ DRR đạt AUROC xấp xỉ mức B0 và vượt rõ phân phối null.
+\end{itemize}
+
+\subsubsection{Những gì chưa được chứng minh và rủi ro}
+\begin{itemize}
+    \item \textbf{Chuyển giao sang trẻ em là câu hỏi mở.} Bằng chứng duy nhất hiện có -- thử nghiệm sơ bộ -- là âm tính: trên VinDr-PCXR, M1 (0,624) thấp hơn B0 (0,684). Nguồn mới lớn hơn khoảng 50 lần về số CT và có nhãn theo dấu hiệu rõ ràng hơn, nhưng khoảng cách giải phẫu giữa CT người lớn và X-quang nhũ nhi vẫn còn nguyên. Thí nghiệm T1 được thiết kế để phân biệt ``thiếu dữ liệu nguồn'' với ``khoảng cách miền'' bằng đường cong theo $N$.
+    \item \textbf{Đường tắt ở đích:} tư thế trên NIH, tuổi và thiết bị trên VinDr-PCXR. Ảnh NIH còn có điện cực, dây, chữ đánh dấu bên mà DRR không có; ảnh hưởng chưa được đo.
+    \item \textbf{Nhãn:} nhãn VinDr-PCXR do một bác sĩ đọc mỗi ảnh; nhãn NIH do máy rút; nhóm \texttt{2b} của ReX gộp đông đặc và xẹp phổi; luật nhãn DRR ($\geq$ 25 điểm ảnh) chưa được hiệu chỉnh.
+    \item \textbf{Sinh lý:} CT chụp nằm trong khi phim đứng hoặc AP, ảnh hưởng đặc biệt tới tràn dịch; trường nhìn DRR cắt ở bụng trên.
+    \item \textbf{Hạ tầng:} đường huấn luyện PyTorch sau khi tách mô-đun chưa chạy trên GPU thật; hướng trục CT mới kiểm trên hai ca.
+\end{itemize}
+
+\subsubsection{Định hướng rút ra cho giai đoạn 2}
+$\indent$ Kết quả giai đoạn 1 dẫn tới một nguyên tắc: \emph{thích nghi miền chỉ có ý nghĩa sau khi có tín hiệu nguồn}. Nếu T1 cho thấy M1 vượt B0 và null, giai đoạn 2 sẽ mở các phương pháp thích nghi (FDA, AdaBN, LMMD, dịch ảnh có ràng buộc nhiệm vụ) và giảm xương, và so sánh chúng bằng quy tắc ``có hiệu quả'' đã đăng ký. Nếu M1 không vượt B0 dù đã đủ CT, thì vấn đề nằm ở khoảng cách miền hoặc ở định nghĩa nhãn hơn là ở số lượng dữ liệu, và nguồn lực sẽ được dồn vào thu hẹp khoảng cách (mô phỏng thực tế hơn, ngẫu nhiên hoá miền, dữ liệu CT nhi bình thường) và vào đích bệnh viện. Cả hai nhánh đều đã có giao thức để kết luận trung thực.

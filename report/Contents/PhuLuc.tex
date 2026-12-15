@@ -1,0 +1,57 @@
+\section{PHỤ LỤC}
+
+\subsection{Định nghĩa dấu hiệu trong tệp cấu hình}
+$\indent$ Bảng~\ref{tab:sign-config} trình bày các trường của tệp \texttt{configs/signs/consolidation.yaml}; tệp của tràn dịch có cùng cấu trúc (nhóm mã \texttt{2e}, 154 CT dương, đích định lượng là NIH nhi). Đây là nơi duy nhất định nghĩa nhãn dương/âm của một dấu hiệu.
+
+\begin{table}[H]
+\centering
+\caption{Các trường cấu hình của dấu hiệu đông đặc}
+\label{tab:sign-config}
+\small
+\begin{tabularx}{\textwidth}{p{4.8cm} X}
+\toprule
+\textbf{Trường} & \textbf{Giá trị} \\
+\midrule
+\texttt{source.ct} / \texttt{source.mask} & CT-RATE / ReXGroundingCT, nhóm mã \texttt{2b} (sau tách đông đặc khỏi xẹp phổi) \\
+\texttt{source.one\_volume\_}\allowbreak\texttt{per\_scan} & true \\
+\texttt{source.split\_by} & bệnh nhân (giữ tiền tố \texttt{train\_}/\texttt{valid\_}) \\
+\texttt{target.dataset} & VinDr-PCXR; dương = hộp \texttt{Consolidation}; âm = \texttt{No finding} \\
+\texttt{extra\_targets} & NIH nhi, nhãn \texttt{Consolidation}, tuổi $< 18$, âm = \texttt{No Finding} \\
+\texttt{drr.kind} / \texttt{drr.weights} & \texttt{plain} / $(1, 1, 1)$ \\
+\texttt{drr.ablation\_weights} & $(1, 1, 3)$, $(1, 1, 6)$ -- chỉ thí nghiệm phụ \\
+\texttt{label\_rule} & \texttt{min\_mask\_px} = 25, $T_2 = 0$ \\
+\texttt{view} & AP \\
+\texttt{status} & \texttt{draft} (chờ thầy và bác sĩ duyệt) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Tóm tắt nhật ký quyết định của giai đoạn 1}
+\begin{table}[H]
+\centering
+\caption{Các quyết định chính (đánh số theo nhật ký của kho mã)}
+\label{tab:decisions}
+\footnotesize
+\begin{tabularx}{\textwidth}{p{0.9cm} X p{3.2cm}}
+\toprule
+\textbf{Mã} & \textbf{Nội dung} & \textbf{Trạng thái} \\
+\midrule
+D56 & Giữ DRR $256\times256$ làm giao thức chính; độ phân giải 384/512 chỉ là thí nghiệm phụ & Đề xuất \\
+D57 & DRR thường là mặc định; DRR có trọng số chỉ là thí nghiệm phụ cho đông đặc & Đề xuất \\
+D58 & Hỗ trợ thêm lớp (tim, khí ngoài phổi), mặt nạ phổi tuỳ chọn & Đã cài đặt \\
+D59 & Đánh giá cross-fit 5 fold trên tập gộp VinDr-PCXR & Nhóm đồng ý \\
+D60 & Nguồn ca âm: ReX train có phân mức theo báo cáo; CT-RATE bình thường làm đối chứng & Đã áp dụng (tạm) \\
+D61 & Nhánh ca âm ghép cặp Rm làm nguồn chính; định nghĩa ``bình thường'' của nhánh N; kiểm định bộ lọc báo cáo & Duyệt bởi một thành viên \\
+D62 & NIH ChestX-ray14 dưới 18 tuổi làm đích phụ, báo cáo theo tầng tư thế & Nhóm duyệt \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Câu hỏi cần thầy hướng dẫn và bác sĩ xác nhận}
+\begin{enumerate}
+    \item NIH nhi (73\% từ 10 tuổi trở lên, nhãn máy rút) có được chấp nhận làm đích nhi định lượng không?
+    \item Định nghĩa ``bình thường'' chặt (12 nhãn liên quan X-quang) và các ngưỡng cân bằng (ghép $\geq$ 80\%, AUROC $<$ 0,55, $|\mathrm{SMD}| < 0{,}1$, độ nhiễm $\leq$ 5\%); bác sĩ xem mẫu ca ``bình thường'' trên ảnh.
+    \item Danh sách dấu hiệu cuối cùng và việc tạm bỏ tràn khí khỏi giai đoạn 1.
+    \item Ngưỡng tim to theo tuổi (tỉ lệ tim/lồng ngực) và cách xử lý bóng tuyến ức khi mở lại nhánh tim to.
+    \item Phân loại và định vị nên là một hay hai mô hình; khi nào dùng dữ liệu Bệnh viện Nhi đồng 2 để đánh giá.
+\end{enumerate}

@@ -1,0 +1,44 @@
+\subsection{Thử nghiệm sơ bộ trên dữ liệu COVID-19}
+\label{sec:kq-pilot}
+$\indent$ Trước khi có quyền truy cập CT-RATE/ReX, nhóm đã kiểm chứng toàn bộ chuỗi CT $\rightarrow$ DRR $\rightarrow$ huấn luyện $\rightarrow$ đánh giá trên X-quang thật bằng dữ liệu COVID-19 -- loại dữ liệu duy nhất có sẵn CT kèm mặt nạ tổn thương ở thời điểm đó. Thử nghiệm này đã được đóng băng (kho mã cũ, thẻ \texttt{phase0-final}); dữ liệu COVID-19 không được dùng trong các thí nghiệm chính. Mục này chỉ tóm tắt các kết quả và bài học đã định hình giao thức của mục~\ref{sec:pp-protocol}.
+
+\textbf{Thiết lập.} Nguồn: 10 CT của COVID-19-CT-Seg \cite{ma2021covidctseg} có mặt nạ phổi và tổn thương, sinh DRR theo đúng lưới trọng số $\times$ ngưỡng của DRR4Covid, hồ sơ \texttt{moderate}, góc thẳng. Đích người lớn: COVID-19 Radiography Database \cite{chowdhury2020covid}, ``Lung Opacity'' so với ``Normal''. Đích nhi: VinDr-PCXR, dương là nhóm viêm phổi (Pneumonia $\cup$ Broncho-pneumonia $\cup$ Pleuro-pneumonia), âm là No finding (test: 170 dương, 907 âm). Mô hình ResNet-18 như mục~\ref{sec:pp-model}, chọn checkpoint bằng \texttt{source\_val}, 4 fold CT $\times$ 3 hạt giống trừ khi ghi chú.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả thử nghiệm sơ bộ (AUROC trên tập kiểm tra)}
+\label{tab:pilot}
+\small
+\begin{tabularx}{\textwidth}{p{6.3cm} p{3.6cm} X}
+\toprule
+\textbf{Phương pháp} & \textbf{Người lớn} & \textbf{Nhi (VinDr-PCXR)} \\
+\midrule
+B0: hồi quy logistic trên yếu tố ngoài tổn thương & 0,797 & 0,684 \\
+M1: chỉ học từ DRR & 0,809 & 0,624 \\
+Null: xáo nhãn nguồn & 0,576--0,585 (SD 0,05--0,11) & chưa chạy \\
+M2: FDA, $\beta = 0{,}05$ (so với M1) & $+0{,}015$ (trong nhiễu) & 0,626 \\
+M3 / M4 / M5: khớp histogram / AdaBN / LMMD & 0,794 / 0,820 / 0,821 (chỉ fold 0) & 0,620 / 0,649 / 0,618 \\
+M7: BiomedCLIP zero-shot \cite{zhang2023biomedclip} & 0,973 & 0,696 \\
+M8: Rad-DINO đóng băng + $K$ nhãn đích \cite{perezgarcia2025raddino} & 0,967 ($K = 100$) & 0,729 / 0,749 / 0,793 / 0,828 ($K$ = 50 / 100 / 200 / 500) \\
+Trần: giám sát trên nhãn đích & 0,985 (1 hạt giống) & 0,824 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{\figdir/phase0_results.pdf}
+    \caption{So sánh một số phương pháp ở thử nghiệm sơ bộ (M4 đích người lớn chỉ có fold 0)}
+    \label{fig:pilot}
+\end{figure}
+
+\textbf{Quan sát.}
+\begin{enumerate}
+    \item \textbf{Đường ống hoạt động đầu--cuối.} Ở đích người lớn, mô hình chỉ học từ DRR đạt 0,809, vượt rõ phân phối null (khoảng 0,58). Tuy nhiên nó chỉ nhỉnh hơn B0 (0,797) một khoảng nằm trong nhiễu giữa các lần chạy (SD 0,04--0,06), nên chưa thể khẳng định mô hình học tổn thương thay vì học các đặc trưng ngoài tổn thương.
+    \item \textbf{Ở đích nhi, M1 thấp hơn B0} (0,624 so với 0,684). Phân tích yếu tố gây nhiễu cho thấy tuổi là yếu tố mạnh nhất (AUROC đơn lẻ 0,386, tức ca dương trẻ hơn), độ sáng vùng trung tâm 0,630; tương quan hạng giữa điểm mô hình và tuổi lên tới $-0{,}63$ ở một hạt giống. Ghép điểm mô hình vào các yếu tố chỉ thêm khoảng $+0{,}04$ và không ổn định giữa các hạt giống. Nói cách khác, mô hình nhi một phần đã học ``tuổi'' qua hình dạng lồng ngực.
+    \item \textbf{Thêm CT không giúp nhiều trong khoảng 3--7 ca}: AUROC tăng $+0{,}035$ từ 3 lên 5 ca rồi phẳng từ 5 lên 7 -- nhưng với tối đa 7 CT huấn luyện, chưa thể ngoại suy cho quy mô hàng trăm CT. Đây là động lực trực tiếp của thí nghiệm T1.
+    \item \textbf{Thích nghi miền không cho cải thiện nhất quán}: FDA, khớp histogram, AdaBN, LMMD đều thay đổi AUROC trong khoảng nhiễu; ở đích nhi không phương pháp nào vượt B0. Theo nguyên tắc ``căn chỉnh không cứu được khi chưa có bộ phân loại chung tốt'' (mục~\ref{sec:lt-da}), điều này phù hợp với việc M1 chưa có tín hiệu.
+    \item \textbf{Mô hình nền là mốc tham chiếu mạnh}: BiomedCLIP không cần huấn luyện đã đạt 0,973 ở người lớn, và Rad-DINO với 200 nhãn nhi đạt 0,793 -- vượt mọi biến thể dùng DRR. Mọi phương pháp DRR ở giai đoạn sau cần được đặt cạnh các mốc này.
+\end{enumerate}
+
+\textbf{Bài học phương pháp luận}, đã trở thành giao thức chung: (i) chọn checkpoint bằng nhãn đích cho kết quả lạc quan hơn 0,03--0,04, nên chỉ dùng \texttt{source\_val}; (ii) luôn có B0, một AUROC chỉ có nghĩa khi so với B0; (iii) null không bằng 0,5, phải đọc ``thật $-$ null'' cùng fold; (iv) các phép biến đổi khung ảnh (cắt, che vùng ngoài phổi) có thể làm lộ thông tin hình học, cần null riêng; (v) khoảng tin cậy theo ảnh không bao gồm nhiễu huấn luyện (SD giữa các lần chạy 0,04--0,06), nên phải có nhiều hạt giống và fold; (vi) đăng ký cách đọc trước khi chạy và ghi rút lại khi dữ liệu mâu thuẫn; (vii) không trộn nguồn khi huấn luyện và chia tập theo bệnh nhân.

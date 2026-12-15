@@ -1,0 +1,15 @@
+# LaTeX build artifacts (avoid merge conflicts)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.lof
+*.lot
+*.toc
+*.out
+*.log
+*.run.xml
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+main.pdf
