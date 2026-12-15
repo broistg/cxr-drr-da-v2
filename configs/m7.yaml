@@ -1,0 +1,17 @@
+# P1-M7 standalone zero-shot evaluation. No fitting or prompt selection.
+protocol: D59
+sign: consolidation
+model: microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224
+model_revision: 9f341de24bfb00180f1b847274256e9b65a3a32e
+text_revision: d673b8835373c6fa116d6d8006b33d48734e305d
+positive_prompt: this is a photo of a chest X-ray with lung consolidation
+negative_prompt: this is a photo of a normal chest X-ray
+precision: fp32
+batch_size: 1
+context_length: 256
+image_size: 224
+bootstrap_samples: 1000
+seed: 0
+expected_positive: 211
+expected_negative: 6050
+expected_folds: 5

@@ -1,0 +1,15 @@
+protocol: D59
+sign: consolidation
+model: microsoft/rad-dino
+revision: 110cbc18d5133582e320b43d53bf5c44e410c936
+precision: fp32
+batch_size: 1
+image_size: 518
+feature_dim: 1536
+K: [10, 20, 40, all]
+negative_ratio: 3
+folds: [0, 1, 2, 3, 4]
+seeds: [0, 1, 2]
+logreg_C: 1
+bootstrap_samples: 1000
+bootstrap_seed: 0
