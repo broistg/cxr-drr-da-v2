@@ -107,7 +107,8 @@ def main():
     epochs = a.epochs or (15 if a.arm == "a2" else 60)
     min_pct = T.min_pct_from(cfg, a.min_pct)
     if a.crossfit:
-        assert a.sign and a.select == "source_val", "--crossfit cần --sign và --select source_val (không chọn checkpoint bằng nhãn đích)"
+        assert a.sign and (a.select == "source_val" or (a.select == "mix_mean" and a.mix_nih)), \
+            "--crossfit cần --sign và --select source_val (hoặc mix_mean cùng --mix-nih: tiêu chí chỉ dùng dữ liệu nguồn); không chọn checkpoint bằng nhãn đích"
     if a.nih_target:
         assert a.sign and a.select == "source_val" and a.arm in ("a0", "a1") and not a.crossfit, "--nih-target cần --sign, --select source_val, nhánh a0/a1, không --crossfit"
         assert not (a.seed_labels or a.seed_supervised), "--nih-target không hỗ trợ nhãn đích (--seed-labels/--seed-supervised)"

@@ -57,6 +57,18 @@ K3B_ARMS = ("AN",)
 ARM_NAMES["AN"] = "AN-K (Null-R1 → tinh chỉnh)"
 NULL_R1_SEED = 0
 
+# ---- P1-K3a2 (docs/specs/P1-K3-complementarity-nullinit.md mục 2b): đối chứng ensemble CÔNG BẰNG = cùng bộ K nhãn và cùng chuỗi batch của ô (k, s), chỉ đổi checkpoint khởi tạo:
+# P2 / A2 khởi tạo từ M1 / R1 seed (s + 1) mod 3 (cùng fold nguồn k mod 4). KHÔNG nằm trong mặc định của K1/K2.
+K3A2_ARMS = ("P2", "A2")
+ARM_NAMES["P2"] = "P2-K (M1 seed khác → tinh chỉnh)"
+ARM_NAMES["A2"] = "A2-K (R1 seed khác → tinh chỉnh)"
+INIT_SHIFT = 1
+
+
+def shifted_seed(seed: int, n_seeds: int = 3) -> int:
+    """Seed của checkpoint khởi tạo cho nhánh P2/A2 của ô seed ``seed`` (quy tắc cố định trước)."""
+    return (int(seed) + INIT_SHIFT) % n_seeds
+
 
 def k_label(K) -> str:
     return "all" if K == "all" else str(int(K))

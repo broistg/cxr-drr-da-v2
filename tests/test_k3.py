@@ -131,3 +131,45 @@ def test_merge_all_checks():
     b = _cells({"P": 2.0})[:1]
     with pytest.raises(ValueError):                                 # cột trùng tên nhưng khác giá trị
         k3.merge_all(a, b)
+
+
+def test_k3a2_arms_and_shifted_seed():
+    assert k1.K3A2_ARMS == ("P2", "A2") and not set(k1.K3A2_ARMS) & set(k1.FINETUNE_ARMS + k1.K2_ARMS + k1.K3B_ARMS)
+    assert [k1.shifted_seed(s) for s in (0, 1, 2)] == [1, 2, 0]
+
+
+def test_add_ensembles_fair_same_cell_columns():
+    cells = _cells({"P": 1.0, "A": 1.0, "P2": 1.0, "A2": 1.0})
+    k3.add_ensembles_fair(cells)
+    c = cells[0]
+    assert {"EPA_20", "EPP2_20", "EAA2_20"} <= set(c["scores"]) and "EPP_20" not in c["scores"]
+    d = k1.paired_delta(cells, "EPP2_20", "P_20", n_boot=100)
+    assert d["delta"] > 0                                              # hai mô hình nhiễu độc lập hơn một mô hình
+    cells = [dict(c, scores={k: v for k, v in c["scores"].items() if not k.startswith("A2")}) for c in _cells({"P": 1.0, "A": 1.0, "P2": 1.0, "A2": 1.0})]
+    k3.add_ensembles_fair(cells)
+    assert "EAA2_20" not in cells[0]["scores"] and "EPP2_20" in cells[0]["scores"]
+
+
+def test_verdict_fair_control_complementary_and_not():
+    rng = np.random.default_rng(3)
+    n = 500
+
+    def build(source_noise):
+        cells = []
+        for k in k1.TARGET_FOLDS:
+            y = (rng.random(n) < 0.2).astype(int)
+            shared = {"P": rng.normal(size=n), "A": rng.normal(size=n)}          # nhiễu theo NGUỒN, chung giữa khởi tạo
+            for s in k1.SEEDS:
+                sc = {}
+                for K in k1.K_VALUES:
+                    for arm in ("P", "A", "P2", "A2"):
+                        src = arm[0]
+                        sc[k1.col(arm, K)] = y * 1.0 + source_noise * shared[src] + 0.3 * rng.normal(size=n)
+                cells.append({"k": k, "s": s, "y": y, "ids": np.array([f"{k}_{i}" for i in range(n)]), "photometric": np.array([""] * n), "scores": sc,
+                              "meta": {"loss_ok": {}}})
+        return cells
+    for noise, expect in ((1.5, "DRR và X-quang thật bổ sung"), (0.0, "không")):
+        cells = build(noise)
+        k3.add_ensembles_fair(cells)
+        d = {"PP": k1.paired_delta(cells, "EPA_20", "EPP2_20", n_boot=200), "AA": k1.paired_delta(cells, "EPA_20", "EAA2_20", n_boot=200)}
+        assert k3.verdict_k3a(d)["label"].startswith(expect)

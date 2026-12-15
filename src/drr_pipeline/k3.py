@@ -76,6 +76,25 @@ def add_ensembles(cells: List[dict], ks: Sequence = k1.K_VALUES, seeds: Sequence
                     c["scores"][f"EAA_{k1.k_label(K)}"] = (rank01(c["scores"][a_]) + rank01(o["scores"][a_])) / 2
 
 
+def add_ensembles_fair(cells: List[dict], ks: Sequence = k1.K_VALUES) -> None:
+    """K3a2: đối chứng CÔNG BẰNG. Cùng ô (cùng bộ K nhãn, cùng chuỗi batch), chỉ khác checkpoint khởi tạo:
+      EPA_K  = (P_K + A_K)/2     (hai nguồn)
+      EPP2_K = (P_K + P2_K)/2    (cùng nguồn DRR, khởi tạo M1 seed khác)
+      EAA2_K = (A_K + A2_K)/2    (cùng nguồn thật, khởi tạo R1 seed khác)
+    Cột thiếu thì bỏ. Không đụng cột EPP/EAA của bản K3a gốc."""
+    for c in cells:
+        for K in ks:
+            kl = k1.k_label(K)
+            p, a_, p2, a2 = k1.col("P", K), k1.col("A", K), k1.col("P2", K), k1.col("A2", K)
+            sc = c["scores"]
+            if p in sc and a_ in sc:
+                sc[f"EPA_{kl}"] = (rank01(sc[p]) + rank01(sc[a_])) / 2
+            if p in sc and p2 in sc:
+                sc[f"EPP2_{kl}"] = (rank01(sc[p]) + rank01(sc[p2])) / 2
+            if a_ in sc and a2 in sc:
+                sc[f"EAA2_{kl}"] = (rank01(sc[a_]) + rank01(sc[a2])) / 2
+
+
 def rank_corr(a: np.ndarray, b: np.ndarray) -> float:
     ra, rb = rank01(a), rank01(b)
     return float(np.corrcoef(ra, rb)[0, 1])

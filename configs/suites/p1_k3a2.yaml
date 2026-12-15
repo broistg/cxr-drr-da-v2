@@ -1,0 +1,26 @@
+# P1-K3a2 (docs/specs/P1-K3-complementarity-nullinit.md mục 2b): đối chứng ensemble CÔNG BẰNG cho K3a. Nhánh P2/A2 = cùng bộ K nhãn và chuỗi batch của ô (k, s), khởi tạo từ M1/R1 seed (s+1) mod 3.
+# 15 ô x 2 nhánh x 4 K. Cần outputs/p1_t1 (M1, seed 0-2, fold 0-3), outputs/p1_r1 (R1 thật, seed 0-2, fold 0-3), VinDr-PCXR (DUA).
+# Chạy: python scripts/run_suite.py configs/suites/p1_k3a2.yaml --dry-run   Tổng hợp (cần p1_k1, p1_k2): python scripts/summarize_k3.py --part a2
+name: p1_k3a2
+description: 'P1-K3a2: P2/A2 (khởi tạo seed khác, cùng bộ K nhãn) cho đối chứng ensemble công bằng'
+train-script: scripts/train_k1.py
+defaults:
+  arm: k3a2
+  sign: consolidation
+  arms: [P2, A2]
+  init-root: outputs/p1_t1
+  init-root-r1: outputs/p1_r1
+  out-dir: outputs/p1_k3a2
+seeds: [0, 1, 2]
+variants:
+- name: k3a2_t0
+  args: {target-fold: 0}
+- name: k3a2_t1
+  args: {target-fold: 1}
+- name: k3a2_t2
+  args: {target-fold: 2}
+- name: k3a2_t3
+  args: {target-fold: 3}
+- name: k3a2_t4
+  args: {target-fold: 4}
+summary: false
