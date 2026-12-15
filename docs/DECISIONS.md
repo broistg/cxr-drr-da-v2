@@ -110,11 +110,18 @@ Hạn chế đã biết: 73% ảnh nhi từ 10 tuổi trở lên, gần như kh�
 - X1c: "điểm dựa vào vùng tổn thương" (M1 9/12, null 1/12; sát ngưỡng, 72 ảnh dương có hộp): chỉ nói một phần điểm dựa vào vùng tổn thương.
 - Ghi chú quy trình: lần chạy đầu dùng nhầm 20 run; đã sửa mã (cờ `--seeds`, luật yêu cầu đúng 12 run) và chạy lại; số ghi là của lần chạy lại.
 
-## D71. Kết quả P1-K3b: khởi tạo từ Null-R1 (2026-12-15; sau khi thấy số K1/K2/X1; ghi nhận theo quy tắc đăng ký K3)
+## D71. Kết quả P1-M5A: thích nghi miền LMMD từ DRR người lớn sang NIH người lớn, đông đặc (2026-12-14; ghi nhận theo quy tắc đăng ký, nhóm chưa duyệt hướng tiếp)
+**Số liệu và cách đọc: `docs/specs/P1-M5A-lmmd-adult.md` mục 8–9 và `outputs/p1_m5_adult/_summary.md`.** Đủ 57 run (12 M1, 15 M5, 15 M5c, 15 nullM5; mỗi run 30 epoch, đọc chính chỉ PA ở epoch cuối), chạy trên Kaggle T4 x2 tại commit `d60bbc3`.
+- Điều kiện đọc đạt: cổng bước 1 đạt (`M1 = 0,741 [0,700; 0,773]`, `M1 − B0 = +0,239 [+0,180; +0,293]`); `nullM5 = 0,503 [0,482; 0,525]` (≤ 0,60); không run nào sụp nhãn giả (`0/15`).
+- **Kết luận theo luật đăng ký: không kết luận.** `Δ(M5 − M1) = +0,003 [−0,024; +0,031]` (`1/4` fold CT nguồn ≥ +0,03): cận trên CI vượt nhẹ +0,03 nên không thỏa "không có hiệu quả", nhưng cũng không đạt tiêu chí "có hiệu quả".
+- **Đối chứng BatchNorm (M5c, `γ = 0`):** `M5c = 0,773 [0,737; 0,806]`, `M5c − M1 = +0,032 [+0,016; +0,049]`; trong khi `M5 − M5c = −0,029 [−0,050; −0,006]` (phụ trọng số tư thế: `M5 − M5c = −0,052 [−0,074; −0,028]`). Cho thấy trên cặp người lớn → người lớn này, thêm LMMD không mang lại lợi ích vượt M1 và kém hơn việc chỉ cho ảnh đích qua BatchNorm (`M5c`) ở epoch cuối.
+- **Giới hạn:** thí nghiệm bổ sung sau khi thấy T6; chỉ kết luận cho người lớn (không suy ra cho VinDr-PCXR); nhãn NIH do máy rút và pool đích có 27 % dương (chỉ đông đặc và No Finding); CI bootstrap theo bệnh nhân chưa gồm dao động giữa run (SD giữa ô `0,046`–`0,057`). Ghi nhận tên/ngày người duyệt spec P1-M5A nếu nhóm xác nhận.
+
+## D72. Kết quả P1-K3b: khởi tạo từ Null-R1 (2026-12-15; sau khi thấy số K1/K2/X1; ghi nhận theo quy tắc đăng ký K3)
 **Số liệu: `docs/specs/P1-K3-complementarity-nullinit.md` mục 7.** Nhãn: "nhãn thật của R1 là phần đóng góp". A-K − AN-K = +0,086 [+0,067; +0,108], 15/15 ô; AN-K − T-K = −0,031 [−0,052; −0,012]. Cùng cỡ P − N của K1 (+0,085): lợi ích của khởi tạo DRR và X-quang thật đến từ nhãn/dấu hiệu, không phải thống kê ảnh X-quang chung. Hạn chế: một checkpoint Null-R1 mỗi fold.
 
-## D72. Kết quả P1-K3c: nguồn trộn NIH thật + DRR (2026-12-15; sau khi thấy số K1/K2/X1)
+## D73. Kết quả P1-K3c: nguồn trộn NIH thật + DRR (2026-12-15; sau khi thấy số K1/K2/X1)
 **Số liệu: `docs/specs/P1-K3c-mixed-source.md` mục 7–8.** Nhãn: "trộn không giúp". MX 0,695 [0,663; 0,723] so với R1 0,684 và M1 0,615; MX − R1 = +0,011 [−0,003; +0,025] (1/4 fold); MX − M1 = +0,080 [+0,057; +0,103]; chưa vượt cổng B0 (cận dưới 0,663 < 0,688). Không có bằng chứng DRR bổ sung cho dữ liệu người lớn thật khi zero-shot.
 
-## D73. Kết quả P1-K3a, K3a2 (2026-12-15; sau khi thấy số)
+## D74. Kết quả P1-K3a, K3a2 (2026-12-15; sau khi thấy số)
 **Số liệu: `docs/specs/P1-K3-complementarity-nullinit.md` mục 2b, 7, 8.** K3a gốc cho nhãn "không bổ sung" (E_PA − E_PP = −0,022 [−0,033; −0,010]) nhưng phép kiểm lệch: ensemble cùng nguồn gộp hai seed nên thấy ~2K nhãn đích; **K3a2 thay thế** (P2/A2: cùng bộ K nhãn, khởi tạo seed khác; luật và ngưỡng giữ nguyên; đăng ký trước khi chạy nhưng sau khi thấy K3a gốc). K3a2: nhãn đăng ký "không kết luận". E_PA − E_PP2 = +0,004 [−0,007; +0,014] (chưa đạt); E_PA − E_AA2 = +0,012 [+0,002; +0,022] (đạt, phản ánh chủ yếu P-K mạnh hơn A-K). Không có bằng chứng DRR bổ sung cho dữ liệu người lớn thật; không loại được lợi ích nhỏ (cận trên +0,014). Cùng hướng với K3c (D72).
