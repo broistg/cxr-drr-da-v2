@@ -152,13 +152,16 @@ def batch_seed(target_fold: int, seed: int, K) -> int:
 
 
 # ---------------------------------------------------------------------------------------------- logistic (CPU)
-def logreg_scores(Xtr, ytr, Xte_list: Sequence[np.ndarray], C: float = LOGREG_C) -> List[np.ndarray]:
+def logreg_scores(Xtr, ytr, Xte_list: Sequence[np.ndarray], C: float = LOGREG_C, return_fit: bool = False):
     """Logistic L2 (C cố định), đặc trưng chuẩn hoá bằng trung bình/độ lệch của TẬP K NHÃN; trả logit cho từng mảng trong Xte_list."""
     from . import probe as Pr
     Xtr = np.asarray(Xtr, float)
     mu, sd = Pr.standardize_fit(Xtr)
     w, b = Pr.fit_logreg(Pr.standardize(Xtr, mu, sd), np.asarray(ytr, float), C)
-    return [Pr.predict_logit(Pr.standardize(np.asarray(X, float), mu, sd), w, b) for X in Xte_list]
+    scores = [Pr.predict_logit(Pr.standardize(np.asarray(X, float), mu, sd), w, b) for X in Xte_list]
+    if return_fit:
+        return scores, {"mu": mu, "sd": sd, "w": w, "b": b}
+    return scores
 
 
 def logit(p) -> np.ndarray:

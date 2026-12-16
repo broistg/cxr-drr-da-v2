@@ -125,3 +125,13 @@ Hạn chế đã biết: 73% ảnh nhi từ 10 tuổi trở lên, gần như kh�
 
 ## D74. Kết quả P1-K3a, K3a2 (2026-12-15; sau khi thấy số)
 **Số liệu: `docs/specs/P1-K3-complementarity-nullinit.md` mục 2b, 7, 8.** K3a gốc cho nhãn "không bổ sung" (E_PA − E_PP = −0,022 [−0,033; −0,010]) nhưng phép kiểm lệch: ensemble cùng nguồn gộp hai seed nên thấy ~2K nhãn đích; **K3a2 thay thế** (P2/A2: cùng bộ K nhãn, khởi tạo seed khác; luật và ngưỡng giữ nguyên; đăng ký trước khi chạy nhưng sau khi thấy K3a gốc). K3a2: nhãn đăng ký "không kết luận". E_PA − E_PP2 = +0,004 [−0,007; +0,014] (chưa đạt); E_PA − E_AA2 = +0,012 [+0,002; +0,022] (đạt, phản ánh chủ yếu P-K mạnh hơn A-K). Không có bằng chứng DRR bổ sung cho dữ liệu người lớn thật; không loại được lợi ích nhỏ (cận trên +0,014). Cùng hướng với K3c (D72).
+
+<a id="d75"></a>
+
+## D75. Ghi nhận kết quả độc lập M7 và nhánh R-K/R-null của M8 (2026-12-16; sau khi có số, chưa duyệt kết luận mới của nhóm)
+
+- Theo yêu cầu Thảo Ly, điền kết quả thực tế vào [spec M7](specs/P1-M7-biomedclip-zero-shot-consolidation.md) và [spec M8](specs/P1-M8-rad-dino-klabels-consolidation.md). Không sửa hồi tố prompt, K, seed, fold hoặc luật kết luận đã đăng ký. Đây là ghi nhận kết quả và phần việc còn thiếu, không phải phê duyệt hướng nghiên cứu mới.
+- **M7:** run `20261215T163817_879086Z`, đủ 6.261 dự đoán (211 dương/6.050 âm). AUROC gộp **0,729329**, CI 95% **[0,690718; 0,766024]**; AP **0,167554**, CI **[0,122058; 0,217790]**. Bootstrap 1.000/1.000 hợp lệ. Hoàn tất standalone; chưa có so sánh ghép cặp M1/B0/B1, chưa kiểm định H1 hơn M1 hoặc đạt toàn bộ luật hiệu quả.
+- **M8:** run `d59_run01`, đủ 15 ô/75 fit (60 R-K + 15 R-null), cùng cohort/hash PNG với M7. Tại K=20: AUROC trung bình 15 ô **0,835392 ± 0,032593 SD**, CI **[0,808241; 0,861335]**, AP **0,331988**. Null: AUROC **0,471316**. Δ R_20−null **+0,364077**, CI **[+0,326765; +0,398939]**; Δ > 0 ở 15/15 ô, Δ ≥ +0,03 ở 5/5 fold. Có bằng chứng vượt null riêng của R_20; chưa kết luận vượt P/L/B0/S hay đạt luật K1. Bootstrap 1.000/1.000 hợp lệ.
+- Kiểm gần trùng trên 6.461 ảnh crossfit: 0/211 ảnh dương có cặp r > 0,98 ở fold khác; không vượt ngưỡng cảnh báo 5%, nhưng chưa xác minh độc lập bệnh nhân. Giữ các giới hạn một bác sĩ gán nhãn, âm chỉ No finding và chưa kiểm trùng tiền huấn luyện.
+- **Trạng thái còn mở:** M7 chờ dự đoán M1/B0/B1; M8 chờ đối chứng K1 khớp provenance và `labeled_ids`, gồm kiểm điều kiện T-all/L-all <0,60. Giữ kết quả hiện tại là độc lập/mô tả. M7 zero-shot và M8 có K nhãn khác ngân sách nhãn và cách tổng hợp; không trừ trực tiếp hai AUROC để tuyên bố một phương pháp vượt phương pháp kia. Chưa có quyết định thay hướng hoặc chọn lại cấu hình sau khi thấy số.
