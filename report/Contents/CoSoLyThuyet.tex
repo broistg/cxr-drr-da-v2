@@ -219,7 +219,7 @@ $\indent$ Ba bài toán thường gặp trên ảnh y khoa khác nhau ở mức 
 		\midrule
 		Phân loại & Xác suất có dấu hiệu, nhãn mức ảnh & ResNet \cite{he2016resnet}, DenseNet \cite{huang2017densenet}, ViT \cite{dosovitskiy2021vit} & Bài toán chính, dùng ResNet-18 \\
 		Phát hiện & Hộp giới hạn kèm độ tin cậy, nhãn là hộp & Faster R-CNN \cite{ren2017fasterrcnn}, YOLO \cite{redmon2016yolo}, RetinaNet \cite{lin2017focal}, DETR \cite{carion2020detr} & Chỉ khảo sát, không huấn luyện mạng phát hiện \\
-		Phân vùng & Nhãn từng điểm ảnh, nhãn là mặt nạ & FCN \cite{long2015fcn}, U-Net \cite{ronneberger2015unet} & U-Net với bộ mã hoá ResNet-18, huấn luyện trên DRR (thí nghiệm P1-T5) \\
+		Phân vùng & Nhãn từng điểm ảnh, nhãn là mặt nạ & FCN \cite{long2015fcn}, U-Net \cite{ronneberger2015unet} & U-Net với bộ mã hoá ResNet-18, huấn luyện trên DRR (thí nghiệm T5) \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
@@ -290,7 +290,7 @@ Có hai cách dùng một mạng đã tiền huấn luyện: \emph{tinh chỉnh}
 	\item \textbf{Học tương phản ảnh và văn bản} theo kiểu CLIP \cite{radford2021clip}: bộ mã hoá ảnh $g$ và bộ mã hoá văn bản $t$ được học sao cho cặp (ảnh, chú thích) khớp nhau có độ tương tự cosin cao. Mô hình phân loại được \emph{không cần huấn luyện} (\textit{zero-shot}) bằng cách so ảnh với các câu mô tả lớp: $p(y = c \mid \mathbf{x}) = \mathrm{softmax}_c\big(\cos(g(\mathbf{x}), t(\text{câu}_c))/\tau\big)$. BiomedCLIP \cite{zhang2023biomedclip} áp dụng ý tưởng này cho 15 triệu cặp hình và chú thích từ tài liệu y sinh.
 	\item \textbf{Tự giám sát chỉ trên ảnh}: Rad-DINO \cite{perezgarcia2025raddino} học bộ mã hoá X-quang ngực bằng phương pháp tự chưng cất (DINOv2) trên hàng trăm nghìn phim, không dùng văn bản; đặc trưng của nó đủ tốt để một bộ phân loại tuyến tính học với ít nhãn đạt hiệu năng cao.
 \end{itemize}
-Cả hai đều dùng bộ mã hoá ảnh kiểu ViT. Trong đề tài, các mô hình nền không phải là phương pháp chính mà là \emph{mốc tham chiếu} để đặt cạnh các phương pháp dùng DRR. Nhóm mới chạy hai mốc này ở thử nghiệm sơ bộ (mục~\ref{sec:kq-pilot}), gồm BiomedCLIP zero-shot và Rad-DINO đóng băng kèm $K$ nhãn đích.
+Cả hai đều dùng bộ mã hoá ảnh kiểu ViT. Trong đề tài, các mô hình nền không phải là phương pháp chính mà là \emph{mốc tham chiếu} để đặt cạnh các phương pháp dùng DRR. Trong giai đoạn 1, nhóm đánh giá độc lập hai mốc này trên VinDr-PCXR (mục~\ref{sec:kq-main}), gồm BiomedCLIP zero-shot (M7) và Rad-DINO đóng băng kèm $K$ nhãn đích (M8).
 
 \subsubsection{Tăng cường dữ liệu}
 \label{sec:lt-aug}
@@ -439,27 +439,44 @@ Tóm lại, thích nghi miền là công cụ thu hẹp khoảng cách \emph{khi
 \subsection{Đánh giá mô hình và các công cụ thống kê}
 \label{sec:lt-danhgia}
 
-\subsubsection{Các chỉ số phân loại}
-\begin{itemize}
-	\item \textbf{AUROC} (diện tích dưới đường cong ROC \cite{fawcett2006roc}) bằng xác suất một ca dương ngẫu nhiên được chấm điểm cao hơn một ca âm ngẫu nhiên: $\mathrm{AUROC} = \Pr(s^+ > s^-) + \tfrac{1}{2}\Pr(s^+ = s^-)$. AUROC không phụ thuộc ngưỡng và tỉ lệ dương, phù hợp khi các miền đích có tỉ lệ bệnh khác nhau. Mức ngẫu nhiên là 0,5.
-	\item \textbf{AP} (\textit{average precision}): trung bình độ chính xác tại các mức độ nhạy, nhạy với tỉ lệ dương; mức ngẫu nhiên bằng tỉ lệ dương.
-	\item \textbf{Độ nhạy tại độ đặc hiệu 90\%}: ngưỡng được chọn để 90\% ca âm bị chấm thấp hơn; đo hành vi tại một điểm vận hành có ý nghĩa lâm sàng.
+\subsubsection{Các chỉ số phân loại và định vị}
+$\indent$ Nhóm đánh giá mô hình phân loại bằng AUROC, AP và độ nhạy tại một mức độ đặc hiệu xác định.
+\begin{itemize}[topsep=4pt,itemsep=3pt]
+    \item \textbf{AUROC} đo khả năng mô hình xếp ca dương cao hơn ca âm. AUROC là diện tích dưới đường cong ROC \cite{fawcett2006roc} và có thể viết dưới dạng $\Pr(s^+ > s^-) + \tfrac{1}{2}\Pr(s^+ = s^-)$, trong đó $s^+$ và $s^-$ lần lượt là điểm của một ca dương và một ca âm lấy ngẫu nhiên. Vì cách tính này dựa trên thứ tự của điểm dự đoán, nhóm không cần chọn ngưỡng phân loại. Nếu chỉ thay đổi tỉ lệ ca dương mà phân bố điểm trong từng lớp vẫn như cũ thì AUROC giữ nguyên, với 0,5 là mức tham chiếu cho cách xếp hạng ngẫu nhiên.
+    \item Nhóm dùng \textbf{AP} (\textit{average precision}) ở mức ảnh để đo độ chính xác dương trung bình khi thay đổi ngưỡng, tính theo trung bình của độ chính xác dương (\textit{precision}) với trọng số là phần tăng tương ứng của độ nhạy (\textit{recall}) (phân biệt với AP50 trong phát hiện hộp). Với cách xếp hạng ngẫu nhiên, tỉ lệ ca dương trong tập đánh giá là mức tham chiếu của AP. Trong các bảng có đồng thời tư thế chụp AP, chỉ số \textit{average precision} được ghi rõ là AP (precision) để tránh nhầm lẫn.
+    \item Khi báo cáo \textbf{độ nhạy tại độ đặc hiệu 90\%}, nhóm lấy phân vị 90\% của điểm ca âm trên tập dùng để đặt ngưỡng, sau đó tính tỉ lệ ca dương có điểm vượt ngưỡng này. Ngưỡng có thể được lấy trên tập kiểm định miền nguồn (\texttt{source\_val}, như ở T3), trên tập \texttt{target\_val} hoặc \texttt{val} ngoài fold (như ở R1, K1 và M8; lưu ý riêng với K1 và M8, việc chọn ngưỡng phụ sử dụng thêm nhãn ngoài ngân sách $4K$ của tập huấn luyện), hoặc ngay trên tập đánh giá (như ở T1, khi đó giá trị chỉ mô tả một điểm trên đường ROC).
+\end{itemize}
+
+Với T5, mỗi chỉ số định vị đo một đặc điểm của bản đồ dự đoán so với hộp chú giải.
+\begin{itemize}[topsep=4pt,itemsep=3pt]
+    \item Với \textit{pointing game}, nhóm tìm điểm có giá trị cao nhất trên bản đồ xác suất hoặc CAM sau khi bỏ phần đệm của ảnh. Nếu điểm này nằm trong ít nhất một hộp chú giải thì ảnh được tính là định vị đúng. Kết quả được tính bằng tỉ lệ định vị đúng trên các ảnh dương. Nếu chọn một điểm ngẫu nhiên đều trong vùng ảnh hợp lệ, xác suất điểm đó nằm trong hộp bằng tỉ lệ diện tích hợp các hộp trong vùng ảnh này. Nhóm dùng tỉ lệ đó làm mức tham chiếu \texttt{B-rand}.
+    \item Để xem điểm dự đoán tập trung vào hộp đến mức nào, nhóm lấy phần khối lượng của bản đồ nằm trong hợp các hộp chia cho phần diện tích của hợp các hộp, với cả hai đại lượng cùng tính trong vùng ảnh hợp lệ. Chỉ số mô tả này gọi là \textit{enrichment} và có giá trị 1 khi phần khối lượng trong hộp bằng phần diện tích của hộp.
+    \item Khi cần đánh giá mức chồng lấp giữa các hộp, nhóm đặt ngưỡng cho bản đồ xác suất rồi lấy hộp bao quanh thành phần liên thông lớn nhất. IoU được tính bằng diện tích giao chia cho diện tích hợp giữa hộp này và từng hộp chú giải. Giá trị được báo cáo là IoU lớn nhất trong số các hộp trên ảnh.
 \end{itemize}
 
 \subsubsection{Khoảng tin cậy và so sánh ghép cặp}
-$\indent$ Khoảng tin cậy 95\% của AUROC được ước lượng bằng \emph{bootstrap} \cite{efron1993bootstrap}: lấy mẫu lại tập kiểm tra có hoàn lại 1000--2000 lần, tính AUROC mỗi lần và lấy phân vị 2,5\% và 97,5\%. Khi một bệnh nhân có nhiều ảnh, phải lấy mẫu lại theo \emph{bệnh nhân} để không đánh giá thấp độ bất định. Để so sánh hai mô hình trên cùng tập ảnh, dùng \emph{bootstrap ghép cặp}: cùng một lần lấy mẫu lại cho cả hai mô hình, tính hiệu AUROC, rồi lấy khoảng tin cậy của hiệu. Cần lưu ý khoảng tin cậy này chỉ phản ánh nhiễu do chọn ảnh kiểm tra, \emph{không} phản ánh nhiễu do huấn luyện (hạt giống, fold); nhiễu sau được đo riêng bằng độ lệch chuẩn giữa các lần chạy.
+$\indent$ Để ước lượng độ bất định trên tập đích, nhóm lấy mẫu có hoàn lại từ 1.000 đến 2.000 lần và tính lại chỉ số trên từng mẫu. Khoảng tin cậy (KTC) 95\% được lấy từ phân vị 2,5\% đến phân vị 97,5\% của các giá trị thu được \cite{efron1993bootstrap}. VinDr-PCXR thiếu mã bệnh nhân nên ảnh là đơn vị lấy mẫu. Với NIH, nhóm lấy mẫu theo bệnh nhân và giữ toàn bộ ảnh của mỗi bệnh nhân được chọn.
+
+Khi so sánh hai mô hình, nhóm dùng chung các mẫu lặp ID ảnh hoặc bệnh nhân cho cả hai rồi tính hiệu giữa hai chỉ số trên từng mẫu để ước lượng KTC của hiệu. Khi đối chiếu một mô hình zero-shot cố định (như M7) với 12 lượt huấn luyện M1 trên cùng tập ảnh, mỗi mẫu lặp tính lại AUROC của từng lượt rồi lấy trung bình 12 lượt M1 trước khi lấy hiệu, không thay bằng AUROC của điểm dự đoán trung bình.
+
+KTC theo ảnh hoặc bệnh nhân phản ánh phần độ bất định do cỡ mẫu đích hữu hạn. Để mô tả biến động khi huấn luyện, nhóm dùng thêm độ lệch chuẩn (SD) giữa các lượt chạy. Khi ghép các lượt theo cùng fold nguồn và seed, nhóm có thể báo cáo hiệu trung bình cùng sai số chuẩn (SE), KTC bootstrap theo cặp lượt chạy và số cặp có hiệu dương.
+
+Riêng M1b so sánh hai biến thể với cùng mô hình M1, do đó nhóm dùng KTC ghép cặp 97,5\% cho mỗi phép so sánh theo hiệu chỉnh Bonferroni để kiểm soát sai số loại I chung ở mức 5\%.
+
+Với các thí nghiệm đánh giá theo lưới ô $(\text{fold đích} \times \text{hạt giống})$ như K1, K2, K3 và M8, mỗi lần lấy mẫu bootstrap dùng chung một tập chỉ số ảnh cho mọi nhánh (cùng mẫu cho ba hạt giống trong một fold đích), tính hiệu giữa hai nhánh trên từng ô rồi lấy trung bình trên 15 ô. Độ lệch chuẩn giữa các ô chỉ mô tả mức biến động giữa các lần ghép fold và hạt giống; 15 ô không được xem là 15 mẫu độc lập vì dùng chung tập chia fold và dữ liệu.
+
+Trong toàn bộ báo cáo, kết quả được phân tách rõ giữa bốn loại thông tin: (1) \textbf{kết luận chính}, đọc theo tiêu chí định lượng cố định trước khi chạy thí nghiệm (một thí nghiệm bổ sung hình thành sau khi quan sát kết quả trước đó như K2, K3, M7 hay M8 vẫn có bộ tiêu chí cố định riêng trước khi chạy và không sửa đổi kết luận của thí nghiệm trước); (2) \textbf{thiết kế lại sau khi thấy kết quả}, như K3a2 thay cho K3a gốc do đối chứng cùng nguồn ban đầu thấy gần gấp đôi nhãn đích, trong đó quy tắc đọc K3a2 được cố định trước khi chạy lại, giữ nguyên ngưỡng và vẫn báo kết quả gốc; (3) \textbf{phân tích hậu nghiệm}, thực hiện sau khi đã có số liệu nhằm mô tả và giải thích cơ chế, không thay đổi kết luận chính; và (4) \textbf{mốc tham chiếu mô tả}, áp dụng cho các nhánh không có đối chứng xáo nhãn huấn luyện tương đương (như M7 đóng băng không học nhãn nên không tạo được null huấn luyện riêng, hoặc M8 là nhánh mô tả \texttt{R-K} không sửa luật đã đăng ký của K1). Với phép kiểm định một chiều theo biên thực nghiệm $0{,}03$ ở K2, kết quả đạt tiêu chí chỉ giới hạn chênh lệch theo một chiều, không chứng minh tương đương hai chiều và chưa phải ngưỡng chấp nhận lâm sàng; trong khi ngưỡng $\texttt{ENS\_DELTA} = 0{,}01$ ở K3a2 là ngưỡng hiệu tối thiểu, không phải biên không kém hơn.
 
 \subsubsection{Tỉ lệ, đồng thuận và cân bằng}
-\begin{itemize}
-	\item \textbf{Khoảng Wilson} \cite{wilson1927probable} cho tỉ lệ $k/n$ có độ phủ tốt hơn khoảng chuẩn khi $k$ nhỏ, ví dụ khi đo tỉ lệ nhiễm 1/100.
-	\item \textbf{Hệ số kappa của Cohen} \cite{cohen1960kappa}: $\kappa = (p_o - p_e)/(1 - p_e)$, đo đồng thuận giữa hai người gán nhãn sau khi trừ phần trùng hợp ngẫu nhiên.
-	\item \textbf{Chênh lệch trung bình chuẩn hoá} (SMD) \cite{austin2011propensity}: $\mathrm{SMD} = (\bar{x}_1 - \bar{x}_0)/\sqrt{(s_1^2 + s_0^2)/2}$; $|\mathrm{SMD}| < 0{,}1$ thường được coi là hai nhóm cân bằng về đặc trưng đó.
+\begin{itemize}[topsep=4pt,itemsep=3pt]
+    \item Khi số ca có dấu hiệu ít, chẳng hạn chỉ 1 trong 100 báo cáo được giữ, nhóm dùng khoảng Wilson \cite{wilson1927probable} cho tỉ lệ $k/n$ vì khoảng này thường có độ phủ tốt hơn khoảng xấp xỉ chuẩn khi $k$ nhỏ.
+    \item Với kết quả từ hai người đọc, nhóm dùng hệ số kappa của Cohen \cite{cohen1960kappa}, tính theo $\kappa = (p_o - p_e)/(1 - p_e)$, trong đó $p_o$ là tỉ lệ đồng thuận quan sát được và $p_e$ là tỉ lệ đồng thuận kỳ vọng theo phân bố nhãn biên.
+    \item Đối với việc so sánh các đặc trưng giữa hai nhóm, độ chênh trung bình cần được đọc cùng độ phân tán của đặc trưng đó. Nhóm dùng chênh lệch trung bình chuẩn hoá (SMD) \cite{austin2011propensity}, tính bằng $(\bar{x}_1 - \bar{x}_0)/\sqrt{(s_1^2 + s_0^2)/2}$. Giá trị $|\mathrm{SMD}| < 0{,}1$ thường được dùng làm tiêu chí cân bằng cho đặc trưng đang xét.
 \end{itemize}
 
 \subsubsection{Đo lường đường tắt}
-$\indent$ Một mô hình có AUROC cao chưa chắc đã ``nhìn thấy'' bệnh \cite{geirhos2020shortcut,degrave2021shortcuts}. Đề tài dùng ba công cụ để tách tín hiệu tổn thương khỏi tín hiệu nhiễu:
-\begin{enumerate}
-	\item \textbf{Mức tham chiếu yếu tố ngoài tổn thương (B0):} huấn luyện một hồi quy logistic chỉ trên các yếu tố không phải tổn thương (tuổi, tư thế, độ sáng, kích thước ảnh gốc\dots). Nếu B0 đã đạt AUROC 0,68 thì một mô hình học sâu đạt 0,68 chưa chứng minh được gì.
-	\item \textbf{AUROC lối tắt giữa hai nhóm:} cùng ý tưởng, áp dụng cho dữ liệu nguồn. Nếu chỉ từ metadata của CT (tuổi, hãng máy, độ phân giải) đã phân biệt được CT dương và CT âm, mô hình có thể học ``nhóm'' thay vì học ``bệnh''. AUROC gần 0,5 nghĩa là hai nhóm cân bằng.
-	\item \textbf{Phân phối rỗng (null) bằng xáo nhãn:} huấn luyện lại đúng cấu hình nhưng xáo ngẫu nhiên nhãn nguồn. Do chọn mô hình và đặc trưng hình học của khung ảnh, AUROC của mô hình xáo nhãn thường \emph{không} bằng 0,5; kết quả thật phải được đọc dưới dạng hiệu ``thật $-$ null'' trên cùng fold.
-\end{enumerate}
+$\indent$ Do tuổi, tư thế chụp, độ sáng ảnh hoặc đặc trưng thiết bị có thể tương quan với nhãn \cite{geirhos2020shortcut,degrave2021shortcuts}, nhóm dùng mức tham chiếu B0 để ước lượng khả năng phân biệt của các yếu tố ngoài tổn thương. B0 là mô hình hồi quy logistic dùng metadata và, tuỳ tập đích, một số thống kê cường độ ảnh toàn cục hoặc vùng trung tâm. B0 không sử dụng nhãn vị trí hay đặc trưng tổn thương được thiết kế chuyên biệt, nhưng các thống kê cường độ ảnh vẫn có thể chịu ảnh hưởng gián tiếp từ tổn thương hoặc cấu trúc giải phẫu. Vì vậy, ngưỡng của B0 là mốc đối chiếu thực nghiệm theo giao thức, chưa bảo đảm loại trừ toàn bộ đường tắt.
+
+Trên tập CT nguồn, nhóm cũng dùng hồi quy logistic để phân biệt ca dương và ca âm từ những biến đã đo như tuổi, hãng máy và khoảng cách điểm ảnh. AUROC gần 0,5 cho thấy mô hình này phân biệt yếu hai nhóm. Nhóm đọc kết quả đó cùng SMD để xem từng đặc trưng còn chênh lệch bao nhiêu giữa hai nhóm.
+
+Ngoài B0, nhóm dùng đối chứng xáo nhãn (\textit{null}) để kiểm tra kết quả khi nhãn trong tập huấn luyện được hoán vị ngẫu nhiên. Cấu hình mô hình, cách chia tập và quy tắc chọn checkpoint được giữ như ở lượt dùng nhãn gốc, do đó nhóm ghép các lượt có cùng fold nguồn và seed rồi tính hiệu AUROC giữa hai cách huấn luyện. Để kiểm tra thêm bản chất tín hiệu của mô hình đã huấn luyện, nhóm bổ sung đối chứng đặc hiệu chéo giữa hai dấu hiệu và phép che vùng tổn thương (\textit{occlusion}), so sánh mức giảm điểm dự đoán khi che hộp tổn thương thật so với khi che một hộp cùng kích cỡ hoán đổi từ ảnh khác.
