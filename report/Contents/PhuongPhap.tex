@@ -39,6 +39,29 @@ $\indent$ Hình~\ref{fig:pipeline} mô tả toàn bộ đường ống. Phần n
 \label{fig:pipeline}
 \end{figure}
 
+\subsection{Các phương án cân nhắc và lý do lựa chọn}
+\label{sec:pp-options}
+$\indent$ Bài toán là phát hiện bệnh trên X-quang ngực khi có rất ít nhãn ở miền đích (nhi khoa). Nhóm cân nhắc năm hướng; Bảng~\ref{tab:options} nêu ưu điểm, hạn chế và quyết định.
+
+\begin{table}[H]
+\centering
+\caption{Các phương án giải pháp và quyết định của nhóm}
+\label{tab:options}
+\footnotesize
+\begin{tabularx}{\textwidth}{p{2.6cm} X X p{3.2cm}}
+\toprule
+\textbf{Phương án} & \textbf{Ưu điểm} & \textbf{Hạn chế / rủi ro} & \textbf{Quyết định} \\
+\midrule
+(a) Chỉ dùng X-quang thật có nhãn (nhi) & Không lệch miền & VinDr-PCXR: 211 ca đông đặc, tràn dịch 14+3, tràn khí 4+0 ảnh; quá ít & Làm \emph{đối chứng} (B0, nhánh T), không làm giải pháp chính \\
+(b) Nguồn X-quang người lớn thật (NIH) & Ảnh thật, nhiều & Nhãn do máy rút từ báo cáo; lệch miền người lớn--nhi; chỉ nhãn mức ảnh & Đối chứng R1 (mục~\ref{sec:pp-r1}), không thay DRR \\
+(c) DRR từ CT (CT-RATE/ReX) + nhãn 3D$\to$2D & Nhãn vị trí và mức dấu hiệu rẻ; kiểm soát tư thế; ca âm ghép cặp & Lệch miền (DRR $\neq$ X-quang); mặt nạ ReX chú giải một phần & \textbf{Chọn làm nguồn chính} \\
+(d) Nguồn trộn thật + DRR & Có thể bù nhược điểm của hai nguồn & Phụ thuộc tỉ lệ trộn, khó chọn checkpoint & Thử một cấu hình đăng ký trước (K3c) \\
+(e) Thích nghi miền (FDA, AdaBN, LMMD, dịch ảnh) & Giảm khoảng cách miền không cần nhãn đích & Chỉ có ý nghĩa khi nguồn đã có tín hiệu; chi phí cao & \textbf{Hướng phát triển giai đoạn 2}, đã đặt cổng đăng ký trước: M1 phải vượt cận B0 0,688 (thực tế 0,615) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\emph{Lý do chọn (c) cùng giao thức hai tầng.} (1) Dữ liệu nhi có nhãn quá ít nên cần nguồn mở rộng. (2) CT-RATE/ReX cho phép sinh DRR kèm ca âm cùng bệnh nhân và tư thế, hạn chế đường tắt metadata (mục~\ref{sec:pp-neg}). (3) Chấm bằng mức tham chiếu không-tổn-thương (B0) buộc mọi kết luận phải vượt đường tắt trước khi gọi là ``học được tổn thương''. (4) Các nghiên cứu liên quan (mục~\ref{sec:lienquan}) cho thấy DRR dùng được cho COVID-19 và phổi nhưng chưa được kiểm trên đích nhi với đường tắt được đo. Hai tầng đánh giá --- không có nhãn đích (zero-shot) và có $K$ nhãn đích --- cho phép tách được ``nguồn có tín hiệu'' khỏi ``nguồn hữu ích khi có ít nhãn''.
+
 \subsection{Chuẩn hoá thể tích CT}
 \label{sec:pp-ct}
 $\indent$ Trước khi sinh DRR, nhóm kiểm tra kỹ hai ca đầu tiên tải về (một ca dương, một ca âm) và phát hiện ba vấn đề trong tệp NIfTI phát hành của CT-RATE. Nếu không sửa, cả ba đều làm DRR sai mà không gây lỗi chương trình -- loại sai sót nguy hiểm nhất.
@@ -83,7 +106,7 @@ $\indent$ Ca âm của ReX là CT \emph{bất thường} (mọi CT của ReX có
 
 Điều kiện (b) đòi hỏi một bộ lọc báo cáo phù hợp với văn phong CT-RATE, vốn có nhiều câu phủ định dạng liệt kê. Bộ lọc được phát triển qua ba lần, mỗi lần xem các câu làm báo cáo bị loại để sửa luật (mục~\ref{sec:kq-filter}). Luật cuối cùng xét theo từng mệnh đề: coi danh sách ``no A, B or C'' và ``A or B \dots is not detected'' là phủ định; chỉ coi là khẳng định khi vị ngữ \textit{seen/observed/present/noted/evident} đứng ngay sau thuật ngữ; với tràn dịch, bỏ qua mệnh đề chỉ nói về màng ngoài tim. Vì bộ lọc chỉ được kiểm phía ``loại nhầm'' qua các câu bị loại, phía ``bỏ sót'' được đo bằng \textbf{gán nhãn tay}: lấy mẫu ngẫu nhiên (hạt giống 0) 100 báo cáo được giữ và các báo cáo bị loại của mỗi dấu hiệu, hai thành viên đọc độc lập và đánh dấu có/không/nghi ngờ; ngưỡng chấp nhận được đăng ký trước là tỉ lệ có/nghi ngờ trong nhóm được giữ $\leq 5\%$.
 
-Nhánh N là một \emph{thí nghiệm có cổng}: chỉ chạy khi thí nghiệm chính cho thấy mô hình nguồn có tín hiệu (mục~\ref{sec:pp-protocol}), vì nếu không thì so sánh hai nguồn ca âm không diễn giải được.
+Nhánh N là một \emph{ablation đăng ký trước} (P1-NEG) có cổng: chỉ chạy khi thí nghiệm chính cho thấy mô hình nguồn có tín hiệu (mục~\ref{sec:pp-protocol}), vì nếu không thì so sánh hai nguồn ca âm không diễn giải được. Đến cuối giai đoạn 1 cổng này chưa đạt (M1 $= 0{,}615 <$ cận B0 $0{,}688$) nên nhánh N \emph{chưa được chạy}.
 
 \subsection{Sinh DRR và nhãn chiếu}
 \label{sec:pp-drr}
@@ -163,6 +186,8 @@ $\indent$ Dựa trên khai triển \eqref{eq:decomp}, với mỗi tư thế đư
 \subsubsection{Chạy theo lô}
 $\indent$ Toàn bộ nguồn của nhánh Rm cần khoảng 1.789 ca với khoảng 307 GB CT thô, vượt xa dung lượng dư dả của máy dùng chung. Script \texttt{run\_rex\_stream.py} tổ chức thành các lô 20 ca: trong khi GPU sinh DRR cho lô $i$, một luồng nền tải và chuẩn hoá lô $i+1$; CT thô, mặt nạ thô và bản chuẩn hoá của một ca chỉ bị xoá \emph{sau khi} mọi tệp bộ đệm của ca đó đọc lại được và toàn giá trị hữu hạn. Chạy lại là an toàn (bỏ qua ca đã có bộ đệm đầy đủ); ca lỗi giữ nguyên CT thô và được ghi vào danh sách lỗi. Do bộ đệm chỉ phụ thuộc (dấu hiệu, hạt giống, hồ sơ, góc nhìn), ca có mặt ở cả nhánh Rm và N chỉ được chiếu một lần. Bộ đệm được chia sẻ trong nhóm qua một kho Hugging Face riêng tư kèm tệp kê khai mã băm SHA-256 của từng tệp và của các tệp cấu hình đã dùng; thao tác tải về sẽ dừng nếu cấu hình hiện tại khác cấu hình lúc sinh, để tránh trộn bộ đệm khác cấu hình.
 
+Lưu ý về nhãn chiếu: mặt nạ ReX có tín hiệu hình ảnh yếu. Dọc tia chiếu, HU trung vị trong mặt nạ là $-350$ và 76\% điểm ảnh của mặt nạ có $\pi_2 < 0{,}05$; nguyên nhân là nội dung mặt nạ (từ đặc đến kính mờ), không phải bộ sinh DRR (so với CT gốc chênh 4--62 HU). Vì vậy nhãn vị trí chỉ được dùng cho thí nghiệm định vị (T5) và không là nguồn tín hiệu chính của phân loại.
+
 \subsection{Tiền xử lý X-quang đích}
 $\indent$ Mọi ảnh X-quang thật đi qua cùng một công thức cố định, áp dụng cho mọi nhánh thí nghiệm: (1) đảo ảnh MONOCHROME1 (giá trị thấp là vùng sáng) để xương và mô mềm sáng như trong DRR; (2) cửa sổ theo phân vị 1--99\% của ảnh và đưa về 8 bit; (3) đệm thành ảnh vuông giữ tỉ lệ khung rồi đổi kích thước về $256 \times 256$. Một phần DICOM của VinDr-PCXR được nén JPEG Lossless và cần thư viện giải mã bổ sung; lần chạy đầu thiếu thư viện này làm 2.172 ảnh lỗi \emph{không đều giữa các lớp}, nên tệp kê khai đó bị huỷ và chạy lại đến khi 9.125/9.125 ảnh thành công. Ảnh NIH đã ở dạng PNG $1024 \times 1024$ 8 bit.
 
@@ -175,7 +200,21 @@ $\indent$ Mô hình cơ sở \textbf{M1} (chỉ học từ nguồn) là ResNet-1
     \item \textbf{Chọn checkpoint bằng \texttt{source\_val}}: sau mỗi epoch, tính AUROC trên DRR của fold CT giữ lại (cố định tư thế, cố định hạt giống tăng cường) và giữ epoch tốt nhất. \emph{Không} nhãn đích nào được dùng để chọn mô hình. Lý do: ở thử nghiệm sơ bộ, chọn theo tập kiểm định đích cho kết quả lạc quan hơn 0,03--0,04 so với cách làm không dùng nhãn đích.
     \item \textbf{Đối chứng xáo nhãn (null)}: cùng cấu hình, cùng fold, nhưng xáo ngẫu nhiên nhãn của ảnh nguồn.
 \end{itemize}
-Mã nguồn còn hiện thực các nhánh thích nghi (FDA, khớp histogram, AdaBN, LMMD) và nhánh giám sát trên nhãn đích (``trần''); các nhánh này đã được dùng trong thử nghiệm sơ bộ nhưng \emph{chưa} được dùng trên dữ liệu CT-RATE/ReX, theo nguyên tắc chỉ mở thích nghi miền khi M1 đã cho thấy tín hiệu.
+Mã nguồn có sẵn các nhánh thích nghi miền (FDA, khớp histogram, AdaBN, LMMD). Giai đoạn 1 \emph{không} chạy chúng ở quy mô đầy đủ vì cổng đăng ký trước chưa đạt (M1 $= 0{,}615 <$ cận B0 $0{,}688$); thích nghi miền được chuyển sang giai đoạn 2 (mục~\ref{sec:pp-options}). Giao thức tinh chỉnh với $K$ nhãn đích (mục~\ref{sec:pp-k}) là học có giám sát với ít nhãn, \emph{không} phải thích nghi miền không giám sát.
+
+\subsection{Nguồn X-quang người lớn thật (R1)}
+\label{sec:pp-r1}
+$\indent$ R1 dùng cùng kiến trúc và quy trình như M1 nhưng nguồn là ảnh người lớn thật của NIH ChestX-ray14 (âm = ``No Finding''), đánh giá trên cùng 5 fold cross-fit của VinDr-PCXR. Điều kiện đọc đăng ký trước: AUROC giữ ra chỉ tư thế PA $\geq 0{,}70$ và null $\leq 0{,}60$. R1 trả lời hai câu hỏi: nguồn thật có tốt hơn DRR không (Q1) và có vượt B0 không (Q2).
+
+\subsection{Tiền huấn luyện rồi tinh chỉnh với $K$ nhãn đích}
+\label{sec:pp-k}
+$\indent$ Khi có $K$ ảnh dương đích (cùng số ảnh âm), mô hình được khởi tạo từ nguồn rồi tinh chỉnh 300 bước. $K \in \{10,20,40,\text{tất cả}\}$, $K{=}20$ là mức chính (đăng ký trước). Các nhánh:
+\begin{itemize}
+    \item \textbf{P}: khởi tạo từ M1 (DRR); \textbf{A}: từ R1 (thật); \textbf{T}: ImageNet; \textbf{N}: từ M1 huấn luyện nhãn xáo; \textbf{AN}: từ R1 nhãn xáo; \textbf{B0-K}: hồi quy logistic trên metadata; \textbf{S}, \textbf{L}, \textbf{PL}: các đối chứng khác của K1.
+    \item \textbf{K3a2} (đối chứng công bằng cho tính bổ sung): P2 và A2 khởi tạo từ hạt giống kế tiếp, cùng tập nhãn và cùng chuỗi lô; so tổ hợp P+A với P+P2 và A+A2 để cả ba tổ hợp dùng cùng lượng nhãn.
+    \item \textbf{K3c} (nguồn trộn): mỗi lô gồm 16 ảnh NIH và 16 ảnh DRR; chọn checkpoint bằng trung bình AUROC DRR giữ ra và NIH giữ ra (vẫn không dùng nhãn VinDr để chọn).
+\end{itemize}
+Đơn vị thống kê là 15 ô (5 fold đích $\times$ 3 hạt giống); khoảng tin cậy bằng bootstrap ghép cặp theo ảnh. Quy tắc đăng ký: ``DRR có giá trị'' khi $\Delta(\mathrm{P}-\mathrm{T}) \geq +0{,}03$ ở ít nhất 3/5 fold, CI loại 0 và P$-$N dương; ``không kém'' (K2) theo lề một phía $0{,}03$; ``bổ sung'' (K3a2) theo ngưỡng \emph{vượt trội} $0{,}01$ (không phải lề không-kém). Kết quả không đạt được ghi ``không kết luận''. Bản K3a đầu tiên bị thay bằng K3a2 vì đối chứng cùng nguồn của nó dùng gấp đôi số nhãn; sai sót thiết kế này được ghi trong nhật ký quyết định.
 
 \subsection{Giao thức đánh giá}
 \label{sec:pp-protocol}
@@ -199,30 +238,41 @@ $\indent$ \textbf{B0 trên VinDr-PCXR} là hồi quy logistic có điều chuẩ
 \begin{itemize}
     \item \textbf{``Mô hình học được tổn thương''} khi AUROC của M1 vượt \emph{cận trên} khoảng tin cậy 95\% của B0 trên cùng đích \textbf{và} hiệu ``thật $-$ null'' cùng fold dương.
     \item \textbf{``Phương pháp X có hiệu quả''} (so với M1) khi chênh lệch AUROC $\Delta \geq +0{,}03$ ở ít nhất 3/4 fold nguồn, khoảng tin cậy bootstrap ghép cặp của $\Delta$ không chứa 0, và ``thật $-$ null'' của X dương; cần ít nhất 12 lần chạy null.
+    \item \textbf{Quy tắc phụ cho giao thức $K$ nhãn} (mục~\ref{sec:pp-k}): K1 gồm năm tiêu chí (a), (a'), (b), (c), (d); K2 dùng lề không-kém một phía $0{,}03$; K3a2 dùng ngưỡng vượt trội $0{,}01$ ở ít nhất 3 fold; K3b và K3c dùng lề $0{,}03$.
     \item Kết quả không rõ ràng được ghi là ``không kết luận'' và chỉ được bổ sung hạt giống (tối đa từ 3 lên 5), \emph{không} được đổi ngưỡng sau khi thấy số.
     \item Mỗi thí nghiệm có một tệp đặc tả viết trước khi chạy (câu hỏi, giả thuyết, dữ liệu, cấu hình, chỉ số, quy tắc đọc, điều kiện dừng). Phân tích nảy sinh sau khi có số phải ghi ``sau khi có số, không đăng ký trước''; kết luận bị bác bỏ được ghi rút lại có ngày trong nhật ký quyết định.
 \end{itemize}
 
 \subsubsection{Kế hoạch thí nghiệm}
-$\indent$ Bảng~\ref{tab:plan} liệt kê các thí nghiệm đã được đặc tả và cấu hình sẵn (tệp \texttt{configs/suites/*.yaml}). Các thí nghiệm được nối bằng \emph{cổng}: chỉ mở thí nghiệm sau khi thí nghiệm trước cho thấy tín hiệu, để tránh tốn tài nguyên vào các so sánh không diễn giải được.
+$\indent$ Bảng~\ref{tab:plan} liệt kê các thí nghiệm đã đặc tả (tệp \texttt{configs/suites/*.yaml}) cùng kết luận theo luật đăng ký trước. Các thí nghiệm được nối bằng \emph{cổng}: chỉ mở thí nghiệm sau khi thí nghiệm trước cho thấy tín hiệu, để tránh tốn tài nguyên vào các so sánh không diễn giải được.
 
 \begin{table}[H]
 \centering
-\caption{Các thí nghiệm chính đã đặc tả cho dữ liệu CT-RATE/ReX}
+\caption{Các thí nghiệm giai đoạn 1 và kết luận theo luật đăng ký trước}
 \label{tab:plan}
 \footnotesize
-\begin{tabularx}{\textwidth}{p{1.7cm} X p{2.5cm} p{1.3cm} X}
+\begin{tabularx}{\textwidth}{p{1.3cm} X p{2.2cm} p{3.9cm}}
 \toprule
-\textbf{Mã} & \textbf{Câu hỏi} & \textbf{Đích} & \textbf{Số lần chạy} & \textbf{Cổng / điều kiện} \\
+\textbf{Mã} & \textbf{Câu hỏi} & \textbf{Đích} & \textbf{Kết luận đăng ký} \\
 \midrule
-P1-B0 & Các yếu tố ngoài tổn thương đạt AUROC bao nhiêu? & VinDr-PCXR, NIH nhi & -- & Đã chạy (mục~\ref{sec:kq-b0}) \\
-P1-T1 & Thêm CT nguồn ($N \in \{10, 30, 100, 200, \text{tất cả}\}$) có tăng AUROC phát hiện đông đặc? H1: $\Delta(N{=}200 - N{=}10) \geq +0{,}03$ & VinDr-PCXR (chính), NIH nhi (xác nhận) & 60 M1 + 24 null & Chờ sinh xong DRR và QC $\geq$ 20 ca \\
-P1-T3 & DRR từ CT người lớn có phát hiện tràn dịch trên X-quang nhi vượt B0 metadata (cận trên 0,697)? & NIH nhi & 12 M1 + 12 null & Như trên \\
-P1-NEG & Ca âm CT-RATE bình thường (N) có tốt hơn ca âm ReX ghép cặp (Rm)? & như T1, T3 & 48 mỗi dấu hiệu & Chỉ chạy nếu M1 ở T1/T3 vượt B0 và null \\
-DA (GĐ2) & FDA, AdaBN, LMMD, dịch ảnh, giảm xương & như trên & -- & Chỉ mở khi M1 có tín hiệu \\
+B0 & Đường tắt ngoài tổn thương đạt bao nhiêu? & VinDr, NIH nhi & Đông đặc $0{,}647$ (cận trên $0{,}688$) \\
+T1 & Thêm CT nguồn có tăng AUROC đông đặc? & VinDr (chính) & Không kết luận; M1 $0{,}615 < 0{,}688$ \\
+T3 & Tràn dịch: M1 vượt B0? & NIH nhi & Chưa chứng minh ($0{,}684 < 0{,}697$) \\
+T5 & Nhãn vị trí định vị đúng? & VinDr & Âm tính (Null-S $0{,}131$ so với $0{,}139$) \\
+T6 & Khoảng cách theo tuổi & VinDr & Không kết luận ($+0{,}070$ [$-0{,}013; +0{,}157$]) \\
+X1 & M1 đặc hiệu dấu hiệu? & VinDr & $\approx$ probe ImageNet; che 9/12 so với null 1/12 \\
+R1 & Nguồn thật so với DRR (zero-shot) & VinDr & R1 $0{,}684 >$ M1 $0{,}615$; không vượt B0 \\
+K1 & DRR + $K$ nhãn đích & VinDr & Có giá trị: $+0{,}068$ ($K{=}20$), 15/15 ô \\
+K2 & DRR so với thật khi có $K$ nhãn & VinDr & Không kém: $-0{,}012$ [$-0{,}030; +0{,}007$] \\
+K3b & Nhãn thật có phải phần đóng góp? & VinDr & Có: A$-$AN $+0{,}086$ \\
+K3a2 & DRR bổ sung dữ liệu thật? & VinDr & Không kết luận (E\_PA$-$E\_PP2 $+0{,}004$) \\
+K3c & Nguồn trộn & VinDr & Trộn không giúp (MX$-$R1 $+0{,}011$ [$-0{,}003; +0{,}025$]) \\
+NEG & Ca âm N so với Rm & -- & Chưa chạy (cổng chưa đạt) \\
+DA & FDA, AdaBN, LMMD, giảm xương & -- & Giai đoạn 2 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+Kết luận ghi theo luật đăng ký trước; K3a2 có hai so sánh, một đạt một không đạt.
 
 \subsection{Kỹ thuật phần mềm và tái lập}
-$\indent$ Kho mã được tổ chức thành một thư viện Python (\texttt{src/drr\_pipeline}, khoảng 3.000 dòng) và các script dòng lệnh. Phần lớn thư viện là hàm thuần numpy kiểm thử được không cần GPU hay dữ liệu thật; PyTorch chỉ xuất hiện ở khâu chiếu DRR, huấn luyện và thích nghi. Bộ kiểm thử gồm hơn 160 kiểm thử đơn vị chạy bằng \texttt{pytest}. Mỗi lần chạy ghi cấu hình đã giải, hạt giống, mã commit và thông tin môi trường cạnh kết quả; các cờ mới mặc định tắt và không làm thay đổi dãy số ngẫu nhiên, để tên và kết quả của các lần chạy cũ vẫn tái lập được. Hai máy được hỗ trợ bằng các hồ sơ tính toán: máy cá nhân (RTX 3050 Laptop 6 GB, Windows) và máy phòng thí nghiệm (1 $\times$ A100 40 GB, 64 CPU, khoảng 504 GiB RAM, Linux, dùng chung với nhóm khác). Mọi quyết định thiết kế được ghi vào nhật ký quyết định đánh số, kèm bối cảnh, số liệu căn cứ và giới hạn.
+$\indent$ Kho mã được tổ chức thành một thư viện Python (\texttt{src/drr\_pipeline}, \todo{đếm lại bằng \texttt{wc -l}} dòng) và các script dòng lệnh. Phần lớn thư viện là hàm thuần numpy kiểm thử được không cần GPU hay dữ liệu thật; PyTorch chỉ xuất hiện ở khâu chiếu DRR, huấn luyện và thích nghi. Bộ kiểm thử gồm khoảng 290 kiểm thử đơn vị (280 chạy được không cần GPU, 8 bỏ qua do cần PyTorch) chạy bằng \texttt{pytest}. Mỗi lần chạy ghi cấu hình đã giải, hạt giống, mã commit và thông tin môi trường cạnh kết quả; các cờ mới mặc định tắt và không làm thay đổi dãy số ngẫu nhiên, để tên và kết quả của các lần chạy cũ vẫn tái lập được. Hai máy được hỗ trợ bằng các hồ sơ tính toán: máy cá nhân (RTX 3050 Laptop 6 GB, Windows) và máy phòng thí nghiệm (1 $\times$ A100 40 GB, 64 CPU, khoảng 504 GiB RAM, Linux, dùng chung với nhóm khác). Mọi quyết định thiết kế được ghi vào nhật ký quyết định đánh số, kèm bối cảnh, số liệu căn cứ và giới hạn.

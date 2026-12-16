@@ -1,4 +1,4 @@
-\textit{Trong chương này, nhóm trình bày kết quả đo được ở từng khâu của đường ống, các mức tham chiếu trên hai miền đích, kết quả thử nghiệm sơ bộ, trạng thái các thí nghiệm chính, và phân tích tính khả thi của hướng tiếp cận. Mọi con số được chép từ đầu ra của các script và nhật ký quyết định của kho mã; số nào phụ thuộc lựa chọn sau khi đã thấy dữ liệu đều được ghi chú.}
+\textit{Trong chương này, nhóm trình bày kết quả đo được ở từng khâu của đường ống, các mức tham chiếu trên hai miền đích, kết quả các thí nghiệm chính (không có nhãn đích và có $K$ nhãn đích), và phân tích tính khả thi của hướng tiếp cận. Mọi con số được chép từ đầu ra của các script và nhật ký quyết định của kho mã; số nào phụ thuộc lựa chọn sau khi đã thấy dữ liệu đều được ghi chú.}
 
 \subsection{Môi trường thực nghiệm}
 \begin{table}[H]
@@ -19,6 +19,7 @@ Vai trò & phát triển, thử nghiệm sơ bộ & sinh DRR theo lô, huấn lu
 \bottomrule
 \end{tabularx}
 \end{table}
+Các lần chạy R1 và K1--K3 dùng \todo{GPU và máy; ghi rõ nếu dùng Modal}. VinDr-PCXR chỉ được xử lý trên máy của người đã ký thoả thuận sử dụng dữ liệu (hoặc trên Volume Modal đã xoá sau khi dùng và ghi trong sổ truy cập), không đưa lên nền tảng đám mây công cộng.
 
 \subsection{Kết quả chuẩn hoá CT}
 $\indent$ Bảng~\ref{tab:ct-fix} tóm tắt các thông số của hai ca kiểm tra trước và sau khi chuẩn hoá. Sau khi ghi lại, mặt nạ ReX của ca dương nằm đúng trong phế trường ở cả ba mặt cắt và không khí ngoài cơ thể về khoảng $-1000$ HU. Hướng giải phẫu mới được xác định bằng mắt trên hai ca, nên QC có hệ thống trên ít nhất 20 ca DRR (hướng tim, vòm hoành, khớp nhãn chiếu) là điều kiện trước khi chạy thí nghiệm chính.
