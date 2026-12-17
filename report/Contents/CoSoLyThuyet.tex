@@ -279,7 +279,7 @@ Lịch cosin giữ tốc độ học gần $\eta_{\max}$ ở đầu để thoát
 
 \subsubsection{Học chuyển giao và mô hình nền}
 \label{sec:lt-transfer}
-$\indent$ \textbf{Học chuyển giao} khởi tạo mạng từ trọng số đã học trên một tập lớn rồi tinh chỉnh trên dữ liệu đích. Với ảnh y khoa, khởi tạo từ ImageNet \cite{deng2009imagenet} là lựa chọn mặc định. Raghu và cộng sự \cite{raghu2019transfusion} cho thấy lợi ích chủ yếu đến từ các bộ lọc cấp thấp (cạnh, kết cấu) được tái sử dụng và từ tốc độ hội tụ nhanh hơn, hơn là từ ngữ nghĩa cấp cao của ImageNet. Trên CheXpert, Ke và cộng sự \cite{ke2021chextransfer} thấy khởi tạo từ ImageNet cải thiện hiệu năng có ý nghĩa thống kê, và mức cải thiện lớn hơn ở các mạng nhỏ. CheXNet \cite{rajpurkar2017chexnet} là ví dụ tiêu biểu: DenseNet-121 khởi tạo từ ImageNet, tinh chỉnh trên NIH ChestX-ray14.
+$\indent$ \textbf{Học chuyển giao} khởi tạo mạng từ trọng số đã học trên một tập lớn rồi tinh chỉnh trên dữ liệu đích. Với ảnh y khoa, khởi tạo từ ImageNet \cite{deng2009imagenet} là lựa chọn mặc định. Raghu và cộng sự \cite{raghu2019transfusion} cho thấy trên ảnh y khoa, khởi tạo từ ImageNet chỉ cải thiện hiệu năng rất ít; đặc trưng được tái sử dụng chủ yếu ở các tầng đầu, và lợi ích rõ nhất là mạng hội tụ nhanh hơn. Trên CheXpert, Ke và cộng sự \cite{ke2021chextransfer} thấy khởi tạo từ ImageNet cải thiện hiệu năng có ý nghĩa thống kê, và mức cải thiện lớn hơn ở các mạng nhỏ. CheXNet \cite{rajpurkar2017chexnet} là ví dụ tiêu biểu: DenseNet-121 khởi tạo từ ImageNet, tinh chỉnh trên NIH ChestX-ray14.
 
 Có hai cách dùng một mạng đã tiền huấn luyện: \emph{tinh chỉnh} toàn bộ tham số, hoặc \emph{thăm dò tuyến tính} (\textit{linear probe}), tức giữ nguyên bộ trích đặc trưng $f$ và chỉ học một hồi quy logistic trên $\mathbf{z} = f(\mathbf{x})$. Thăm dò tuyến tính rẻ, ít tham số, nên còn được dùng như \emph{công cụ đo}: nếu một hồi quy logistic trên đặc trưng đóng băng phân biệt được ca dương và ca âm, thì thông tin cần thiết có mặt trong biểu diễn đó.
 
@@ -288,7 +288,7 @@ Có hai cách dùng một mạng đã tiền huấn luyện: \emph{tinh chỉnh}
 \textbf{Mô hình nền} (\textit{foundation model}) là bộ mã hoá được tiền huấn luyện trên lượng dữ liệu rất lớn, thường không cần nhãn thủ công, để dùng lại cho nhiều nhiệm vụ. Hai họ liên quan tới đề tài:
 \begin{itemize}
 	\item \textbf{Học tương phản ảnh và văn bản} theo kiểu CLIP \cite{radford2021clip}: bộ mã hoá ảnh $g$ và bộ mã hoá văn bản $t$ được học sao cho cặp (ảnh, chú thích) khớp nhau có độ tương tự cosin cao. Mô hình phân loại được \emph{không cần huấn luyện} (\textit{zero-shot}) bằng cách so ảnh với các câu mô tả lớp: $p(y = c \mid \mathbf{x}) = \mathrm{softmax}_c\big(\cos(g(\mathbf{x}), t(\text{câu}_c))/\tau\big)$. BiomedCLIP \cite{zhang2023biomedclip} áp dụng ý tưởng này cho 15 triệu cặp hình và chú thích từ tài liệu y sinh.
-	\item \textbf{Tự giám sát chỉ trên ảnh}: Rad-DINO \cite{perezgarcia2025raddino} học bộ mã hoá X-quang ngực bằng phương pháp tự chưng cất (DINOv2) trên hàng trăm nghìn phim, không dùng văn bản; đặc trưng của nó đủ tốt để một bộ phân loại tuyến tính học với ít nhãn đạt hiệu năng cao.
+	\item \textbf{Tự giám sát chỉ trên ảnh}: Rad-DINO \cite{perezgarcia2025raddino} học bộ mã hoá X-quang ngực bằng phương pháp tự chưng cất (DINOv2) trên hàng trăm nghìn phim, không dùng văn bản; giữ nguyên bộ mã hoá và chỉ học thêm một bộ phân loại tuyến tính, nó đạt kết quả tốt trên nhiều bộ X-quang ngực.
 \end{itemize}
 Cả hai đều dùng bộ mã hoá ảnh kiểu ViT. Trong đề tài, các mô hình nền không phải là phương pháp chính mà là \emph{mốc tham chiếu} để đặt cạnh các phương pháp dùng DRR. Nhóm mới chạy hai mốc này ở thử nghiệm sơ bộ (mục~\ref{sec:kq-pilot}), gồm BiomedCLIP zero-shot và Rad-DINO đóng băng kèm $K$ nhãn đích.
 
@@ -427,14 +427,12 @@ $\indent$ Mọi phương pháp ở trên đều có siêu tham số ($\beta$ c�
 		\textbf{Mã} & \textbf{Phương pháp} & \textbf{Mức} & \textbf{Dùng gì của đích, khi nào} & \textbf{Ưu điểm} & \textbf{Nhược điểm} \\
 		\midrule
 		M2 & FDA, $\beta = 0{,}05$ \cite{yang2020fda} & Điểm ảnh & Ảnh không nhãn, mỗi lô huấn luyện và \texttt{source\_val} & Giữ nguyên pha của ảnh nguồn, tức giữ cấu trúc; không có tham số cần học & Chỉ đổi phong cách toàn cục, không đổi giải phẫu \\
-		M3 & Khớp histogram & Điểm ảnh & Ảnh không nhãn, mỗi lô huấn luyện & Đơn giản nhất, không có siêu tham số & Chỉ đổi phân phối cường độ, không đổi kết cấu hay giải phẫu \\
+		M3 & Khớp histogram & Điểm ảnh & Ảnh không nhãn, mỗi lô huấn luyện và \texttt{source\_val} & Đơn giản nhất, không có siêu tham số & Chỉ đổi phân phối cường độ, không đổi kết cấu hay giải phẫu \\
 		M4 & AdaBN \cite{li2018adabn} & Đặc trưng & Tối đa 3.000 ảnh không nhãn, chỉ lúc suy luận & Không phải huấn luyện lại, dùng được ngay trên mô hình nguồn đã có & Không giúp nếu khác biệt không nằm ở thống kê BN \\
 		M5 & LMMD \cite{zhu2021dsan} & Đặc trưng & Ảnh không nhãn và nhãn giả mềm, mỗi lô sau khởi động & Căn chỉnh theo từng lớp, học đồng thời với bộ phân loại & Nhãn giả sai khi mô hình nguồn yếu \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
-
-Tóm lại, thích nghi miền là công cụ thu hẹp khoảng cách \emph{khi đã có} một bộ phân loại chung tốt. Theo \eqref{eq:bendavid}, nó không tạo ra tín hiệu tổn thương nếu tín hiệu đó chưa được học từ nguồn. Vì vậy giao thức của đề tài kiểm tra tín hiệu của mô hình nguồn trước, rồi mới xét đến các phương pháp thích nghi (mục~\ref{sec:pp-protocol}).
 
 \subsection{Đánh giá mô hình và các công cụ thống kê}
 \label{sec:lt-danhgia}

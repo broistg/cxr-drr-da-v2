@@ -11,7 +11,7 @@ $\indent$ Đề tài cần hai loại dữ liệu với vai trò khác nhau.
 
 \textbf{Bộ dữ liệu đích} (X-quang) phải: (i) là phim thẳng thật; (ii) có nhãn theo dấu hiệu tương ứng với nguồn, kèm ca âm; (iii) có đủ ca dương để ước lượng AUROC kèm khoảng tin cậy. Dữ liệu trẻ em, hoặc bộ dữ liệu tách được nhóm trẻ em, được ưu tiên vì mục tiêu cuối cùng là ảnh X-quang trẻ em, nhưng không bắt buộc: CT nguồn hiện chỉ gồm người lớn, và nhóm cũng đánh giá trên X-quang người lớn để tách ảnh hưởng của tuổi khỏi các khác biệt khác.
 
-Khi chọn dấu hiệu, nhóm chỉ đánh giá định lượng một dấu hiệu trên một đích nếu đích đó có ít nhất \textbf{30 ca dương}. Ít hơn mức này, khoảng tin cậy 95\% của AUROC rộng khoảng $\pm$0,10, quá rộng để so sánh các phương pháp.
+Khi chọn dấu hiệu, nhóm chỉ đánh giá định lượng một dấu hiệu trên một đích nếu đích đó có ít nhất \textbf{30 ca dương}. Theo công thức sai số chuẩn của Hanley và McNeil \cite{hanley1982auc}, với 30 ca dương, khoảng tin cậy 95\% của AUROC đã rộng khoảng $\pm$0,10. Ít ca hơn thì khoảng này còn rộng hơn, quá rộng để so sánh các phương pháp.
 
 \subsection{Các bộ dữ liệu đã khảo sát}
 \label{sec:dulieu-khaosat}
@@ -56,9 +56,12 @@ $\indent$ Bảng~\ref{tab:survey-ct} và Bảng~\ref{tab:survey-cxr} liệt kê 
 	\end{tabularx}
 \end{table}
 
+\textbf{Giấy phép và đạo đức dữ liệu.} CT-RATE và ReX phát hành theo giấy phép CC BY-NC-SA 4.0 và yêu cầu chấp nhận điều khoản trên Hugging Face. CT-RATE ghi rõ không được phân phối lại bộ dữ liệu hay bất kỳ phần nào. VinDr-PCXR thuộc diện \emph{PhysioNet Restricted Health Data}: mỗi người dùng phải tự đăng ký và ký thoả thuận sử dụng dữ liệu (DUA). NIH ChestX-ray14 được công bố công khai kèm yêu cầu trích dẫn. Từ các điều khoản này, nhóm áp dụng năm quy tắc. Thứ nhất, nhóm không đưa ảnh, khối ảnh CT, mặt nạ, báo cáo, nhãn hay tệp chia fold lên kho mã. Kho mã chỉ chứa mã nguồn, cấu hình và số liệu tổng hợp. Thứ hai, báo cáo này không chứa ảnh của bệnh nhân thật. Các hình minh hoạ được dựng từ dữ liệu tổng hợp hoặc là biểu đồ số liệu tổng hợp. Thứ ba, bộ đệm DRR phái sinh chỉ được chia sẻ trong nhóm qua kho riêng tư, cho thành viên đã tự chấp nhận điều khoản của CT-RATE. Thứ tư, dữ liệu VinDr-PCXR chỉ được đưa lên hạ tầng tính toán đám mây (vùng lưu trữ riêng tư trên Modal) bởi thành viên đã ký DUA, phục vụ đúng các thí nghiệm đã đặc tả, và được xoá sau khi thí nghiệm kết thúc. Thứ năm, một sổ đăng ký truy cập ghi lại ai đã được cấp quyền với bộ dữ liệu nào, dữ liệu đang nằm ở đâu và ngày xoá. Về đạo đức, hướng tiếp cận của đề tài không đòi hỏi chụp thêm CT hay X-quang cho bất kỳ bệnh nhân nào: mọi dữ liệu là dữ liệu hồi cứu đã khử định danh và được công bố cho nghiên cứu. Khi chuyển sang dữ liệu của Bệnh viện Nhi đồng 2 ở giai đoạn sau, nhóm sẽ cần phê duyệt của hội đồng đạo đức của bệnh viện trước khi tiếp cận dữ liệu.
+\label{sec:dulieu-license}
+
 \subsection{Lựa chọn nguồn, đích và dấu hiệu}
 \label{sec:dulieu-chon}
-$\indent$ \textbf{Nguồn: CT-RATE kết hợp ReXGroundingCT.} ReXGroundingCT (gọi tắt ReX) là bộ dữ liệu công khai đầu tiên gắn câu mô tả finding trong báo cáo với mặt nạ phân vùng 3D trên CT ngực \cite{baharoon2025rexgroundingct}. ReX không kèm ảnh CT mà sử dụng lại các khối ảnh CT của CT-RATE. Mỗi ca trong ReX ghi tên khối ảnh tương ứng trong CT-RATE, nên nhóm tải khối ảnh từ CT-RATE theo đúng các tên này. Sự kết hợp này đáp ứng cả nhãn mức CT lẫn điều kiện ưu tiên là có mặt nạ tổn thương thật, ở quy mô hàng trăm CT cho mỗi dấu hiệu chính, lớn hơn khoảng 50 lần so với 10 CT dùng được của COVID-19-CT-Seg ở thử nghiệm sơ bộ. Hai bất lợi đã biết: CT-RATE chỉ gồm người lớn, và trong tập huấn luyện của ReX, mỗi finding chỉ được tô mặt nạ cho tối đa ba tổn thương đại diện. Ví dụ, báo cáo mô tả năm nốt phổi thì chỉ ba nốt có mặt nạ, hai nốt còn lại vẫn có trên ảnh nhưng không được đánh dấu (mục~\ref{sec:dulieu-rex}).
+$\indent$ \textbf{Nguồn: CT-RATE kết hợp ReXGroundingCT.} ReXGroundingCT (gọi tắt ReX) là bộ dữ liệu công khai đầu tiên gắn câu mô tả finding trong báo cáo với mặt nạ phân vùng 3D trên CT ngực \cite{baharoon2025rexgroundingct}. ReX không kèm ảnh CT mà sử dụng lại các khối ảnh CT của CT-RATE. Mỗi ca trong ReX ghi tên khối ảnh tương ứng trong CT-RATE, nên nhóm tải khối ảnh từ CT-RATE theo đúng các tên này. Sự kết hợp này đáp ứng cả nhãn mức CT lẫn điều kiện ưu tiên là có mặt nạ tổn thương thật, ở quy mô hàng trăm CT cho mỗi dấu hiệu chính, lớn hơn khoảng 50 lần so với 10 CT dùng được của COVID-19-CT-Seg ở thử nghiệm sơ bộ. Hai bất lợi đã biết: CT-RATE chỉ gồm người lớn, và trong tập huấn luyện của ReX, mỗi finding chỉ được tô mặt nạ cho tối đa ba tổn thương đại diện (mục~\ref{sec:dulieu-rex}).
 
 \textbf{Đích: VinDr-PCXR (chính) và NIH ChestX-ray14 dưới 18 tuổi (phụ).} VinDr-PCXR là dữ liệu nhi Việt Nam có hộp do bác sĩ vẽ, gần nhất với dữ liệu tương lai của Bệnh viện Nhi đồng 2. NIH dưới 18 tuổi bổ sung hai điều VinDr-PCXR thiếu: đủ ca dương tràn dịch để đánh giá định lượng, và trường ghi tư thế chụp (PA hoặc AP) cho từng ảnh. Nhờ trường này, nhóm có thể tính kết quả riêng cho ảnh PA và ảnh AP, và kiểm tra xem mô hình có đang dựa vào tư thế chụp thay vì tổn thương hay không (mục~\ref{sec:dulieu-nih}). Ngoài ra, vì NIH có cả người lớn lẫn trẻ em trong cùng một bộ, nhóm có thể so sánh hai nhóm tuổi mà không phải đổi bộ dữ liệu. Các mẫu người lớn dùng cho việc này được mô tả ở mục~\ref{sec:dulieu-nih-adult}.
 
@@ -131,6 +134,10 @@ $\indent$ Nhóm phân tích lại toàn bộ metadata, nhãn và báo cáo của
 	\vspace{2pt}\parbox{0.95\textwidth}{\scriptsize Tỉ lệ hãng máy và ma trận tính theo khối ảnh. Nhãn được tính theo lần chụp vì các bản tái tạo của cùng một lần chụp có nhãn giống hệt nhau.}
 \end{table}
 
+\textbf{Bệnh nhân.} Tuổi trung vị là 46 (p25--p75: 35--62), trải từ 18 đến 102 tuổi, và không có lần chụp nào của bệnh nhân dưới 18 tuổi (Hình~\ref{fig:ctrate}a). Có 14 khối ảnh không ghi tuổi và 7 khối ảnh ghi tuổi tính theo tháng (18 đến 20 tháng). Nhiều khả năng đây là 18 đến 20 tuổi bị ghi nhầm, vì bài báo mô tả bệnh nhân từ 18 tuổi trở lên. Ngày chụp ghi trong metadata kéo dài từ tháng 1/2016 đến tháng 11/2022, hẹp hơn khoảng thời gian bài báo nêu, và 88,2\% lần chụp rơi vào ba năm 2020--2022.
+
+\textbf{Hình học ảnh.} 90,5\% lần chụp có đúng hai bản tái tạo, 8,2\% chỉ có một và 1,3\% có từ ba bản trở lên. Khoảng cách điểm ảnh trong mặt phẳng phụ thuộc vào kích thước ma trận: trung vị 0,71 mm với ma trận $512\times512$ nhưng chỉ 0,36 mm với ma trận $1024\times1024$, nên phân bố của CT-RATE có hai đỉnh (Hình~\ref{fig:ctrate}b). Khoảng cách giữa các lát thay đổi từ 0,035 đến 6 mm. Số lát có trung vị 259 nhưng lên tới 2.062, trong khi bài báo ghi từ 100 đến 600 lát (101 khối ảnh, tức 0,2\%, có hơn 600 lát). Vì hình học thay đổi nhiều như vậy, DRR phải được sinh theo khoảng cách điểm ảnh thật của từng khối ảnh thay vì giả định một kích thước chung.
+
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{\figdir/ctrate_overview.pdf}
@@ -138,11 +145,7 @@ $\indent$ Nhóm phân tích lại toàn bộ metadata, nhãn và báo cáo của
 	\label{fig:ctrate}
 \end{figure}
 
-\textbf{Bệnh nhân.} Tuổi trung vị là 46 (p25--p75: 35--62), trải từ 18 đến 102 tuổi, và không có lần chụp nào của bệnh nhân dưới 18 tuổi (Hình~\ref{fig:ctrate}a). Có 14 khối ảnh không ghi tuổi và 7 khối ảnh ghi tuổi tính theo tháng (18 đến 20 tháng). Nhiều khả năng đây là 18 đến 20 tuổi bị ghi nhầm, vì bài báo mô tả bệnh nhân từ 18 tuổi trở lên. Ngày chụp ghi trong metadata kéo dài từ tháng 1/2016 đến tháng 11/2022, hẹp hơn khoảng thời gian bài báo nêu, và 88,2\% lần chụp rơi vào ba năm 2020--2022.
-
-\textbf{Hình học ảnh.} 90,5\% lần chụp có đúng hai bản tái tạo, 8,2\% chỉ có một và 1,3\% có từ ba bản trở lên. Khoảng cách điểm ảnh trong mặt phẳng phụ thuộc vào kích thước ma trận: trung vị 0,71 mm với ma trận $512\times512$ nhưng chỉ 0,36 mm với ma trận $1024\times1024$, nên phân bố của CT-RATE có hai đỉnh (Hình~\ref{fig:ctrate}b). Khoảng cách giữa các lát thay đổi từ 0,035 đến 6 mm. Số lát có trung vị 259 nhưng lên tới 2.062, trong khi bài báo ghi từ 100 đến 600 lát (101 khối ảnh, tức 0,2\%, có hơn 600 lát). Về hãng máy, Philips chiếm 61,6\% số khối ảnh, Siemens 33,7\% và PNMS 4,7\%. Vì hình học thay đổi nhiều như vậy, DRR phải được sinh theo khoảng cách điểm ảnh thật của từng khối ảnh thay vì giả định một kích thước chung.
-
-\textbf{Nhãn và báo cáo.} Mỗi lần chụp có trung bình 3,4 nhãn dương, và chỉ 11,3\% lần chụp không có nhãn bất thường nào. Phổ biến nhất là nốt phổi (45,5\%) và mờ phổi (36,8\%). Với các dấu hiệu đề tài khảo sát, xẹp phổi chiếm 25,4\%, đông đặc 17,6\% (4.532 lần chụp), tràn dịch màng phổi 11,9\% (3.047 lần chụp) và tim to 10,7\% (2.750 lần chụp) (Hình~\ref{fig:ctrate}c). Tràn khí màng phổi không nằm trong 18 nhãn. Các con số này lớn hơn nhiều so với số CT có mặt nạ ở ReX (ví dụ 522 CT đông đặc, Bảng~\ref{tab:rex-cohort}), nhưng chỉ là nhãn rút từ báo cáo, không cho biết vị trí tổn thương. Phần mô tả của báo cáo có trung vị 185 từ (p25--p75: 147--232).
+\textbf{Nhãn và báo cáo.} Phổ biến nhất là nốt phổi (45,5\%) và mờ phổi (36,8\%). Với các dấu hiệu đề tài khảo sát, xẹp phổi chiếm 25,4\%, đông đặc 17,6\% (4.532 lần chụp), tràn dịch màng phổi 11,9\% (3.047 lần chụp) và tim to 10,7\% (2.750 lần chụp) (Hình~\ref{fig:ctrate}c). Tràn khí màng phổi không nằm trong 18 nhãn. Các con số này lớn hơn nhiều so với số CT có mặt nạ ở ReX (ví dụ 522 CT đông đặc, Bảng~\ref{tab:rex-cohort}), nhưng chỉ là nhãn rút từ báo cáo, không cho biết vị trí tổn thương. Phần mô tả của báo cáo có trung vị 185 từ (p25--p75: 147--232).
 
 Tên khối ảnh có dạng \texttt{train\_1741\_a\_1}, gồm tiền tố tập, mã bệnh nhân, mã lần chụp và mã bản tái tạo. Cần lưu ý \texttt{train\_1741} và \texttt{valid\_1741} là \emph{hai bệnh nhân khác nhau}, nên khi chia fold theo bệnh nhân, mã bệnh nhân phải giữ cả tiền tố.
 
@@ -185,14 +188,14 @@ $\indent$ Bảng~\ref{tab:rex-meta} tóm tắt đặc điểm của 3.142 CT tro
 
 Tập test của ReX chỉ công khai câu mô tả và mã nhóm của finding, không công khai mặt nạ. Vì vậy nhóm không lấy ca dương từ tập test, và mọi biểu đồ phân phối tổn thương dưới đây chỉ tính trên tập huấn luyện (2.992 CT, 7.687 finding) và tập kiểm định gốc của ReX (50 CT, 115 finding). Do tập kiểm định rất nhỏ, các biểu đồ so sánh hai tập theo tỉ lệ phần trăm thay vì số tuyệt đối.
 
-Hình~\ref{fig:rex-findings}a cho tỉ lệ CT có ít nhất một finding thuộc từng mã nhóm. Bốn nhóm khu trú \texttt{2a}--\texttt{2d} xuất hiện ở khoảng 27--44\% CT của tập huấn luyện, trong khi các nhóm lan toả đều dưới 15\%. Nhóm \texttt{2b} (xẹp phổi hoặc đông đặc) có mặt ở 30,4\% CT huấn luyện. Nhóm \texttt{2e} chỉ có ở 6,1\% CT huấn luyện, còn \texttt{2g} (tràn khí) và \texttt{2f} (tổ ong) chỉ khoảng 0,5\% và hoàn toàn không có trong tập kiểm định. Thứ tự các nhóm ở tập kiểm định nhìn chung giống tập huấn luyện, nhưng với 50 CT, chênh lệch vài điểm phần trăm (ví dụ nốt hoặc khối 56\% so với 43,6\%) chỉ tương ứng vài CT. Mỗi CT có trung vị 2 finding ở cả hai tập (Hình~\ref{fig:rex-findings}b), nhưng tập huấn luyện có đuôi dài tới 13 finding/CT còn tập kiểm định tối đa 5.
-
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{\figdir/rex_findings.pdf}
+	\includegraphics[width=0.9\textwidth]{\figdir/rex_findings.pdf}
 	\caption[Phân bố finding của ReX theo mã nhóm, trên tập huấn luyện và kiểm định]{Phân bố finding của ReX trên tập huấn luyện (2.992 CT) và tập kiểm định gốc (50 CT), không tính tập test vì không có mặt nạ công khai: (a) tỉ lệ CT có ít nhất một finding thuộc từng mã nhóm, số bên phải là số finding huấn luyện / kiểm định, các dòng tô nền là ba mã liên quan tới dấu hiệu của đề tài; (b) phân bố số finding có mặt nạ trong một CT}
 	\label{fig:rex-findings}
 \end{figure}
+
+Hình~\ref{fig:rex-findings}a cho tỉ lệ CT có ít nhất một finding thuộc từng mã nhóm. Bốn nhóm khu trú \texttt{2a}--\texttt{2d} xuất hiện ở khoảng 27--44\% CT của tập huấn luyện, trong khi các nhóm lan toả đều dưới 15\%. Nhóm \texttt{2b} (xẹp phổi hoặc đông đặc) có mặt ở 30,4\% CT huấn luyện. Nhóm \texttt{2e} chỉ có ở 6,1\% CT huấn luyện, còn \texttt{2g} (tràn khí) và \texttt{2f} (tổ ong) chỉ khoảng 0,5\% và hoàn toàn không có trong tập kiểm định. Thứ tự các nhóm ở tập kiểm định nhìn chung giống tập huấn luyện, nhưng với 50 CT, chênh lệch vài điểm phần trăm (ví dụ nốt hoặc khối 56\% so với 43,6\%) chỉ tương ứng vài CT. Mỗi CT có trung vị 2 finding ở cả hai tập (Hình~\ref{fig:rex-findings}b), nhưng tập huấn luyện có đuôi dài tới 13 finding/CT còn tập kiểm định tối đa 5.
 
 Hình~\ref{fig:rex-cap} cho thấy ảnh hưởng của quy định chỉ tô tối đa ba tổn thương mỗi finding ở tập huấn luyện. Tỉ lệ finding ở tập này tăng lại ở mức đúng ba (29,5\%) rồi gần như hết (2,7\% có trên ba), trong khi ở tập kiểm định 38,3\% finding có trên ba tổn thương, nhiều nhất là 26. Đông đặc chịu ảnh hưởng nhiều hơn tràn dịch: 28,3\% finding đông đặc của tập huấn luyện dừng ở đúng ba, so với 3,5\% của tràn dịch (cách tách dấu hiệu ở Bảng~\ref{tab:rex-cohort}). Đây là cận trên của số finding bị thiếu mặt nạ do quy định này, vì một finding có đúng ba tổn thương cũng có thể đã được tô đủ.
 
@@ -206,7 +209,7 @@ Hình~\ref{fig:rex-cap} cho thấy ảnh hưởng của quy định chỉ tô t�
 Nhãn dương ở mức CT không bị ảnh hưởng, vì finding nào cũng có ít nhất một tổn thương được tô. Tuy nhiên, nhãn vị trí chiếu lên DRR có thể thiếu: ổ bệnh không được tô vẫn hiện trên ảnh nhưng bị coi là nền.
 
 \subsubsection{Xây dựng tập ca dương theo dấu hiệu}
-$\indent$ Mỗi finding của ReX mang một mã nhóm, nhưng một số nhóm gộp nhiều thực thể: \texttt{2b} gồm cả xẹp phổi và đông đặc, \texttt{2e} gồm cả tràn dịch và dày màng phổi. Nhóm tiếp tục tách nhỏ theo câu mô tả: một finding \texttt{2b} được gán \emph{đông đặc} hoặc \emph{xẹp phổi} chỉ khi câu có từ khoá rõ ràng của đúng một loại. Câu nêu cả hai, không nêu loại nào, hoặc diễn đạt nghi ngờ/thay thế được đưa vào danh sách cần rà soát và \emph{không} được dùng. Tương tự, \texttt{2e} được tách tràn dịch khỏi dày màng phổi đơn thuần, và \texttt{2g} được kiểm tra có đúng là tràn khí. Tổng cộng 323 finding bị đưa sang danh sách rà soát, trong đó 252 finding \texttt{2b} không nêu rõ loại. Kết quả được trình bày ở Bảng~\ref{tab:rex-cohort} và Hình~\ref{fig:rex-cohort}.
+$\indent$ Mỗi finding của ReX mang một mã nhóm, nhưng một số nhóm gộp nhiều thực thể: \texttt{2b} gồm cả xẹp phổi và đông đặc, \texttt{2e} gồm cả tràn dịch và dày màng phổi. Nhóm tiếp tục tách nhỏ theo câu mô tả: một finding \texttt{2b} được gán \emph{đông đặc} hoặc \emph{xẹp phổi} chỉ khi câu có từ khoá rõ ràng của đúng một loại. Câu nêu cả hai, không nêu loại nào, hoặc diễn đạt nghi ngờ/thay thế được đưa vào danh sách cần rà soát và \emph{không} được dùng. Tương tự, \texttt{2e} được tách tràn dịch khỏi dày màng phổi đơn thuần, và \texttt{2g} được kiểm tra có đúng là tràn khí. Tổng cộng 323 finding bị đưa sang danh sách rà soát, trong đó 252 finding \texttt{2b} không nêu rõ loại. Kết quả được trình bày ở Bảng~\ref{tab:rex-cohort}.
 
 \begin{table}[H]
 	\centering
@@ -226,19 +229,12 @@ $\indent$ Mỗi finding của ReX mang một mã nhóm, nhưng một số nhóm 
 		\bottomrule
 	\end{tabular}
 	
-	\vspace{2pt}\parbox{0.95\textwidth}{\scriptsize Tập test không có mặt nạ công khai nên không được tính. $^{*}$Ứng viên tìm theo từ khoá trong báo cáo, ReX không có nhóm phân vùng tương ứng.}
+	\vspace{2pt}\parbox{0.95\textwidth}{\scriptsize $^{*}$Ứng viên tìm theo từ khoá trong báo cáo, ReX không có nhóm phân vùng tương ứng.}
 \end{table}
 
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.62\textwidth]{\figdir/rex_cohort.pdf}
-	\caption[Số CT theo dấu hiệu của ReX]{Số CT có finding của từng dấu hiệu sau khi tách và lọc, trên tập huấn luyện (2.992 CT) và tập kiểm định (50 CT) của ReX}
-	\label{fig:rex-cohort}
-\end{figure}
+Có 862 CT duy nhất trong danh sách mặt nạ (một CT có thể thuộc nhiều dấu hiệu). Các CT của tập test có finding phù hợp (16 CT đông đặc, 4 CT tràn dịch) không có tệp mặt nạ công khai và bị loại. Ở cả bốn dấu hiệu, gần như toàn bộ CT đến từ tập huấn luyện. Tập kiểm định chỉ có 8 CT đông đặc, 5 CT xẹp phổi, 4 CT tràn dịch và không có CT tràn khí, nên không đủ để đánh giá riêng.
 
-Có 862 CT duy nhất trong danh sách mặt nạ (một CT có thể thuộc nhiều dấu hiệu). Các CT của tập test có finding phù hợp (16 CT đông đặc, 4 CT tràn dịch) không có tệp mặt nạ công khai và bị loại. Ở cả bốn dấu hiệu, gần như toàn bộ CT đến từ tập huấn luyện (Hình~\ref{fig:rex-cohort}). Tập kiểm định chỉ có 8 CT đông đặc, 5 CT xẹp phổi, 4 CT tràn dịch và không có CT tràn khí, nên không đủ để đánh giá riêng.
-
-\textbf{Dữ liệu dùng trong thí nghiệm.} DRR được sinh từ 522 CT đông đặc và 154 CT tràn dịch ở Bảng~\ref{tab:rex-cohort}, cộng với số ca âm bằng số ca dương. Ca âm cũng lấy từ ReX (mục~\ref{sec:pp-neg}). Với đông đặc, tổng cộng có 1.044 CT, gồm 1.009 CT từ tập huấn luyện, 17 từ tập kiểm định và 18 từ tập kiểm tra của ReX. Ca âm không cần mặt nạ nên lấy được từ tập kiểm tra. Với tràn dịch, con số này là 308 CT. Ảnh của các CT này được tải từ CT-RATE, còn mặt nạ lấy từ ReX.
+\textbf{Dữ liệu dùng trong thí nghiệm.} DRR được sinh từ 522 CT đông đặc và 154 CT tràn dịch, cộng với số ca âm bằng số ca dương. Ca âm cũng lấy từ ReX (mục~\ref{sec:pp-neg}). Với đông đặc, tổng cộng có 1.044 CT, gồm 1.009 CT từ tập huấn luyện, 17 từ tập kiểm định và 18 từ tập kiểm tra của ReX. Ca âm không cần mặt nạ nên lấy được từ tập kiểm tra. Với tràn dịch, con số này là 308 CT. Ảnh của các CT này được tải từ CT-RATE, còn mặt nạ lấy từ ReX.
 
 Kích thước mặt nạ rất khác nhau giữa các dấu hiệu. Nhóm quy đổi số voxel chú giải sang thể tích theo khoảng cách điểm ảnh và khoảng cách giữa các lát của từng CT (Hình~\ref{fig:rex-mask-volume}). Trung vị thể tích mỗi finding là 17,7 mL (p25--p75: 4,0--54,0) với đông đặc, 4,8 mL (2,0--13,3) với xẹp phổi, và 65,5 mL (14,2--190,8) với tràn dịch, vì tràn dịch là khối dịch lớn còn đông đặc và xẹp phổi thường là ổ nhỏ hơn. Mỗi dấu hiệu trải rộng hơn ba bậc độ lớn, từ ổ dưới 1 mL tới vùng hàng trăm mL. Sự khác biệt này ảnh hưởng trực tiếp tới việc tổn thương có hiện rõ trên DRR hay không (mục~\ref{sec:dulieu-gap}).
 
@@ -249,25 +245,18 @@ Kích thước mặt nạ rất khác nhau giữa các dấu hiệu. Nhóm quy �
 	\label{fig:rex-mask-volume}
 \end{figure}
 
-
 \subsection{VinDr-PCXR}
 \label{sec:dulieu-vindr}
 
 \subsubsection{Tổng quan}
-$\indent$ VinDr-PCXR (tên trong bài báo là PediCXR) \cite{pham2023pedicxr} là bộ phim X-quang ngực trẻ em do Trung tâm Sức khoẻ thông minh của VinBigData (Hà Nội) cùng Sở Y tế Phú Thọ công bố năm 2023 trên PhysioNet. Dữ liệu được lấy hồi cứu tại Bệnh viện Sản Nhi Phú Thọ trong giai đoạn 2020--2021, gồm 9.125 phim, mỗi phim ứng với một lần chụp của một bệnh nhân riêng. Theo các tác giả, đây là bộ X-quang nhi công khai đầu tiên và lớn nhất có cả hộp giới hạn ở mức tổn thương lẫn nhãn bệnh ở mức ảnh. Các bộ nhi công khai trước đó như Kermany \cite{kermany2018cell} chỉ có nhãn mức ảnh cho một hoặc vài bệnh (mục~\ref{sec:lq-peds}).
+$\indent$ VinDr-PCXR (tên trong bài báo là PediCXR) \cite{pham2023pedicxr} là bộ phim X-quang ngực trẻ em do Trung tâm Sức khoẻ thông minh của VinBigData (Hà Nội) cùng Sở Y tế Phú Thọ công bố trên PhysioNet năm 2022 \cite{pham2022vindrpcxr_physionet} và mô tả trong bài báo năm 2023. Dữ liệu được lấy hồi cứu tại Bệnh viện Sản Nhi Phú Thọ trong giai đoạn 2020--2021, gồm 9.125 phim, mỗi phim ứng với một lần chụp của một bệnh nhân riêng. Theo các tác giả, đây là bộ X-quang nhi công khai đầu tiên và lớn nhất có cả hộp giới hạn ở mức tổn thương lẫn nhãn bệnh ở mức ảnh. Các bộ nhi công khai trước đó như Kermany \cite{kermany2018cell} chỉ có nhãn mức ảnh cho một hoặc vài bệnh (mục~\ref{sec:lq-peds}).
 
 Bộ dữ liệu có hai loại nhãn. \emph{Nhãn cục bộ} gồm 36 dấu hiệu hình ảnh (finding), mỗi dấu hiệu được khoanh bằng một hộp chữ nhật trên ảnh, ví dụ đông đặc, tràn dịch màng phổi, tim to hay mờ mô kẽ quanh phế quản mạch máu. \emph{Nhãn toàn cục} gồm 15 nhãn mức ảnh, tức 14 chẩn đoán (viêm phế quản, viêm phế quản phổi, viêm tiểu phế quản, viêm phổi, lao, bệnh màng trong, v.v.) và nhãn ``No finding'' cho phim không có chẩn đoán bệnh. Nhãn cục bộ mô tả \emph{thấy gì trên phim}, còn nhãn toàn cục là \emph{ấn tượng chẩn đoán} của bác sĩ. Đề tài dùng nhãn cục bộ vì các dấu hiệu nguồn (đông đặc, tràn dịch, tràn khí) là dấu hiệu hình ảnh chứ không phải chẩn đoán.
 
 Ảnh được phát hành ở định dạng DICOM gốc, chia ngẫu nhiên thành tập huấn luyện 7.728 ảnh (84,7\%) và tập kiểm tra 1.397 ảnh (15,3\%). Hộp giới hạn nằm trong tệp \texttt{annotations\_\{train,test\}.csv} (mỗi dòng một hộp: mã ảnh, mã bác sĩ, tên lớp, toạ độ góc trên trái và góc dưới phải theo điểm ảnh gốc), còn nhãn mức ảnh nằm trong \texttt{image\_labels\_\{train,test\}.csv} (mỗi dòng một ảnh, mỗi nhãn một cột 0/1). Mã ảnh là giá trị băm của SOP Instance UID, nên không truy ngược được về bệnh nhân.
 
 \subsubsection{Quy trình xây dựng}
-$\indent$ Các tác giả xây dựng bộ dữ liệu qua bốn bước \cite{pham2023pedicxr}:
-\begin{enumerate}
-	\item \textbf{Thu thập.} Hơn 10.000 phim ngực ở định dạng DICOM được lấy từ hệ thống lưu trữ và truyền ảnh (PACS) của bệnh viện. Hội đồng đạo đức của bệnh viện phê duyệt nghiên cứu và miễn yêu cầu xin đồng ý của bệnh nhân vì đây là nghiên cứu hồi cứu không ảnh hưởng tới điều trị.
-	\item \textbf{Khử định danh.} Một script Python xoá mọi thẻ DICOM chứa thông tin cá nhân (tên, ngày sinh, mã bệnh nhân, ngày giờ chụp), chỉ giữ khoảng 25 thẻ cần cho việc đọc ảnh như giới, tuổi, kích thước ảnh, khoảng cách điểm ảnh, thông tin bit và cửa sổ hiển thị. Sau đó, người đọc kiểm tra từng ảnh để xoá chữ in trên ảnh; ảnh còn sót thông tin cá nhân bị loại.
-	\item \textbf{Lọc.} Dữ liệu thô lẫn nhiều ảnh không hợp lệ: phim người lớn, phim bộ phận khác (bụng, cột sống), phim chất lượng thấp và phim nghiêng. Các tác giả huấn luyện một CNN nhẹ để lọc tự động, rồi một nhóm 10 người đọc kiểm tra lại từng ảnh để loại phần còn sót.
-	\item \textbf{Gán nhãn.} Danh sách nhãn do một hội đồng bác sĩ chẩn đoán hình ảnh nhi đề xuất theo hai tiêu chí: thường gặp, và phân biệt được trên phim ngực trẻ em. Việc gán nhãn thực hiện trên công cụ web VinDr Lab. Mỗi ảnh chỉ do \emph{một} bác sĩ đọc, không có thông tin lâm sàng. Công cụ có luật chặn các lỗi thao tác, ví dụ không cho vừa vẽ hộp vừa chọn ``No finding''.
-\end{enumerate}
+$\indent$ Các tác giả xây dựng bộ dữ liệu qua bốn bước \cite{pham2023pedicxr}. \textbf{Thu thập.} Hơn 10.000 phim ngực ở định dạng DICOM được lấy từ hệ thống lưu trữ và truyền ảnh (PACS) của bệnh viện. Hội đồng đạo đức của bệnh viện phê duyệt nghiên cứu và miễn yêu cầu xin đồng ý của bệnh nhân vì đây là nghiên cứu hồi cứu không ảnh hưởng tới điều trị. \textbf{Khử định danh.} Một script Python xoá mọi thẻ DICOM chứa thông tin cá nhân (tên, ngày sinh, mã bệnh nhân, ngày giờ chụp), chỉ giữ khoảng 25 thẻ cần cho việc đọc ảnh như giới, tuổi, kích thước ảnh, khoảng cách điểm ảnh, thông tin bit và cửa sổ hiển thị. Sau đó, người đọc kiểm tra điểm ảnh của từng ảnh; ảnh còn chữ chứa thông tin cá nhân mà thuật toán chưa xoá được bị loại. \textbf{Lọc.} Dữ liệu thô lẫn nhiều ảnh không hợp lệ: phim người lớn, phim bộ phận khác (bụng, cột sống), phim chất lượng thấp và phim nghiêng. Các tác giả huấn luyện một CNN nhẹ để lọc tự động, rồi một nhóm 10 người đọc kiểm tra lại từng ảnh để loại phần còn sót. \textbf{Gán nhãn.} Danh sách nhãn do một hội đồng bác sĩ chẩn đoán hình ảnh nhi đề xuất theo hai tiêu chí: thường gặp, và phân biệt được trên phim ngực trẻ em. Việc gán nhãn thực hiện trên công cụ web VinDr Lab. Mỗi ảnh chỉ do \emph{một} bác sĩ đọc, không có thông tin lâm sàng. Công cụ có luật chặn các lỗi thao tác, ví dụ không cho vừa vẽ hộp vừa chọn ``No finding''.
 
 Bài báo mô tả quy trình khá sơ lược và có một số chỗ tự mâu thuẫn. Phần tóm tắt nói dữ liệu lấy từ ``một bệnh viện nhi lớn'', phần tổng quan nói ``ba bệnh viện lớn'', còn phần phương pháp chỉ nêu Bệnh viện Sản Nhi Phú Thọ nhưng lại nhắc tới ``hai bệnh viện''. Kinh nghiệm của người gán nhãn được ghi là ít nhất 10 năm ở một chỗ và ít nhất 15 năm ở chỗ khác. Bài báo nói có ba bác sĩ tham gia gán nhãn, nhưng cột \texttt{rad\_ID} của tệp nhãn có sáu giá trị khác nhau (\texttt{R1}--\texttt{R6}), và bài báo không giải thích ý nghĩa của mã này. Ngoài ra, bài báo không báo cáo độ đồng thuận giữa các bác sĩ, vì mỗi ảnh chỉ có một người đọc.
 
@@ -277,6 +266,8 @@ $\indent$ Nhóm quét toàn bộ header của 9.125 tệp DICOM và hai cặp t�
 \textbf{Bệnh nhân.} Tuổi trung vị là 12 tháng, 37,9\% ảnh có tuổi thuộc trẻ dưới 1 tuổi, 22,3\% trẻ 1 tuổi, 27,5\% trẻ 2--4 tuổi và chỉ 1,5\% từ 10 tuổi trở lên (Hình~\ref{fig:vindr-overview}a). Tuổi được ghi theo ba đơn vị: 58,7\% ảnh ghi theo năm, 31,3\% theo tháng và 6,1\% theo ngày (558 ảnh, trong đó 542 ảnh ghi từ 0 đến 28 ngày). Tuổi ghi theo năm khi quy ra tháng chỉ nhận các giá trị 12, 24, 36, \ldots, nên phân bố theo tháng dồn vào các giá trị này, và trung vị 12 tháng cũng rơi đúng vào một trong số đó. Vì vậy, các thống kê tuổi theo tháng chỉ chính xác tới mức năm với phần lớn ảnh từ 1 tuổi trở lên. Có 86 ảnh ghi tuổi trên 120 tháng (cao nhất 51 tuổi), trái với mô tả ``trẻ dưới 10 tuổi'' của bài báo. Một vài số liệu nhóm đo được cũng lệch với bảng đặc điểm của bài báo: bài báo ghi kích thước trung vị $1.643 \times 1.349$ và tỉ lệ nam 57,63\% (huấn luyện) / 59,14\% (kiểm tra), trong khi nhóm đo được $1.689 \times 1.352$ và 59,3\% / 57,6\%, tức tỉ lệ nam của hai tập gần như bị đổi chỗ.
 
 \textbf{Hình học và mã hoá ảnh.} Ảnh có dạng đứng, tỉ lệ hàng/cột trung vị 1,24, kích thước dao động gấp năm lần giữa ảnh nhỏ nhất và lớn nhất (Hình~\ref{fig:vindr-overview}b). Header của tệp DICOM có hai trường cần cho đề tài: \texttt{PixelSpacing} là khoảng cách thật giữa hai điểm ảnh liền kề (mm), dùng để quy đổi số điểm ảnh ra kích thước thật, và \texttt{ViewPosition} là tư thế chụp (PA hoặc AP). Chỉ 3,7\% ảnh có \texttt{PixelSpacing} (0,139--0,168 mm), và không ảnh nào có \texttt{ViewPosition}. Vì vậy không thể quy đổi ảnh đích ra kích thước thật để căn hình học DRR, và không kiểm chứng được từ header rằng mọi phim là phim PA như bài báo mô tả. Về mã hoá, 96,7\% ảnh là MONOCHROME1 (giá trị lớn hiển thị tối), phần còn lại là MONOCHROME2. 98,6\% ảnh lưu 12 bit, số còn lại lưu 8, 10 hoặc 14 bit. Khoảng 26\% tệp được nén JPEG không mất dữ liệu, nên cần thư viện giải nén riêng (\texttt{pylibjpeg}).
+
+\textbf{Nhãn.} Hai tệp nhãn nhất quán với nhau: không ảnh nào vừa là ``No finding'' vừa có hộp, và mọi ảnh không bình thường đều có ít nhất một hộp. Có 64 ảnh có hộp nhưng không mang nhãn mức ảnh nào. Phân bố nhãn rất lệch (Hình~\ref{fig:vindr-labels}). Trong 36 lớp hộp, ba lớp liên quan tới đường thở và mô kẽ chiếm đa số: mờ mô kẽ quanh phế quản mạch máu (1.606 ảnh, 17,6\%), dày thành phế quản (678) và mờ dạng lưới nốt (599). Chỉ 19 lớp có từ 10 ảnh trở lên, 17 lớp còn lại có từ 1 đến 6 ảnh. Ở nhãn mức ảnh, ngoài ``No finding'' thì viêm phế quản (1.016 ảnh), viêm phế quản phổi (629), viêm tiểu phế quản (587) và viêm phổi (481) chiếm phần lớn. Phần lớn ảnh bất thường chỉ có một chẩn đoán: 2.747 ảnh có một chẩn đoán và 257 ảnh có hai. Tỉ lệ từng lớp ở tập huấn luyện và tập kiểm tra gần như trùng nhau.
 
 \begin{table}[H]
 	\centering
@@ -321,16 +312,14 @@ $\indent$ Nhóm quét toàn bộ header của 9.125 tệp DICOM và hai cặp t�
 	\vspace{2pt}\parbox{0.95\textwidth}{\scriptsize Tuổi ghi theo năm được quy ra tháng (1 năm = 12 tháng); tuổi ghi 0 được coi là thiếu. 46 ảnh huấn luyện và 16 ảnh kiểm tra ghi giới là ``O'' (khác). ``Ảnh có hộp'' không tính dòng ``No finding'' trong tệp hộp.}
 \end{table}
 
+\textbf{Mã người đọc.} Mỗi ảnh có một mã người đọc (\texttt{rad\_ID}) trong tệp nhãn. Số ảnh theo mã rất khác nhau, từ 834 (\texttt{R1}) đến 2.359 ảnh (\texttt{R3}), và mã nào cũng có ảnh ở cả hai tập. Tỉ lệ ảnh ``No finding'' cũng khác nhau nhiều giữa các mã: 24--32\% với \texttt{R1} và \texttt{R2} nhưng 89--92\% với \texttt{R6} (Hình~\ref{fig:vindr-overview}c). Tỉ lệ ảnh mang nhãn viêm phổi hoặc viêm phế quản phổi ở tập huấn luyện dao động từ 4,6\% (\texttt{R6}) đến 31,9\% (\texttt{R1}). Ở tập huấn luyện, tuổi trung vị của ảnh ở mọi mã đều là 12 tháng. 
+
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{\figdir/vindr_overview.pdf}
 	\caption[Phân bố tuổi, kích thước ảnh và tỉ lệ phim bình thường theo mã người đọc của VinDr-PCXR]{VinDr-PCXR: (a) phân bố tuổi theo nhóm 6 tháng (ảnh có tuổi, tuổi trên 10 năm dồn vào cột cuối); (b) số hàng và số cột của từng ảnh, đường đứt nét là ảnh vuông; (c) tỉ lệ ảnh ``No finding'' theo mã người đọc (\texttt{rad\_ID}), số trên cột là tổng số ảnh của mã đó}
 	\label{fig:vindr-overview}
 \end{figure}
-
-\textbf{Nhãn.} Hai tệp nhãn nhất quán với nhau: không ảnh nào vừa là ``No finding'' vừa có hộp, và mọi ảnh không bình thường đều có ít nhất một hộp. Có 64 ảnh có hộp nhưng không mang nhãn mức ảnh nào. Phân bố nhãn rất lệch (Hình~\ref{fig:vindr-labels}). Trong 36 lớp hộp, ba lớp liên quan tới đường thở và mô kẽ chiếm đa số: mờ mô kẽ quanh phế quản mạch máu (1.606 ảnh, 17,6\%), dày thành phế quản (678) và mờ dạng lưới nốt (599). Chỉ 19 lớp có từ 10 ảnh trở lên, 17 lớp còn lại có từ 1 đến 6 ảnh. Ở nhãn mức ảnh, ngoài ``No finding'' thì viêm phế quản (1.016 ảnh), viêm phế quản phổi (629), viêm tiểu phế quản (587) và viêm phổi (481) chiếm phần lớn. Phần lớn ảnh bất thường chỉ có một chẩn đoán: 2.747 ảnh có một chẩn đoán và 257 ảnh có hai. Tỉ lệ từng lớp ở tập huấn luyện và tập kiểm tra gần như trùng nhau.
-
-\textbf{Mã người đọc.} Mỗi ảnh có một mã người đọc (\texttt{rad\_ID}) trong tệp nhãn. Số ảnh theo mã rất khác nhau, từ 834 (\texttt{R1}) đến 2.359 ảnh (\texttt{R3}), và mã nào cũng có ảnh ở cả hai tập. Tỉ lệ ảnh ``No finding'' cũng khác nhau nhiều giữa các mã: 24--32\% với \texttt{R1} và \texttt{R2} nhưng 89--92\% với \texttt{R6} (Hình~\ref{fig:vindr-overview}c). Tỉ lệ ảnh mang nhãn viêm phổi hoặc viêm phế quản phổi ở tập huấn luyện dao động từ 4,6\% (\texttt{R6}) đến 31,9\% (\texttt{R1}). Tuổi trung vị của ảnh ở mọi mã đều khoảng 12 tháng. Bài báo không cho biết mã này ứng với ai (bài báo nói có ba bác sĩ, trong khi có sáu mã) và cũng không cho biết ảnh được phân cho người đọc theo cách nào, nên nhóm chỉ ghi nhận chênh lệch này mà không kết luận nguyên nhân. Bài báo cũng xác nhận mỗi ảnh chỉ có một người đọc, nên bộ dữ liệu không có số đo đồng thuận giữa người đọc.
 
 \begin{figure}[H]
 	\centering
@@ -349,7 +338,7 @@ $\indent$ Đông đặc có 211 ảnh với 236 hộp, nhiều nhất trong các
 	\label{fig:vindr-cons}
 \end{figure}
 
-\textbf{Vị trí và kích thước.} 63,1\% hộp đông đặc nằm ở phổi phải, và tâm hộp tập trung ở khoảng giữa chiều cao ảnh (trung vị 0,42), chỉ 22,9\% nằm ở nửa dưới ảnh (Hình~\ref{fig:vindr-cons}a). Hộp đông đặc nhỏ: trung vị 1,5\% (p25--p75: 0,7--2,5\%) diện tích ảnh, tương đương một vùng khoảng $185 \times 185$ điểm ảnh trên ảnh gốc, hay $27 \times 27$ điểm ảnh khi thu ảnh về $224 \times 224$. Ngược lại, hộp tim to chiếm trung vị 11,7\% diện tích ảnh (Hình~\ref{fig:vindr-cons}b). Hộp tràn dịch màng phổi cũng nhỏ (trung vị 1,0\%), khác hẳn tràn dịch trên CT nguồn, nơi tràn dịch là dấu hiệu có mặt nạ lớn nhất (mục~\ref{sec:dulieu-rex}).
+\textbf{Vị trí và kích thước.} 63,1\% hộp đông đặc nằm ở phổi phải, và tâm hộp tập trung ở khoảng giữa chiều cao ảnh (trung vị 0,42), chỉ 22,9\% nằm ở nửa dưới ảnh (Hình~\ref{fig:vindr-cons}a). Hộp đông đặc nhỏ: trung vị 1,5\% (p25--p75: 0,7--2,5\%) diện tích ảnh, tương đương một vùng khoảng $185 \times 185$ điểm ảnh trên ảnh gốc, hay khoảng $28 \times 28$ điểm ảnh trên ảnh $256 \times 256$ mà mô hình nhận. Ngược lại, hộp tim to chiếm trung vị 11,7\% diện tích ảnh (Hình~\ref{fig:vindr-cons}b). Hộp tràn dịch màng phổi cũng nhỏ (trung vị 1,0\%), khác hẳn tràn dịch trên CT nguồn, nơi tràn dịch là dấu hiệu có mặt nạ lớn nhất (mục~\ref{sec:dulieu-rex}).
 
 \textbf{Quan hệ với nhãn mức ảnh.} 66,8\% ảnh có hộp đông đặc mang nhãn viêm phổi và 37,0\% mang nhãn viêm phế quản phổi. 44\% (93 ảnh) chỉ có hộp đông đặc, phần còn lại thường đi kèm mờ mô kẽ quanh phế quản mạch máu (27,0\%) hoặc mờ dạng lưới nốt (19,4\%). Chiều ngược lại thì yếu hơn nhiều: chỉ 29,3\% ảnh viêm phổi và 12,4\% ảnh viêm phế quản phổi có hộp đông đặc, còn ảnh viêm phế quản không có ca nào. Như vậy, nhãn chẩn đoán ``viêm phổi'' không thay được cho dấu hiệu đông đặc, và điều này phù hợp với cách nhóm định nghĩa ca dương bằng hộp chứ không bằng nhãn mức ảnh.
 
@@ -361,8 +350,8 @@ $\indent$ Đông đặc có 211 ảnh với 236 hộp, nhiều nhất trong các
 \begin{enumerate}
 	\item \textbf{Đích chủ yếu là trẻ dưới 2 tuổi.} 60,2\% ảnh có tuổi thuộc trẻ dưới 2 tuổi, trong khi mọi CT nguồn là người lớn. Khoảng cách tuổi giữa nguồn và đích vì vậy không chỉ là người lớn so với trẻ em nói chung, mà là người lớn so với trẻ dưới 2 tuổi.
 	\item \textbf{Không căn được hình học theo ảnh đích.} Gần như không ảnh nào có kích thước vật lý của điểm ảnh hay tư thế chụp, nên DRR không thể được sinh khớp hình học với từng phim đích.
-	\item \textbf{Số ca dương ít.} Chỉ đông đặc vượt ngưỡng 30 ca dương (211 ảnh khi gộp hai tập). Tập kiểm tra chính thức chỉ có 35 ảnh đông đặc, cho khoảng tin cậy AUROC rộng khoảng $\pm$0,10. Đây là lý do nhóm chuyển sang đánh giá cross-fit trên tập gộp (mục~\ref{sec:pp-protocol}).
-	\item \textbf{Có yếu tố ngoài tổn thương tương quan mạnh với nhãn.} Trong tập cross-fit (6.461 ảnh, 211 ảnh dương đông đặc), 77 ảnh MONOCHROME2 có tỉ lệ dương 28,6\% so với 3,0\% ở ảnh MONOCHROME1, và ảnh thiếu tuổi có tỉ lệ dương 7,3\% so với 3,1\%. Tuổi cũng tương quan với nhãn như đã thấy ở trên. 
+	\item \textbf{Số ca dương ít.} Chỉ đông đặc vượt ngưỡng 30 ca dương (211 ảnh khi gộp hai tập). Tập kiểm tra chính thức chỉ có 35 ảnh đông đặc, cho khoảng tin cậy AUROC rộng khoảng $\pm$0,10 \cite{hanley1982auc}. Đây là lý do nhóm chuyển sang đánh giá cross-fit trên tập gộp (mục~\ref{sec:pp-protocol}).
+	\item \textbf{Có yếu tố ngoài tổn thương tương quan mạnh với nhãn.} Trong tập cross-fit (6.461 ảnh), phần được chấm với đông đặc gồm 211 ảnh dương và 6.050 ảnh ``No finding''. Trong phần này, 74 ảnh MONOCHROME2 có tỉ lệ dương 29,7\% so với 3,1\% ở ảnh MONOCHROME1, và ảnh thiếu tuổi có tỉ lệ dương 7,8\% so với 3,2\%. Tuổi cũng tương quan với nhãn như đã thấy ở trên. 
 \end{enumerate}
 
 \subsection{NIH ChestX-ray14, tập dưới 18 tuổi}
@@ -373,17 +362,10 @@ $\indent$ NIH ChestX-ray14 \cite{wang2017chestxray8} là bộ phim X-quang ngự
 
 Mỗi ảnh có một hoặc nhiều trong 14 nhãn bệnh, hoặc nhãn ``No Finding''. Nhãn chỉ ở mức ảnh và được rút tự động từ báo cáo chẩn đoán hình ảnh, không do bác sĩ đọc lại ảnh. Ảnh được phát hành ở dạng PNG $1024 \times 1024$, kèm tệp \texttt{Data\_Entry\_2017.csv} (mỗi dòng một ảnh: tên ảnh, nhãn, số thứ tự lần chụp của bệnh nhân, mã bệnh nhân, tuổi, giới, tư thế PA/AP, kích thước và khoảng cách điểm ảnh của ảnh gốc) và tệp hộp giới hạn \texttt{BBox\_List\_2017.csv}. Các tác giả cũng công bố cách chia tập huấn luyện, kiểm định và kiểm tra theo bệnh nhân với tỉ lệ khoảng 70/10/20.
 
-
 \subsubsection{Quy trình xây dựng}
-$\indent$ Bài báo gốc mô tả quy trình như sau \cite{wang2017chestxray8}:
-\begin{enumerate}
-	\item \textbf{Chọn từ khoá và lấy dữ liệu.} Dựa trên ý kiến của bác sĩ chẩn đoán hình ảnh, các tác giả chọn 8 bệnh lồng ngực thường gặp, rồi tìm trong hệ thống PACS của bệnh viện để lấy các báo cáo có liên quan cùng ảnh đi kèm.
-	\item \textbf{Rút nhãn từ báo cáo.} Hai công cụ xử lý ngôn ngữ y khoa là DNorm và MetaMap được dùng để phát hiện khái niệm bệnh. Kết quả của hai công cụ được gộp lại để tăng độ nhạy. Chỉ phần mô tả (findings) và kết luận (impression) được xét; báo cáo không có hai phần này thì xét toàn văn. Các tác giả viết thêm luật trên cây phụ thuộc cú pháp của câu để loại các khái niệm bị phủ định (ví dụ ``không có tràn khí'') và các khái niệm không chắc chắn (ví dụ ``gợi ý bệnh phổi tắc nghẽn'').
-	\item \textbf{Gán nhãn bình thường.} Một báo cáo được gán ``No Finding'' khi không phát hiện được bệnh nào, kể cả các bệnh ngoài danh sách nhãn, hoặc khi báo cáo chứa khái niệm ``bình thường''.
-	\item \textbf{Đánh giá bước rút nhãn.} Vì không có nhãn chuẩn cho bộ dữ liệu, các tác giả đánh giá bộ rút nhãn trên các báo cáo của bộ OpenI đã được người gán nhãn, và với ChestX-ray14 thì trên thêm 900 báo cáo được hai người gán nhãn độc lập rồi thống nhất. Các con số precision và recall công bố đo mức khớp giữa nhãn máy rút và nội dung báo cáo, không đo việc nhãn có đúng với ảnh hay không.
-	\item \textbf{Xử lý ảnh.} Ảnh được lấy từ tệp DICOM, chuẩn hoá cường độ theo cửa sổ hiển thị mặc định trong header, rồi thu về $1024 \times 1024$. Bài báo ghi ảnh X-quang thường có kích thước khoảng $3000 \times 2000$ điểm ảnh. Theo Oakden-Rayner \cite{oakdenrayner2020exploring}, ảnh DICOM gốc có khoảng 3.000--4.000 mức xám, còn ảnh PNG phát hành chỉ còn 255 mức xám. Bài báo không mô tả cách ảnh gốc không vuông được đưa về kích thước vuông.
-	\item \textbf{Hộp giới hạn.} Với 8 bệnh ban đầu, các tác giả chọn 200 trường hợp cho mỗi bệnh và một bác sĩ chẩn đoán hình ảnh vẽ hộp cho đúng bệnh đó. Bài báo ghi 1.600 hộp trên 983 ảnh, nhưng tệp \texttt{BBox\_List\_2017.csv} phát hành chỉ có 984 hộp trên 880 ảnh. Sáu nhãn thêm sau, trong đó có đông đặc, không có hộp. Ảnh đông đặc vì vậy chỉ có nhãn mức ảnh, đủ để kiểm tra mô hình có phát hiện đúng ảnh có bệnh hay không, nhưng không kiểm tra được mô hình có chỉ đúng vị trí tổn thương hay không.
-\end{enumerate}
+$\indent$ Bài báo gốc mô tả quy trình gồm sáu bước \cite{wang2017chestxray8}. \textbf{Chọn từ khoá và lấy dữ liệu.} Dựa trên ý kiến của bác sĩ chẩn đoán hình ảnh, các tác giả chọn 8 bệnh lồng ngực thường gặp, rồi tìm trong hệ thống PACS của bệnh viện để lấy các báo cáo có liên quan cùng ảnh đi kèm. \textbf{Rút nhãn từ báo cáo.} Hai công cụ xử lý ngôn ngữ y khoa là DNorm và MetaMap được dùng để phát hiện khái niệm bệnh. Kết quả của hai công cụ được gộp lại để tăng độ nhạy. Chỉ phần mô tả (findings) và kết luận (impression) được xét; báo cáo không có hai phần này thì xét toàn văn. Các tác giả viết thêm luật trên cây phụ thuộc cú pháp của câu để loại các khái niệm bị phủ định (ví dụ ``không có tràn khí'') và các khái niệm không chắc chắn (ví dụ ``gợi ý bệnh phổi tắc nghẽn''). \textbf{Gán nhãn bình thường.} Một báo cáo được gán ``No Finding'' khi không phát hiện được bệnh nào, kể cả các bệnh ngoài danh sách nhãn, hoặc khi báo cáo chứa khái niệm ``bình thường''. \textbf{Đánh giá bước rút nhãn.} Vì không có nhãn chuẩn cho bộ dữ liệu, các tác giả đánh giá bộ rút nhãn trên các báo cáo của bộ OpenI đã được người gán nhãn, và với ChestX-ray14 thì trên thêm 900 báo cáo được hai người gán nhãn độc lập rồi thống nhất. Các con số precision và recall công bố đo mức khớp giữa nhãn máy rút và nội dung báo cáo, không đo việc nhãn có đúng với ảnh hay không.
+
+\textbf{Xử lý ảnh.} Ảnh được lấy từ tệp DICOM, chuẩn hoá cường độ theo cửa sổ hiển thị mặc định trong header, rồi thu về $1024 \times 1024$. Bài báo ghi ảnh X-quang thường có kích thước khoảng $3000 \times 2000$ điểm ảnh. Theo Oakden-Rayner \cite{oakdenrayner2020exploring}, ảnh DICOM gốc có khoảng 3.000--4.000 mức xám, còn ảnh PNG phát hành chỉ còn 255 mức xám. Bài báo không mô tả cách ảnh gốc không vuông được đưa về kích thước vuông. \textbf{Hộp giới hạn.} Với 8 bệnh ban đầu, các tác giả chọn 200 trường hợp cho mỗi bệnh và một bác sĩ chẩn đoán hình ảnh vẽ hộp cho đúng bệnh đó. Bài báo ghi 1.600 hộp trên 983 ảnh, nhưng tệp \texttt{BBox\_List\_2017.csv} phát hành chỉ có 984 hộp trên 880 ảnh. Sáu nhãn thêm sau, trong đó có đông đặc, không có hộp. Ảnh đông đặc vì vậy chỉ có nhãn mức ảnh, đủ để kiểm tra mô hình có phát hiện đúng ảnh có bệnh hay không, nhưng không kiểm tra được mô hình có chỉ đúng vị trí tổn thương hay không.
 
 Số lượng nhãn trong tệp metadata lệch nhẹ so với bảng thống kê của bài báo: tệp có 60.361 ảnh ``No Finding'', 13.317 ảnh tràn dịch và 5.302 ảnh tràn khí, còn bài báo ghi lần lượt 60.412, 13.307 và 5.298. Trong mục này, mọi số liệu do nhóm đếm đều lấy từ tệp metadata.
 
@@ -445,8 +427,8 @@ $\indent$ Nhóm quy ước: ảnh dương là ảnh có nhãn của dấu hiệu
 Ba dấu hiệu đều vượt ngưỡng 30 ca dương về số ảnh, nhưng số bệnh nhân khác nhau nhiều: tràn dịch có 139 bệnh nhân, đông đặc 115, còn tràn khí chỉ 55 bệnh nhân cho 314 ảnh (một bệnh nhân có tới 61 ảnh tràn khí). Các đặc điểm cần lưu ý:
 \begin{itemize}
 	\item \textbf{Nhiều ảnh mỗi bệnh nhân và nhiều nhãn đi kèm.} Một bệnh nhân tràn dịch có trung vị 2 ảnh (nhiều nhất 26). Chỉ 24,9\% ảnh tràn dịch và 37,4\% ảnh đông đặc mang đúng một nhãn đó, phần còn lại đi kèm thâm nhiễm, xẹp phổi hoặc lẫn nhau. Vì vậy khoảng tin cậy được tính bằng bootstrap theo bệnh nhân, và tập được chia 5 fold theo bệnh nhân (seed 0, không chia lại sau khi xem kết quả). Số bệnh nhân dương mỗi fold là 29/29/29/27/25 (tràn dịch) và 22/22/25/25/21 (đông đặc).
-	\item \textbf{Tư thế tương quan với nhãn.} Như đã nêu ở trên, tỉ lệ AP ở ảnh đông đặc và tràn dịch cao hơn hẳn ảnh ``No Finding''. Chỉ từ tuổi, giới và tư thế, một mô hình đơn giản đã đạt AUROC 0,672 với đông đặc và 0,659 với tràn dịch (Hình~\ref{fig:nih}b).
-	\item \textbf{Nhãn máy và vật thể ngoài cơ thể.} Nhãn được rút tự động từ báo cáo và có PPV thấp hơn công bố như đã nêu ở trên \cite{oakdenrayner2020exploring}. Với tràn khí, phần lớn ảnh dương có ống dẫn lưu ngực, nên một mô hình có thể học ống thay vì học tràn khí. Trong 6 ảnh mẫu nhóm đã xem có điện cực, dây và chữ đánh dấu bên, những thứ DRR không có. Nhóm chưa đo ảnh hưởng của các vật thể này.
+	\item \textbf{Tư thế tương quan với nhãn.} Chỉ từ tuổi, giới và tư thế, một mô hình đơn giản đã đạt AUROC 0,672 với đông đặc và 0,659 với tràn dịch (Hình~\ref{fig:nih}b).
+	\item \textbf{Nhãn máy và vật thể ngoài cơ thể.} Nhãn được rút tự động từ báo cáo và có PPV thấp hơn công bố như đã nêu ở trên \cite{oakdenrayner2020exploring}. Với tràn khí, phần lớn ảnh dương có ống dẫn lưu ngực, nên một mô hình có thể học ống thay vì học tràn khí. Nhóm xem 6 ảnh mẫu, mỗi ảnh đại diện một nhóm (tràn khí PA, tràn khí AP, tràn dịch, đông đặc, âm PA, âm AP). Hai ảnh có điện cực và dây, đều là ảnh tràn khí, và năm ảnh có chữ đánh dấu bên. DRR không có các vật thể này, và nhóm chưa đo ảnh hưởng của chúng.
 \end{itemize}
 
 \begin{table}[H]
@@ -516,6 +498,13 @@ $\indent$ Mục~\ref{sec:lt-da-shift} đã phân loại các khác biệt giữa
 
 \textbf{Cường độ ảnh.} Sau cùng một quy trình tiền xử lý (cắt phân vị 1--99\%, đưa về $[0,1]$, $256\times256$), DRR có nhiều điểm ảnh bằng 0 hơn hẳn (nền không khí ngoài cơ thể) và phân phối cường độ vùng giữa khác hai đích (Hình~\ref{fig:intensity-gap}, Bảng~\ref{tab:intensity}). Đây là dạng khác biệt mà khớp histogram và FDA nhắm tới. Tuy nhiên, hai đích cũng khác nhau rõ rệt (NIH sáng hơn và biến thiên giữa ảnh gấp đôi VinDr-PCXR), nên không thể coi miền đích có một phong cách ảnh duy nhất.
 
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{\figdir/intensity_gap.pdf}
+	\caption[Phân phối cường độ điểm ảnh của DRR và hai miền đích]{Phân phối cường độ điểm ảnh sau tiền xử lý của DRR và hai miền đích (trục tung bị cắt ở 4 vì cột 0 của DRR rất cao do nền không khí)}
+	\label{fig:intensity-gap}
+\end{figure}
+
 \begin{table}[H]
 	\centering
 	\caption{Thống kê cường độ sau tiền xử lý (mẫu ngẫu nhiên 300 ảnh mỗi miền, seed 0)}
@@ -534,24 +523,4 @@ $\indent$ Mục~\ref{sec:lt-da-shift} đã phân loại các khác biệt giữa
 	\vspace{2pt}\parbox{0.92\textwidth}{\scriptsize Độ sáng TB $\pm$ SD: trung bình và độ lệch chuẩn \emph{giữa các ảnh} của độ sáng trung bình mỗi ảnh. Độ tương phản: độ lệch chuẩn cường độ \emph{trong} ảnh, lấy trung bình trên các ảnh.}
 \end{table}
 
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.8\textwidth]{\figdir/intensity_gap.pdf}
-	\caption[Phân phối cường độ điểm ảnh của DRR và hai miền đích]{Phân phối cường độ điểm ảnh sau tiền xử lý của DRR và hai miền đích (trục tung bị cắt ở 4 vì cột 0 của DRR rất cao do nền không khí)}
-	\label{fig:intensity-gap}
-\end{figure}
-
 \textbf{Kích thước và độ tương phản của tổn thương.} Trên DRR thường sinh với tư thế chính diện, vùng có tia đi qua tổn thương ($\pi^2 > 0$) chiếm trung vị 0,9\% diện tích ảnh (p25--p75: 0,4--2,0\%) với đông đặc và 2,9\% (1,0--5,9\%) với tràn dịch. Nếu chỉ tính điểm ảnh mà tổn thương chiếm trên 5\% độ dài tia, các con số giảm còn 0,2\% và 0,3\%, và 195/522 CT đông đặc có vùng này dưới 0,1\% ảnh. Nói cách khác, ở nhiều CT dương, tổn thương chỉ đóng góp một phần nhỏ của tích phân dọc tia và có thể gần như không thấy trên DRR. Đây là một nguồn nhiễu nhãn ở phía nguồn, khác với hộp đông đặc trên VinDr-PCXR vốn được vẽ vì bác sĩ \emph{nhìn thấy} tổn thương (trung vị 1,5\% diện tích). Đây là cơ sở cho luật nhãn chiếu tối thiểu ở mục~\ref{sec:pp-drr} và cho các biến thể lọc nhãn ở giai đoạn sau.
-
-
-\subsection{Giấy phép và đạo đức dữ liệu}
-\label{sec:dulieu-license}
-$\indent$ CT-RATE và ReX phát hành theo giấy phép CC BY-NC-SA 4.0 và yêu cầu chấp nhận điều khoản trên Hugging Face. CT-RATE ghi rõ không được phân phối lại bộ dữ liệu hay bất kỳ phần nào. VinDr-PCXR thuộc diện \emph{PhysioNet Restricted Health Data}: mỗi người dùng phải tự đăng ký và ký thoả thuận sử dụng dữ liệu (DUA). NIH ChestX-ray14 được công bố công khai kèm yêu cầu trích dẫn. Từ các điều khoản này, nhóm áp dụng các quy tắc sau:
-\begin{itemize}
-	\item Không đưa ảnh, khối ảnh CT, mặt nạ, báo cáo, nhãn hay tệp chia fold lên kho mã. Kho mã chỉ chứa mã nguồn, cấu hình và số liệu tổng hợp.
-	\item Báo cáo này không chứa ảnh của bệnh nhân thật. Các hình minh hoạ được dựng từ dữ liệu tổng hợp hoặc là biểu đồ số liệu tổng hợp.
-	\item Bộ đệm DRR phái sinh chỉ được chia sẻ trong nhóm qua kho riêng tư, cho thành viên đã tự chấp nhận điều khoản của CT-RATE.
-	\item Dữ liệu VinDr-PCXR chỉ được đưa lên hạ tầng tính toán đám mây (vùng lưu trữ riêng tư trên Modal) bởi thành viên đã ký DUA, phục vụ đúng các thí nghiệm đã đặc tả, và được xoá sau khi thí nghiệm kết thúc.
-	\item Một sổ đăng ký truy cập ghi lại ai đã được cấp quyền với bộ dữ liệu nào, dữ liệu đang nằm ở đâu và ngày xoá.
-\end{itemize}
-Về đạo đức, hướng tiếp cận của đề tài không đòi hỏi chụp thêm CT hay X-quang cho bất kỳ bệnh nhân nào: mọi dữ liệu là dữ liệu hồi cứu đã khử định danh và được công bố cho nghiên cứu. Khi chuyển sang dữ liệu của Bệnh viện Nhi đồng 2 ở giai đoạn sau, nhóm sẽ cần phê duyệt của hội đồng đạo đức của bệnh viện trước khi tiếp cận dữ liệu.
