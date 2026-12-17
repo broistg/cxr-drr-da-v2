@@ -15,14 +15,14 @@ CPU / RAM & -- & 64 CPU, 515.620 MiB RAM \\
 Hệ điều hành & Windows & Linux 6.8 (driver 535) \\
 Phần mềm & Python 3.12, PyTorch (CUDA), DiffDRR & PyTorch cu126, DiffDRR \\
 Đĩa trống (19/11/2026) & -- & 937,6 GiB \\
-Vai trò & phát triển, thử nghiệm sơ bộ & sinh DRR theo lô, huấn luyện \\
+Vai trò & phát triển, chạy thử đường ống & sinh DRR theo lô, huấn luyện \\
 \bottomrule
 \end{tabularx}
 \end{table}
-Các lần chạy R1 và K1--K3 dùng \todo{GPU và máy; ghi rõ nếu dùng Modal}. VinDr-PCXR chỉ được xử lý trên máy của người đã ký thoả thuận sử dụng dữ liệu (hoặc trên Volume Modal đã xoá sau khi dùng và ghi trong sổ truy cập), không đưa lên nền tảng đám mây công cộng.
+Ngoài hai máy trên, theo cấu hình và sổ tay vận hành của kho mã, M1b, R1 và K1 được thiết lập chạy trên Modal (GPU L4), K2--K3 chạy trên máy cục bộ hoặc Modal; M7 và M8 chạy độ chính xác FP32 trên một máy cá nhân RTX 3050 4 GB; M5A chạy trên Kaggle (2 $\times$ T4). Theo quy định sử dụng dữ liệu của nhóm, VinDr-PCXR chỉ được xử lý trên máy hoặc Volume Modal của người đã ký thoả thuận, không đưa lên Kaggle hay Colab, và Volume chứa ảnh phải được xoá sau thí nghiệm.
 
 \subsection{Kết quả chuẩn hoá CT}
-$\indent$ Bảng~\ref{tab:ct-fix} tóm tắt các thông số của hai ca kiểm tra trước và sau khi chuẩn hoá. Sau khi ghi lại, mặt nạ ReX của ca dương nằm đúng trong phế trường ở cả ba mặt cắt và không khí ngoài cơ thể về khoảng $-1000$ HU. Hướng giải phẫu mới được xác định bằng mắt trên hai ca, nên QC có hệ thống trên ít nhất 20 ca DRR (hướng tim, vòm hoành, khớp nhãn chiếu) là điều kiện trước khi chạy thí nghiệm chính.
+$\indent$ Bảng~\ref{tab:ct-fix} tóm tắt các thông số của hai ca kiểm tra trước và sau khi chuẩn hoá. Sau khi ghi lại, mặt nạ ReX của ca dương nằm đúng trong phế trường ở cả ba mặt cắt và không khí ngoài cơ thể về khoảng $-1000$ HU. Hướng giải phẫu mới được xác định bằng mắt trên hai ca, nên nhóm đăng ký kiểm tra bằng mắt ít nhất 20 ca DRR (hướng tim, vòm hoành, khớp nhãn chiếu). Đến cuối giai đoạn 1, việc kiểm mới thực hiện trên các bảng ảnh nhỏ (12 ca dương và 12 ca âm, hoặc 12 cặp ảnh--mặt nạ) và không thấy lỗi lật hướng; điều kiện 20 ca và xác nhận của bác sĩ còn để mở.
 
 \begin{table}[H]
 \centering
@@ -155,7 +155,7 @@ VinDr-PCXR & Đông đặc & 211 ảnh & 0,647 [\textbf{0,688}] & Ngưỡng đ�
 VinDr-PCXR & Tràn dịch & 17 ảnh & -- & Chưa đủ mẫu ($<30$ ảnh dương) \\
 NIH nhi & Tràn dịch & 139 bn & 0,659 [\textbf{0,697}] & Ngưỡng đặt trước T3 \\
 NIH nhi (trọng số) & Tràn dịch & 139 bn & 0,514 [\textbf{0,547}] & Đối chiếu hậu nghiệm cùng thang đo \\
-NIH nhi & Đông đặc & $\geq 48$ bn PA & 0,672 [\textbf{0,708}] & Đối chiếu xác nhận T1 (48 bn PA) \\
+NIH nhi & Đông đặc & 115 bn (48 bn PA) & 0,672 [\textbf{0,708}] & Đối chiếu xác nhận T1 (48 bn PA) \\
 \bottomrule
 \end{tabularx}
 
@@ -383,7 +383,7 @@ Bốn xu hướng nổi bật của Chặng 3 (Bảng~\ref{tab:k1-delta}--\ref{t
 \end{itemize}
 
 \paragraph{Trạng thái mảng thích nghi miền:}
-theo quy tắc cổng đặt trước ở Chương 6, các nhánh thích nghi miền không nhãn trên VinDr-PCXR chỉ được mở khi M1 vượt ngưỡng B0 (0,688) và đối chứng xáo nhãn. Do 52 lượt M1 và M1b ở mọi biến thể nguồn đều có AUROC trung bình dưới 0,688, các thí nghiệm thích nghi miền (M2 FDA, M4 AdaBN, M5 LMMD) chưa được mở trong giai đoạn 1 và được chuyển sang giai đoạn đồ án tốt nghiệp.
+theo quy tắc cổng đặt trước ở Chương 6, các nhánh thích nghi miền không nhãn trên VinDr-PCXR chỉ được mở khi M1 vượt ngưỡng B0 (0,688) và đối chứng xáo nhãn. Do 52 lượt M1 và M1b ở mọi biến thể nguồn đều có AUROC trung bình dưới 0,688, các thí nghiệm thích nghi miền (M2 FDA, M4 AdaBN, M5 LMMD) chưa được mở trong giai đoạn 1 và được chuyển sang giai đoạn đồ án tốt nghiệp. Riêng phép kiểm bổ sung M5A (LMMD từ DRR người lớn sang X-quang người lớn của NIH) đã chạy và cho kết quả không kết luận ($\Delta = +0{,}003$ [$-0{,}024$; $+0{,}031$]).
 
 \FloatBarrier
 \subsection{Phân tích tính khả thi và thảo luận}
@@ -407,7 +407,7 @@ $\indent$ \textbf{Độ tin cậy của nhãn.} Ở nguồn CT, nhóm mã ReX \t
 
 \textbf{Giới hạn suy luận thống kê.} Các KTC 95\% bootstrap theo ảnh hoặc bệnh nhân chưa gồm biến động giữa lượt huấn luyện (chẳng hạn SD 0,059 ở T1 toàn bộ, 0,067 ở chỉ số chính T3, 0,030 ở R1, 0,019 ở K3c). M7 mới ghi nhận số liệu độc lập (chưa có đối chứng xáo nhãn riêng và chưa tính KTC ghép cặp với M1/B0); M8 chưa tính các hiệu ghép cặp \texttt{R-P}, \texttt{R-L}, \texttt{R-B0}, \texttt{R-S}; K2 là kiểm định một chiều theo biên thực nghiệm 0,03; K3b dùng chung một checkpoint \texttt{Null-R1} seed 0 nên SD giữa ô thấp hơn thực tế; trong K3a2 ba seed cùng fold dùng chung bộ $K$ nhãn; và phép kiểm X1 chưa được lặp lại trên mô hình sau tinh chỉnh \texttt{P-K}.
 
-\textbf{Phạm vi chưa thực hiện ở giai đoạn 1.} Đối chứng nhánh âm NEG, B0 cho toàn bộ dấu hiệu còn lại và các nhánh thích nghi miền không nhãn (M2, M4, M5) chưa được triển khai; đồng thời kết quả K1 đến K3 mới áp dụng cho đông đặc trên VinDr-PCXR ở mức $K = 20$.
+\textbf{Phạm vi chưa thực hiện ở giai đoạn 1.} Đối chứng nhánh âm NEG, B0 cho toàn bộ dấu hiệu còn lại và các nhánh thích nghi miền không nhãn (M2, M4, M5) chưa được triển khai trên đích nhi; kiểm tra hình ảnh DRR chưa đủ 20 ca và chưa có bác sĩ xác nhận; đồng thời kết quả K1 đến K3 mới áp dụng cho đông đặc trên VinDr-PCXR ở mức $K = 20$.
 
 \subsubsection{Định hướng phát triển cho giai đoạn đồ án tốt nghiệp}
 $\indent$ Từ các kết luận và giới hạn trên, nhóm đề xuất bốn định hướng tiếp theo cho giai đoạn đồ án tốt nghiệp:

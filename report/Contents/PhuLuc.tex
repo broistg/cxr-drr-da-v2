@@ -28,7 +28,6 @@ $\indent$ Bảng~\ref{tab:sign-config} trình bày các trường của tệp \t
 \texttt{status} & Đã áp dụng trong giai đoạn 1 \\
 \bottomrule
 \end{tabularx}
-\parbox{\textwidth}{\footnotesize M7 (độc lập, không học nhãn): AUROC từng fold 0–4 trên D59 là 0,767; 0,680; 0,747; 0,718; 0,735; AP (precision) gộp 0,168 [0,122; 0,218] (từng fold: 0,167; 0,192; 0,171; 0,178; 0,177).}
 \end{table}
 
 \FloatBarrier
@@ -67,7 +66,6 @@ D75 & M7 độc lập trên D59 đạt AUROC 0,729 [0,691; 0,766], AP 0,168; M8 
 
 \smallskip
 \parbox{\textwidth}{\footnotesize Dữ liệu cho các phép kiểm ghép cặp trực tiếp giữa M7 với M1/B0 và giữa M8 với các nhánh đối chứng K1 theo \texttt{labeled\_ids} được chuyển tiếp sang hoàn tất trên tập dự đoán chung.}
-\parbox{\textwidth}{\footnotesize M7 (độc lập, không học nhãn): AUROC từng fold 0–4 trên D59 là 0,767; 0,680; 0,747; 0,718; 0,735; AP (precision) gộp 0,168 [0,122; 0,218] (từng fold: 0,167; 0,192; 0,171; 0,178; 0,177).}
 \end{table}
 
 \FloatBarrier
@@ -97,7 +95,6 @@ NIH nhi, đông đặc & Tuổi / tuổi+giới / +tư thế & 0,493 / 0,452 / 0
 NIH nhi, đông đặc (trọng số tư thế) & Tuổi, giới và tư thế & 0,468 & KTC 95\%: [0,428; 0,509] \\
 \bottomrule
 \end{tabularx}
-\parbox{\textwidth}{\footnotesize M7 (độc lập, không học nhãn): AUROC từng fold 0–4 trên D59 là 0,767; 0,680; 0,747; 0,718; 0,735; AP (precision) gộp 0,168 [0,122; 0,218] (từng fold: 0,167; 0,192; 0,171; 0,178; 0,177).}
 \end{table}
 
 \subsubsection*{A.3.2 Chi tiết Chặng 1: T1, T3 và T5}
@@ -122,7 +119,6 @@ Xáo nhãn, 10 & 0,504 [0,492; 0,518] & 0,038 & 0,528 (0,491) \\
 Xáo nhãn, 200 & 0,528 [0,515; 0,541] & 0,043 & 0,553 (0,548) \\
 \bottomrule
 \end{tabularx}
-\parbox{\textwidth}{\footnotesize M7 (độc lập, không học nhãn): AUROC từng fold 0–4 trên D59 là 0,767; 0,680; 0,747; 0,718; 0,735; AP (precision) gộp 0,168 [0,122; 0,218] (từng fold: 0,167; 0,192; 0,171; 0,178; 0,177).}
 \end{table}
 
 \begin{table}[htbp]
@@ -143,7 +139,6 @@ Chỉ AP & 0,661 [0,621; 0,699] & 0,065 & 87 \\
 
 \smallskip
 \parbox{\textwidth}{\footnotesize Một bệnh nhân có thể có ảnh ở cả hai tầng PA và AP. Đối chứng xáo nhãn có trọng số đạt 0,530 (SD 0,071); hiệu M1 trừ đối chứng là $+0{,}154$ [$+0{,}124$; $+0{,}183$] khi có trọng số và $+0{,}195$ [$+0{,}146$; $+0{,}243$] ở tầng PA.}
-\parbox{\textwidth}{\footnotesize M7 (độc lập, không học nhãn): AUROC từng fold 0–4 trên D59 là 0,767; 0,680; 0,747; 0,718; 0,735; AP (precision) gộp 0,168 [0,122; 0,218] (từng fold: 0,167; 0,192; 0,171; 0,178; 0,177).}
 \end{table}
 
 \begin{figure}[htbp]
@@ -170,7 +165,6 @@ J và M1 phân loại & AUROC 0,605 và 0,615. $\Delta=-0{,}011$ [$-0{,}030$; $+
 \texttt{S-dense} và S & Pointing game 0,132 và 0,131. $\Delta=+0{,}001$ [$-0{,}019$; $+0{,}021$] & Không cải thiện định vị \\
 \bottomrule
 \end{tabularx}
-\parbox{\textwidth}{\footnotesize M7 (độc lập, không học nhãn): AUROC từng fold 0–4 trên D59 là 0,767; 0,680; 0,747; 0,718; 0,735; AP (precision) gộp 0,168 [0,122; 0,218] (từng fold: 0,167; 0,192; 0,171; 0,178; 0,177).}
 \end{table}
 
 Ba giai đoạn kiểm tra mặt nạ trong T5 gồm: (1) khảo sát trước khi chạy trên 80 CT dương (158 tư thế) cho trung vị 76\% điểm ảnh mặt nạ có $\pi^2 < 0{,}05$, HU dọc tia trung vị $-350$ và thay tổn thương bằng khí $-800$ HU chỉ đổi mức xám trung vị 5/255 (sai lệch CT gốc và DRR là 4--62 HU trên 5 ca); (2) kiểm tra hậu nghiệm trên 40 CT dương (79 tư thế giữ) cho trung vị 66\% điểm ảnh mặt nạ có $\pi^2 < 0{,}05$ và 99,7\% dưới 0,10, độ nhìn thấy trung vị 0,16 độ lệch chuẩn nền; (3) phép thử hậu nghiệm nâng ngưỡng nhãn $T_2 = 0{,}05$ giữ 62/80 tư thế nhưng độ nhìn thấy trung vị hầu như không đổi (0,163 so với 0,161) nên không huấn luyện mô hình mới.
@@ -192,7 +186,6 @@ Trong chẩn đoán hậu nghiệm 20 lượt M1/M1b trên VinDr-PCXR: ghép log
 \texttt{m1\_vis\_onepose} & 0,621 (so với 0,615) & 12 & $+0{,}006$ (chưa tách KTC) & Không cải thiện \\
 \bottomrule
 \end{tabularx}
-\parbox{\textwidth}{\footnotesize M7 (độc lập, không học nhãn): AUROC từng fold 0–4 trên D59 là 0,767; 0,680; 0,747; 0,718; 0,735; AP (precision) gộp 0,168 [0,122; 0,218] (từng fold: 0,167; 0,192; 0,171; 0,178; 0,177).}
 \end{table}
 
 \begin{table}[htbp]
@@ -216,7 +209,6 @@ M1 (TB logit 12 lượt) & 0,742 [0,701; 0,779] & 0,668 [0,618; 0,712] & TB từ
 \texttt{B-only} so với bình thường & 0,606 [0,553; 0,656] & 0,663 [0,616; 0,707] & \\
 \bottomrule
 \end{tabularx}
-\parbox{\textwidth}{\footnotesize M7 (độc lập, không học nhãn): AUROC từng fold 0–4 trên D59 là 0,767; 0,680; 0,747; 0,718; 0,735; AP (precision) gộp 0,168 [0,122; 0,218] (từng fold: 0,167; 0,192; 0,171; 0,178; 0,177).}
 \end{table}
 
 \FloatBarrier
