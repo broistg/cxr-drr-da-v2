@@ -200,7 +200,9 @@ $\indent$ Mô hình cơ sở \textbf{M1} (chỉ học từ nguồn) là ResNet-1
     \item \textbf{Chọn checkpoint bằng \texttt{source\_val}}: sau mỗi epoch, tính AUROC trên DRR của fold CT giữ lại (cố định tư thế, cố định hạt giống tăng cường) và giữ epoch tốt nhất. \emph{Không} nhãn đích nào được dùng để chọn mô hình. Lý do: chọn theo tập kiểm định đích làm kết quả lạc quan hơn so với tình huống thực tế không có nhãn đích.
     \item \textbf{Đối chứng xáo nhãn (null)}: cùng cấu hình, cùng fold, nhưng xáo ngẫu nhiên nhãn của ảnh nguồn.
 \end{itemize}
-Mã nguồn có sẵn các nhánh thích nghi miền (FDA, khớp histogram, AdaBN, LMMD). Trên đích VinDr-PCXR, giai đoạn 1 \emph{không} chạy chúng vì cổng đăng ký trước chưa đạt (M1 $= 0{,}615 <$ cận B0 $0{,}688$); thích nghi miền được chuyển sang giai đoạn 2 (mục~\ref{sec:pp-options}). Ngoại lệ duy nhất là phép kiểm bổ sung M5A: LMMD từ DRR người lớn sang X-quang người lớn của NIH (57 lượt), kết quả \textbf{không kết luận} và không suy ra cho đích nhi (mục~\ref{sec:pl-detail}). Giao thức tinh chỉnh với $K$ nhãn đích (mục~\ref{sec:pp-k}) là học có giám sát với ít nhãn, \emph{không} phải thích nghi miền không giám sát.
+Mã nguồn có sẵn các nhánh thích nghi miền (FDA, khớp histogram, AdaBN, LMMD). Trên đích VinDr-PCXR, giai đoạn 1 \emph{không} chạy chúng vì cổng đăng ký trước chưa đạt (M1 $= 0{,}615 <$ cận B0 $0{,}688$); thích nghi miền được chuyển sang giai đoạn 2 (mục~\ref{sec:pp-options}). 
+% Ngoại lệ duy nhất là phép kiểm bổ sung M5A: LMMD từ DRR người lớn sang X-quang người lớn của NIH (57 lượt), kết quả \textbf{không kết luận} và không suy ra cho đích nhi (mục~\ref{sec:pl-detail}). 
+Giao thức tinh chỉnh với $K$ nhãn đích (mục~\ref{sec:pp-k}) là học có giám sát với ít nhãn, \emph{không} phải thích nghi miền không giám sát.
 
 \subsection{Nguồn X-quang người lớn thật (R1)}
 \label{sec:pp-r1}
@@ -215,7 +217,7 @@ $\indent$ Khi có $K$ ảnh dương đích, kèm $3K$ ảnh âm lấy từ các 
     \item \textbf{K3a2} (đối chứng công bằng cho tính bổ sung): \texttt{P2-K} và \texttt{A2-K} khởi tạo từ hạt giống kế tiếp, cùng tập nhãn và cùng chuỗi lô; so tổ hợp P+A với P+P2 và A+A2 để cả ba tổ hợp dùng cùng lượng nhãn.
     \item \textbf{K3c} (nguồn trộn, huấn luyện ở nguồn): mỗi lô gồm 16 ảnh NIH và 16 ảnh DRR; chọn checkpoint bằng trung bình AUROC DRR giữ ra và NIH giữ ra (vẫn không dùng nhãn VinDr để chọn).
 \end{itemize}
-Đơn vị thống kê là 15 ô (5 fold đích $\times$ 3 hạt giống); khoảng tin cậy bằng bootstrap ghép cặp theo ảnh. Quy tắc đăng ký: ``DRR có giá trị'' (K1) khi đủ cả năm điều kiện: \texttt{P-K} $-$ \texttt{T-K} $\geq +0{,}03$ ở mức gộp và ở ít nhất 3/5 fold, CI loại 0; CI của hiệu với \texttt{L-K}, \texttt{N-K}, \texttt{B0-K} nằm trên 0; và cận dưới CI của \texttt{P-K} $-$ \texttt{S-K} lớn hơn $-0{,}02$. ``Không kém'' (K2) theo lề một phía $0{,}03$; ``bổ sung'' (K3a2) khi ghép hai nguồn hơn cả hai tổ hợp cùng nguồn ít nhất $0{,}01$, CI trên 0, ở ít nhất 3/5 fold. Kết quả không đạt được ghi ``không kết luận''. Bản K3a đầu tiên bị thay bằng K3a2 vì đối chứng cùng nguồn của nó dùng gấp đôi số nhãn; sai sót thiết kế này được ghi trong nhật ký quyết định.
+% Đơn vị thống kê là 15 ô (5 fold đích $\times$ 3 hạt giống); khoảng tin cậy bằng bootstrap ghép cặp theo ảnh. Quy tắc đăng ký: ``DRR có giá trị'' (K1) khi đủ cả năm điều kiện: \texttt{P-K} $-$ \texttt{T-K} $\geq +0{,}03$ ở mức gộp và ở ít nhất 3/5 fold, CI loại 0; CI của hiệu với \texttt{L-K}, \texttt{N-K}, \texttt{B0-K} nằm trên 0; và cận dưới CI của \texttt{P-K} $-$ \texttt{S-K} lớn hơn $-0{,}02$. ``Không kém'' (K2) theo lề một phía $0{,}03$; ``bổ sung'' (K3a2) khi ghép hai nguồn hơn cả hai tổ hợp cùng nguồn ít nhất $0{,}01$, CI trên 0, ở ít nhất 3/5 fold. Kết quả không đạt được ghi ``không kết luận''. Bản K3a đầu tiên bị thay bằng K3a2 vì đối chứng cùng nguồn của nó dùng gấp đôi số nhãn; sai sót thiết kế này được ghi trong nhật ký quyết định.
 
 \subsection{Mô hình nền tham chiếu (M7, M8)}
 \label{sec:pp-fm}
@@ -254,39 +256,38 @@ $\indent$ \textbf{B0 trên VinDr-PCXR} là hồi quy logistic có điều chuẩ
 \end{itemize}
 
 \subsubsection{Kế hoạch thí nghiệm}
-$\indent$ Bảng~\ref{tab:plan} liệt kê các thí nghiệm đã đặc tả (tệp \texttt{configs/suites/*.yaml}) cùng kết luận theo luật đăng ký trước. Các thí nghiệm được nối bằng \emph{cổng}: chỉ mở thí nghiệm sau khi thí nghiệm trước cho thấy tín hiệu, để tránh tốn tài nguyên vào các so sánh không diễn giải được.
+$\indent$ Bảng~\ref{tab:plan} liệt kê các thí nghiệm giai đoạn 1 đã đặc tả (tệp \texttt{configs/suites/*.yaml}) cùng câu hỏi nghiên cứu và tập đích tương ứng. Các thí nghiệm được nối bằng \emph{cổng}: chỉ mở thí nghiệm tiếp theo sau khi thí nghiệm trước cho thấy tín hiệu, để tránh tốn tài nguyên vào các so sánh chưa thể diễn giải; kết quả và kết luận theo luật đăng ký trước được tổng hợp ở Bảng~\ref{tab:reg-summary}.
 
 \begin{table}[H]
 \centering
-\caption{Các thí nghiệm giai đoạn 1 và kết luận theo luật đăng ký trước}
+\caption{Các thí nghiệm giai đoạn 1 trong kế hoạch thực nghiệm}
 \label{tab:plan}
 \footnotesize
-\begin{tabularx}{\textwidth}{p{1.3cm} X >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{3.9cm}}
+\begin{tabularx}{\textwidth}{p{1.3cm} X >{\raggedright\arraybackslash}p{3.5cm}}
 \toprule
-\textbf{Mã} & \textbf{Câu hỏi} & \textbf{Đích} & \textbf{Kết luận đăng ký} \\
+\textbf{Mã} & \textbf{Câu hỏi} & \textbf{Đích} \\
 \midrule
-B0 & Đường tắt ngoài tổn thương đạt bao nhiêu? & VinDr, NIH nhi & Đông đặc $0{,}647$ (cận trên $0{,}688$) \\
-T1 & Thêm CT nguồn có tăng AUROC đông đặc? & VinDr (chính) & Không kết luận; M1 $0{,}615 < 0{,}688$ \\
-T3 & Tràn dịch: M1 vượt B0? & NIH nhi & Chưa chứng minh ($0{,}684 < 0{,}697$) \\
-T5 & Nhãn vị trí định vị đúng? & VinDr & Âm tính (Null-S $0{,}131$ so với $0{,}139$) \\
-T6 & Khoảng cách theo tuổi & NIH người lớn và nhi (PA) & Không kết luận ($+0{,}070$ [$-0{,}013; +0{,}157$]) \\
-X1 & M1 đặc hiệu dấu hiệu? & NIH nhi (a, b), VinDr (c) & $\approx$ probe ImageNet; che 9/12 so với null 1/12 \\
-M1b & Lọc tổn thương rõ, đổi cách lấy tư thế ở nguồn & VinDr & Không kết luận (\texttt{m1\_vis}); không cải thiện (\texttt{onepose}) \\
-R1 & Nguồn thật so với DRR (zero-shot) & VinDr & R1 $0{,}684 >$ M1 $0{,}615$; không vượt B0 \\
-K1 & DRR + $K$ nhãn đích & VinDr & Có giá trị: $+0{,}068$ ($K{=}20$), 15/15 ô \\
-K2 & DRR so với thật khi có $K$ nhãn & VinDr & Không kém: $-0{,}012$ [$-0{,}030; +0{,}007$] \\
-K3b & Nhãn thật có phải phần đóng góp? & VinDr & Có: A$-$AN $+0{,}086$ \\
-K3a2 & DRR bổ sung dữ liệu thật? & VinDr & Không kết luận (E\_PA$-$E\_PP2 $+0{,}004$) \\
-K3c & Nguồn trộn & VinDr & Trộn không giúp (MX$-$R1 $+0{,}011$ [$-0{,}003; +0{,}025$]) \\
-M7 & BiomedCLIP zero-shot đạt bao nhiêu? & VinDr & Mô tả: $0{,}729$ \\
-M8 & Rad-DINO đóng băng + $K$ nhãn? & VinDr & Mô tả: $0{,}835$ ($K{=}20$), vượt null riêng \\
-M5A & LMMD từ DRR người lớn sang X-quang người lớn & NIH người lớn & Không kết luận ($+0{,}003$) \\
-NEG & Ca âm N so với Rm & -- & Chưa chạy (cổng chưa đạt) \\
-DA & FDA, AdaBN, LMMD trên đích nhi; giảm xương & -- & Giai đoạn 2 \\
+B0 & Đường tắt ngoài tổn thương đạt bao nhiêu? & VinDr, NIH nhi \\
+T1 & Thêm CT nguồn có tăng AUROC đông đặc? & VinDr (chính) \\
+T3 & Tràn dịch: M1 vượt B0? & NIH nhi \\
+T5 & Nhãn vị trí định vị đúng? & VinDr \\
+T6 & Khoảng cách theo tuổi & NIH người lớn và nhi (PA) \\
+X1 & M1 đặc hiệu dấu hiệu? & NIH nhi (a, b), VinDr (c) \\
+M1b & Lọc tổn thương rõ, đổi cách lấy tư thế ở nguồn & VinDr \\
+R1 & Nguồn thật so với DRR (zero-shot) & VinDr \\
+K1 & DRR + $K$ nhãn đích & VinDr \\
+K2 & DRR so với thật khi có $K$ nhãn & VinDr \\
+K3b & Nhãn thật có phải phần đóng góp? & VinDr \\
+K3a2 & DRR bổ sung dữ liệu thật? & VinDr \\
+K3c & Nguồn trộn & VinDr \\
+M7 & BiomedCLIP zero-shot đạt bao nhiêu? & VinDr \\
+M8 & Rad-DINO đóng băng + $K$ nhãn? & VinDr \\
+M5A & LMMD từ DRR người lớn sang X-quang người lớn & NIH người lớn \\
+NEG & Ca âm N so với Rm & -- \\
+DA & FDA, AdaBN, LMMD trên đích nhi; giảm xương & -- \\
 \bottomrule
 \end{tabularx}
 \end{table}
-Kết luận ghi theo luật đăng ký trước; K3a2 có hai so sánh, một đạt một không đạt.
 
 \subsection{Kỹ thuật phần mềm và tái lập}
 $\indent$ Kho mã được tổ chức thành một thư viện Python (\texttt{src/drr\_pipeline}, khoảng 6.900 dòng) và các script dòng lệnh. Phần lớn thư viện là hàm thuần numpy kiểm thử được không cần GPU hay dữ liệu thật; PyTorch chỉ xuất hiện ở khâu chiếu DRR, huấn luyện và thích nghi. Bộ kiểm thử gồm 321 kiểm thử đơn vị chạy bằng \texttt{pytest}; trong môi trường không có GPU và không cài PyTorch, 310 kiểm thử đạt, 8 được bỏ qua và 3 kiểm thử của M7/M8 không chạy được vì cần PyTorch. Mỗi lần chạy ghi cấu hình đã giải, hạt giống, mã commit và thông tin môi trường cạnh kết quả; các cờ mới mặc định tắt và không làm thay đổi dãy số ngẫu nhiên, để tên và kết quả của các lần chạy cũ vẫn tái lập được. Cấu hình tính toán được khai báo thành hồ sơ trong kho mã để chuyển máy mà không phải sửa mã. Mọi quyết định thiết kế được ghi vào nhật ký quyết định đánh số, kèm bối cảnh, số liệu căn cứ và giới hạn.

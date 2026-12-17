@@ -32,6 +32,7 @@ $\indent$ Bảng~\ref{tab:sign-config} trình bày các trường của tệp \t
 
 \FloatBarrier
 \subsection{Tóm tắt nhật ký quyết định của giai đoạn 1}
+\label{sec:pl-decisions}
 \begin{table}[htbp]
 \centering
 \caption{Các quyết định chính của giai đoạn 1 (đánh số theo nhật ký kho mã)}
@@ -55,8 +56,8 @@ D66 & T1 (\textbf{không kết luận} về đường cong $N$, M1 $0{,}615 < 0{
 D67 & R1 (nguồn NIH người lớn thật): AUROC 0,684 trên VinDr-PCXR (cao hơn M1 $+0{,}069$, vẫn dưới B0 $0{,}688$); 0,796 trên tầng PA NIH nhi & Đã ghi nhận kết quả \\
 D68 & K1 (ít nhãn VinDr-PCXR): khởi tạo DRR (P-K) vượt ImageNet (T-K) $+0{,}068$ tại $K=20$ ($0{,}755$ so với $0{,}687$) và vượt cả ba đối chứng còn lại; bỏ ngưỡng 0,688 do khác ngân sách nhãn & Đã ghi nhận kết quả \\
 D69 & K2 tại $K=20$: khởi tạo DRR (P-K) đạt tiêu chí không kém hơn một chiều theo biên $0{,}03$ so với khởi tạo từ NIH người lớn thật (A-K), $\Delta = -0{,}012$ $[-0{,}030; +0{,}007]$ & Đã ghi nhận kết quả \\
-D70 & X1 (12 lượt M1 gốc): X1a cho thấy M1 không vượt rõ mô hình đặc trưng tư thế; X1b ghi nhận thiên lệch về tràn dịch; X1c đạt $9/12$ lượt vượt ngưỡng ngẫu nhiên trên vùng \texttt{airspace} & Đã ghi nhận kết quả \\
-D71 & M5A (thử nghiệm LMMD trên cặp người lớn, 57 lượt): kết quả không kết luận; giữ đồng bộ nhật ký nhưng không đưa bảng số liệu thích nghi miền vào bản báo cáo ĐACN & Không đưa vào ĐACN \\
+D70 & X1 (12 lượt M1 gốc): X1a bổ sung metadata nhưng không vượt rõ \texttt{PROBE} ImageNet; X1b đạt nhãn đăng ký \textbf{đặc hiệu một chiều} (mô tả cùng thứ tự nghiêng về tràn dịch); X1c đạt $9/12$ lượt vượt che hộp hoán đổi từ ảnh khác trên vùng \texttt{airspace} & Đã ghi nhận kết quả \\
+D71 & M5A (thử nghiệm bổ sung LMMD trên cặp người lớn, 57 lượt): giữ đồng bộ nhật ký quyết định nhưng không đưa vào nội dung báo cáo ĐACN & Không đưa vào ĐACN \\
 D72 & K3b ($K=20$, VinDr-PCXR): khởi tạo từ \texttt{Null-R1} (\texttt{AN-20} $0{,}657$) kém \texttt{A-20} ($\Delta = +0{,}086$ [$+0{,}067$; $+0{,}108$], 15/15 ô) và không hơn ImageNet ($\Delta = -0{,}031$); nhãn thật của R1 là phần đóng góp & Đã ghi nhận kết quả \\
 D73 & K3c (nguồn trộn 1:1 NIH thật + DRR zero-shot): \texttt{MX} đạt 0,695 [0,663; 0,723], cận dưới $0{,}663 < 0{,}688$; $\texttt{MX}-\text{R1}=+0{,}011$ [$-0{,}003$; $+0{,}025$], kết luận trộn không giúp & Đã ghi nhận kết quả \\
 D74 & K3a / K3a2 ($K=20$): K3a gốc lệch ngân sách nhãn ($\text{E\_PA}-\text{E\_PP}=-0{,}022$); bản thay thế công bằng K3a2 đạt $\text{E\_PA}-\text{E\_PP2}=+0{,}004$ [$-0{,}007$; $+0{,}014$] và $\text{E\_PA}-\text{E\_AA2}=+0{,}012$, kết luận không kết luận & Đã ghi nhận kết quả \\
@@ -65,7 +66,7 @@ D75 & M7 độc lập trên D59 đạt AUROC 0,729 [0,691; 0,766], AP 0,168; M8 
 \end{tabularx}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize Dữ liệu cho các phép kiểm ghép cặp trực tiếp giữa M7 với M1/B0 và giữa M8 với các nhánh đối chứng K1 theo \texttt{labeled\_ids} được chuyển tiếp sang hoàn tất trên tập dự đoán chung.}
+\parbox{\textwidth}{\footnotesize Dữ liệu cho các phép kiểm ghép cặp trực tiếp giữa M7 với M1/B0 và giữa M8 với các nhánh đối chứng K1 khớp danh sách mã ảnh có nhãn được chuyển tiếp sang hoàn tất trên tập dự đoán chung.}
 \end{table}
 
 \FloatBarrier
@@ -102,23 +103,28 @@ NIH nhi, đông đặc (trọng số tư thế) & Tuổi, giới và tư thế &
 \centering
 \caption{T1. Phát hiện đông đặc theo số CT dương nguồn (12 lượt chạy mỗi hàng)}
 \label{tab:t1}
-\small
-\begin{tabularx}{\textwidth}{@{}l>{\centering\arraybackslash}X c>{\centering\arraybackslash}X@{}}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}l c c >{\centering\arraybackslash}X c@{}}
 \toprule
-\makecell[l]{\textbf{Cấu hình và mốc $N$}} &
-\makecell{\textbf{AUROC VinDr}\\\textbf{[KTC 95\%]}} & \textbf{AP (precision)} &
+\textbf{Cấu hình và mốc $N$} &
+\makecell{\textbf{AUROC VinDr}\\\textbf{[KTC 95\%]}} & \makecell{\textbf{AP}\\\textbf{(chỉ số)}} &
+\makecell{\textbf{$\Delta$ so với $N=10$}\\\textbf{[KTC 95\% theo ảnh]}} &
 \makecell{\textbf{AUROC NIH}\\\textbf{trọng số (PA)}} \\
 \midrule
-M1, 10 & 0,590 [0,564; 0,616] & 0,052 & 0,577 (0,591) \\
-M1, 30 & 0,601 [0,578; 0,625] & 0,054 & 0,602 (0,613) \\
-M1, 100 & 0,575 [0,551; 0,599] & 0,049 & 0,587 (0,640) \\
-M1, 200 & 0,551 [0,527; 0,576] & 0,045 & 0,594 (0,666) \\
-M1, tất cả (391--392) & 0,615 [0,588; 0,642] & 0,068 & 0,639 (0,701) \\
+M1, 10 & 0,590 [0,564; 0,616] & 0,052 & -- & 0,577 (0,591) \\
+M1, 30 & 0,601 [0,578; 0,625] & 0,054 & $+0{,}011$ [$-0{,}002$; $+0{,}024$] & 0,602 (0,613) \\
+M1, 100 & 0,575 [0,551; 0,599] & 0,049 & $-0{,}015$ [$-0{,}037$; $+0{,}005$] & 0,587 (0,640) \\
+M1, 200 & 0,551 [0,527; 0,576] & 0,045 & $-0{,}039$ [$-0{,}067$; $-0{,}012$] & 0,594 (0,666) \\
+M1, tất cả (391--392) & 0,615 [0,588; 0,642] & 0,068 & $+0{,}025$ [$+0{,}004$; $+0{,}046$] & 0,639 (0,701) \\
 \addlinespace
-Xáo nhãn, 10 & 0,504 [0,492; 0,518] & 0,038 & 0,528 (0,491) \\
-Xáo nhãn, 200 & 0,528 [0,515; 0,541] & 0,043 & 0,553 (0,548) \\
+Xáo nhãn, 10 & 0,504 [0,492; 0,518] & 0,038 & -- & 0,528 (0,491) \\
+Xáo nhãn, 200 & 0,528 [0,515; 0,541] & 0,043 & -- & 0,553 (0,548) \\
+Xáo nhãn, tất cả (hậu nghiệm) & 0,517 [0,502; 0,533] & -- & -- & 0,518 (0,484) \\
 \bottomrule
 \end{tabularx}
+\smallskip
+\parbox{\textwidth}{\footnotesize Phân tích hậu nghiệm tại $N = \text{tất cả}$: hiệu \texttt{M1} trừ đối chứng xáo nhãn trên VinDr-PCXR đạt $+0{,}098$ [$+0{,}069$; $+0{,}127$] (11/12 cặp lượt chạy dương).}
 \end{table}
 
 \begin{table}[htbp]
@@ -144,7 +150,7 @@ Chỉ AP & 0,661 [0,621; 0,699] & 0,065 & 87 \\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{\figdir/p1_t3_effusion.pdf}
-\caption[Kết quả T3 phát hiện tràn dịch màng phổi]{Kết quả T3 trên NIH dưới 18 tuổi. Thanh sai số là KTC 95\% theo bệnh nhân. Hai mốc B0 đặt cạnh chỉ số chính có trọng số tư thế}
+\caption[Kết quả T3 phát hiện tràn dịch màng phổi]{Kết quả T3 trên NIH nhi (KTC 95\% theo bệnh nhân), đối chiếu hai mốc B0 cạnh chỉ số chính có trọng số tư thế}
 \label{fig:p1-t3}
 \end{figure}
 
@@ -223,26 +229,23 @@ M1 (TB logit 12 lượt) & 0,742 [0,701; 0,779] & 0,668 [0,618; 0,712] & TB từ
 \toprule
 \textbf{Nhánh} & \textbf{$K = 10$} & \textbf{$K = 20$ (chính)} & \textbf{$K = 40$} & \textbf{$K =$ tất cả} \\
 \midrule
-\texttt{P-K} & \textbf{0,733 $\pm$ 0,034} & \textbf{0,755 $\pm$ 0,036} & \textbf{0,776 $\pm$ 0,035} & \textbf{0,823 $\pm$ 0,023} \\
-\texttt{N-K} & 0,633 $\pm$ 0,051 & 0,670 $\pm$ 0,055 & 0,718 $\pm$ 0,048 & 0,780 $\pm$ 0,033 \\
-\texttt{T-K} & 0,652 $\pm$ 0,030 & 0,687 $\pm$ 0,037 & 0,728 $\pm$ 0,044 & 0,789 $\pm$ 0,026 \\
-\texttt{L-K} & 0,592 $\pm$ 0,040 & 0,603 $\pm$ 0,045 & 0,623 $\pm$ 0,052 & 0,673 $\pm$ 0,046 \\
-\texttt{PL-K} & 0,646 $\pm$ 0,044 & 0,662 $\pm$ 0,055 & 0,676 $\pm$ 0,056 & 0,669 $\pm$ 0,038 \\
-\texttt{B0-K} & 0,579 $\pm$ 0,063 & 0,610 $\pm$ 0,056 & 0,629 $\pm$ 0,058 & 0,647 $\pm$ 0,044 \\
-\texttt{S-K} & 0,619 $\pm$ 0,047 & 0,660 $\pm$ 0,051 & 0,674 $\pm$ 0,052 & 0,689 $\pm$ 0,046 \\
+\texttt{P} & \textbf{0,733 $\pm$ 0,034} & \textbf{0,755 $\pm$ 0,036} & \textbf{0,776 $\pm$ 0,035} & \textbf{0,823 $\pm$ 0,023} \\
+\texttt{N} & 0,633 $\pm$ 0,051 & 0,670 $\pm$ 0,055 & 0,718 $\pm$ 0,048 & 0,780 $\pm$ 0,033 \\
+\texttt{T} & 0,652 $\pm$ 0,030 & 0,687 $\pm$ 0,037 & 0,728 $\pm$ 0,044 & 0,789 $\pm$ 0,026 \\
+\texttt{L} & 0,592 $\pm$ 0,040 & 0,603 $\pm$ 0,045 & 0,623 $\pm$ 0,052 & 0,673 $\pm$ 0,046 \\
+\texttt{PL} & 0,646 $\pm$ 0,044 & 0,662 $\pm$ 0,055 & 0,676 $\pm$ 0,056 & 0,669 $\pm$ 0,038 \\
+\texttt{B0} & 0,579 $\pm$ 0,063 & 0,610 $\pm$ 0,056 & 0,629 $\pm$ 0,058 & 0,647 $\pm$ 0,044 \\
+\texttt{S} & 0,619 $\pm$ 0,047 & 0,660 $\pm$ 0,051 & 0,674 $\pm$ 0,052 & 0,689 $\pm$ 0,046 \\
 \addlinespace
-\texttt{AN-K} (K3b) & -- & 0,657 & -- & -- \\
-\texttt{R-K} (M8, mô tả) & 0,796 $\pm$ 0,033 & 0,835 $\pm$ 0,033 & 0,858 $\pm$ 0,017 & 0,868 $\pm$ 0,031 \\
-\texttt{Rnull-20} (M8) & -- & 0,471 $\pm$ 0,105 & -- & -- \\
+\texttt{AN} (K3b) & -- & 0,657 & -- & -- \\
+\texttt{R} (M8, mô tả) & 0,796 $\pm$ 0,033 & 0,835 $\pm$ 0,033 & 0,858 $\pm$ 0,017 & 0,868 $\pm$ 0,031 \\
+\texttt{Rnull} (M8) & -- & 0,471 $\pm$ 0,105 & -- & -- \\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize Mã nhánh: \texttt{P-K} (M1 DRR tinh chỉnh), \texttt{N-K} (DRR xáo nhãn), \texttt{T-K} (ImageNet), \texttt{L-K} (ImageNet đóng băng + logistic), \texttt{PL-K} (M1 đóng băng + logistic, mô tả), \texttt{B0-K} (7 yếu tố B0), \texttt{S-K} (logit M1 + B0), \texttt{AN-K} (\texttt{Null-R1} tinh chỉnh), \texttt{R-K} (Rad-DINO đóng băng + logistic, \texttt{Rnull-20} xáo nhãn tại $K=20$). Mốc chưa tinh chỉnh: \texttt{M1\_init} 0,629 $\pm$ 0,081 và \texttt{NULL\_init} 0,515 $\pm$ 0,076. Tại $K=20$, trong K3a2: \texttt{P2-20} đạt 0,743, \texttt{A2-20} đạt 0,742, \texttt{E\_PA} đạt 0,764, \texttt{E\_PP2} đạt 0,760, \texttt{E\_AA2} đạt 0,752; hiệu $\texttt{E\_PA}-\texttt{E\_PP2}$ qua $K = 10, 20, 40, \text{tất cả}$ lần lượt là $+0{,}005$; $+0{,}004$; $+0{,}003$; $-0{,}006$. Với M8: AP của \texttt{R-K} qua 4 mức $K$ là 0,253; 0,332; 0,369; 0,404 (\texttt{Rnull-20}: 0,046); AUROC \texttt{R-20} / \texttt{Rnull-20} qua fold 0--4 là (0,826/0,481), (0,852/0,394), (0,858/0,587), (0,798/0,448) và (0,843/0,447). Tầng \texttt{MONOCHROME1} ở $K=20$: \texttt{P-K} 0,738 so với \texttt{T-K} 0,665, \texttt{N-K} 0,649, \texttt{B0-K} 0,584 và \texttt{S-K} 0,634.}
-\parbox{\textwidth}{\footnotesize M7 (độc lập, không học nhãn): AUROC từng fold 0–4 trên D59 là 0,767; 0,680; 0,747; 0,718; 0,735; AP (precision) gộp 0,168 [0,122; 0,218] (từng fold: 0,167; 0,192; 0,171; 0,178; 0,177).}
+\parbox{\textwidth}{\footnotesize Mốc chưa tinh chỉnh: \texttt{M1\_init} $0{,}629 \pm 0{,}081$, \texttt{NULL\_init} $0{,}515 \pm 0{,}076$. Tại $K=20$: K3a2 (\texttt{P2} 0,743; \texttt{A2} 0,742; \texttt{E\_PA} 0,764; \texttt{E\_PP2} 0,760; \texttt{E\_AA2} 0,752); tầng \texttt{MONOCHROME1} (\texttt{P} 0,738; \texttt{T} 0,665; \texttt{N} 0,649; \texttt{B0} 0,584; \texttt{S} 0,634). Với M8: AP của \texttt{R} qua 4 mức $K$ là 0,253; 0,332; 0,369; 0,404 (\texttt{Rnull}: 0,046). Với M7 trên D59: AUROC 5 fold 0,767; 0,680; 0,747; 0,718; 0,735; AP (chỉ số) gộp 0,168 [0,122; 0,218].}
 \end{table}
-
-Ngoài các bảng kết quả phân loại trên, nhóm đã chạy thử nghiệm LMMD trên cặp người lớn sang người lớn (M5A, 57 lượt) với kết quả không kết luận (xem D71 trong Bảng~\ref{tab:decisions}); toàn bộ bảng số liệu thích nghi miền không được đưa vào bản báo cáo ĐACN.
 
 % Tạm ẩn Phụ lục A.4 và A.5
 % \FloatBarrier

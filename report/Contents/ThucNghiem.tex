@@ -135,7 +135,7 @@ Ngưỡng đăng ký trước ($\leq 5\%$) & Đạt & Đạt \\
 
 \subsection{Mức tham chiếu trên miền đích}
 \label{sec:kq-b0}
-$\indent$ Nhằm xác định mức phân biệt mà các yếu tố ngoài tổn thương có thể đạt được trên từng miền đích, nhóm xây dựng mô hình hồi quy logistic đường tắt B0 bằng cross-fitting 5 fold: trên VinDr-PCXR đánh giá theo ảnh trên tập gộp 6.261 ảnh (211 ảnh dương, 6.050 ảnh bình thường; dùng 3 đặc trưng metadata DICOM và 4 thống kê cường độ ảnh toàn cục hoặc trung tâm); trên NIH dưới 18 tuổi chia fold theo bệnh nhân với tuổi, giới tính và tư thế chụp (AP/PA). Kết quả tổng hợp các ngưỡng đối chiếu nêu ở Bảng~\ref{tab:b0-summary} và chi tiết phân tầng đặt tại Phụ lục~\ref{sec:pl-detail} (Bảng~\ref{tab:b0-detail}).
+$\indent$ Nhằm xác định mức phân biệt mà các yếu tố ngoài tổn thương có thể đạt được trên từng miền đích, nhóm xây dựng mô hình hồi quy logistic đường tắt B0 bằng cross-fit 5 fold: trên VinDr-PCXR đánh giá theo ảnh trên tập gộp 6.261 ảnh (211 ảnh dương, 6.050 ảnh bình thường; dùng 3 đặc trưng metadata DICOM và 4 thống kê cường độ ảnh toàn cục hoặc trung tâm); trên NIH dưới 18 tuổi chia fold theo bệnh nhân với tuổi, giới tính và tư thế chụp (AP/PA). Kết quả tổng hợp các ngưỡng đối chiếu nêu ở Bảng~\ref{tab:b0-summary} và chi tiết phân tầng đặt tại Phụ lục~\ref{sec:pl-detail} (Bảng~\ref{tab:b0-detail}).
 
 \begin{table}[!htbp]
 \centering
@@ -173,36 +173,40 @@ Hai điểm lưu ý cần ghi nhận khi dùng các ngưỡng B0 để đọc k�
 
 \subsection{Kết quả các thí nghiệm chính trên CT-RATE/ReX}
 \label{sec:kq-main}
-$\indent$ Bám theo thiết kế ở Chương 6, các thí nghiệm được trình bày theo \textbf{ba chặng lập luận} xoay quanh bài toán phân loại: (1) đánh giá chuyển giao trực tiếp từ DRR, (2) tìm nguyên nhân khi hiệu năng chưa vượt đường tắt, và (3) kiểm chứng DRR trong vai trò khởi tạo với ít nhãn đích. 
-% Bảng~\ref{tab:roadmap} khái quát vai trò và ý nghĩa chung của từng thí nghiệm trước khi đi vào số liệu chính; toàn bộ bảng phụ chi tiết được lưu tại Phụ lục~\ref{sec:pl-detail}.
+$\indent$ Bám theo thiết kế ở Chương 6, các thí nghiệm được trình bày theo \textbf{ba chặng lập luận} xoay quanh bài toán phân loại: (1) đánh giá chuyển giao trực tiếp từ DRR, (2) tìm nguyên nhân khi hiệu năng chưa vượt đường tắt, và (3) kiểm chứng DRR trong vai trò khởi tạo với ít nhãn đích. Để tránh lặp lại câu hỏi nghiên cứu và tập đích đã liệt kê ở Bảng~\ref{tab:plan}, Bảng~\ref{tab:reg-summary} chỉ đối chiếu mã thí nghiệm với kết quả chính và kết luận theo luật đăng ký trước; toàn bộ bảng số liệu chi tiết đặt tại Phụ lục~\ref{sec:pl-detail}.
 
-% \begin{table}[!htbp]
-% \centering
-% \caption{Lộ trình các thí nghiệm và nhận xét khái quát trong mạch lập luận của giai đoạn 1}
-% \label{tab:roadmap}
-% \footnotesize
-% \setlength{\tabcolsep}{4pt}
-% \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{5.5cm} X @{}}
-% \toprule
-% \textbf{Chặng / Mã} & \textbf{Vai trò và câu hỏi} & \textbf{Nhận xét chính} \\
-% \midrule
-% Chặng 1: T1 & Kiểm tra chuyển giao trực tiếp sang VinDr-PCXR và tác động của số lượng CT nguồn & Chưa vượt ngưỡng đường tắt và hiệu năng không tăng ổn định khi mở rộng dữ liệu nguồn. \\
-% Chặng 1: T3 & Kiểm tra chuyển giao trực tiếp sang NIH nhi trên dấu hiệu tràn dịch màng phổi & Chưa đủ cơ sở kết luận theo mốc đặt trước, nhưng có tín hiệu phân biệt sau khi cân bằng tư thế chụp. \\
-% Nhánh phụ: T5 & Thử nghiệm định vị vùng đông đặc bằng mạng phân vùng dựa trên mặt nạ chiếu từ CT & Không vượt đối chứng hoán vị vị trí nên nhánh phân đoạn tạm dừng để giữ trọng tâm phân loại. \\
-% \addlinespace
-% Chặng 2: M1b & Kiểm tra lọc tổn thương rõ hơn và cách lấy mẫu tư thế phía nguồn DRR & Cải thiện nhẹ so với bản gốc nhưng vẫn chưa vượt ngưỡng đường tắt trên tập đích. \\
-% Chặng 2: R1, K3c, M7 & Đối chiếu ảnh X-quang người lớn thật, nguồn trộn thật cùng DRR và mô hình nền y khoa trên cùng tập đích & Ảnh thật vượt DRR nhưng cả hai đều chưa vượt đường tắt; trộn thêm DRR chưa cải thiện thêm; mô hình nền đạt kết quả độc lập khả quan nhưng chưa hoàn tất đối chiếu ghép cặp. \\
-% Chặng 2: T6 & Kiểm tra giả thuyết khoảng cách tuổi từ người lớn sang trẻ em trên cùng hệ thống NIH & Xu hướng giảm hiệu năng sang nhóm nhi có xuất hiện nhưng chưa đủ bằng chứng thống kê để kết luận. \\
-% Chặng 2 (bổ sung): X1 & Kiểm tra hậu nghiệm bản chất tín hiệu ảnh của mô hình DRR (so metadata, đặc hiệu nhãn, che hộp) & Mô hình khai thác được thông tin ảnh ngoài metadata và phần nào vùng phổi, nhưng chưa đặc hiệu theo dấu hiệu. \\
-% \addlinespace
-% \textbf{Chặng 3 (trọng tâm): K1} & \textbf{Kiểm tra giá trị của mô hình DRR làm trọng số khởi tạo khi tinh chỉnh với ít nhãn đích} & \textbf{Khởi tạo từ DRR vượt toàn bộ các mốc đối chứng khi tinh chỉnh trên cùng ngân sách nhãn giới hạn.} \\
-% \textbf{Chặng 3: K2, K3b, M8} & \textbf{So sánh khởi tạo DRR với ảnh người lớn thật, tách vai trò nhãn nguồn và đối chiếu mô hình nền} & \textbf{Khởi tạo DRR không kém nguồn ảnh thật theo biên đặt trước; lợi ích chính đến từ nhãn nguồn; mô hình nền chuyên X-quang đạt mốc mô tả cao và vượt đối chứng xáo nhãn riêng.} \\
-% Chặng 3: K3a2 & Kiểm tra khả năng hai nguồn DRR và X-quang thật bổ sung cho nhau khi ghép mô hình & Chưa có bằng chứng rõ ràng về lợi ích ghép hai nguồn so với dùng một mô hình khởi tạo từ DRR. \\
-% \addlinespace
-% Chuyển ĐATN: M2, M4, M5 & Mảng thích nghi miền không nhãn (căn chỉnh tần số, chuẩn hoá thống kê, phân phối đặc trưng) & Chưa triển khai chính thức ở giai đoạn một do điều kiện chuyển giao trực tiếp không đạt ngưỡng mở nhánh. \\
-% \bottomrule
-% \end{tabularx}
-% \end{table}
+\begin{table}[!htbp]
+\centering
+\caption{Tổng hợp kết quả chính và kết luận theo luật đăng ký trước của các thí nghiệm giai đoạn 1}
+\label{tab:reg-summary}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{p{1.4cm} X}
+\toprule
+\textbf{Mã} & \textbf{Kết quả chính và kết luận đăng ký} \\
+\midrule
+B0 & Đông đặc $0{,}647$ (cận trên $0{,}688$); NIH tràn dịch $0{,}659$ (cận trên $0{,}697$) \\
+T1 & Không kết luận; M1 $0{,}615 < 0{,}688$ (không đạt cổng) \\
+T3 & Chưa chứng minh ($0{,}684 < 0{,}697$; hậu nghiệm vượt $0{,}547$) \\
+T5 & Âm tính (S $0{,}131$ so với \texttt{Null-S} $0{,}139$) \\
+T6 & Không kết luận ($+0{,}070$ [$-0{,}013; +0{,}157$]) \\
+X1 & Bổ sung metadata (X1a); đặc hiệu một chiều (X1b); che hộp 9/12 so với null 1/12 (X1c) \\
+M1b & Không kết luận (\texttt{m1\_vis}); không cải thiện (\texttt{onepose}) \\
+R1 & R1 $0{,}684 >$ M1 $0{,}615$; không vượt B0 ($0{,}688$) \\
+K1 & Có giá trị: $+0{,}068$ ($K{=}20$), đạt 5/5 tiêu chí, 15/15 ô \\
+K2 & Không kém một chiều ($-0{,}012$ [$-0{,}030; +0{,}007$], lề $0{,}03$) \\
+K3b & Nhãn thật đóng góp: $\texttt{A}-\texttt{AN}=+0{,}086$ \\
+K3a2 & Không kết luận ($\texttt{E\_PA}-\texttt{E\_PP2}=+0{,}004$) \\
+K3c & Trộn không giúp ($\texttt{MX}-\text{R1}=+0{,}011$ [$-0{,}003; +0{,}025$]) \\
+M7 & Tham chiếu mô tả độc lập: $0{,}729$ \\
+M8 & Tham chiếu mô tả: $0{,}835$ ($K{=}20$), vượt null riêng \\
+NEG & Chưa chạy (cổng M1 $> 0{,}688$ chưa đạt) \\
+DA & Chuyển giai đoạn 2 (cổng M1 $> 0{,}688$ chưa đạt) \\
+\bottomrule
+\end{tabularx}
+\smallskip
+\parbox{\textwidth}{\footnotesize Kết luận ghi theo luật đăng ký trước; \texttt{K3a2} có hai phép so, một đạt (\texttt{E\_PA}--\texttt{E\_AA2}) và một chưa đạt (\texttt{E\_PA}--\texttt{E\_PP2}).}
+\end{table}
 
 \subsubsection{Chặng 1: Kết quả chuyển giao trực tiếp (T1 và T3)}
 $\indent$ Chặng 1 báo cáo kết quả đánh giá trực tiếp (zero-shot) mô hình ResNet-18 huấn luyện từ DRR người lớn sang hai tập đích nhi mà không dùng nhãn đích để tinh chỉnh. Đường cong quy mô nguồn của T1 minh hoạ ở Hình~\ref{fig:p1-t1}, còn toàn bộ bảng chi tiết các mốc $N$, phân tầng T3 và kết quả nhánh phân đoạn T5 đặt tại Phụ lục~\ref{sec:pl-detail} (Bảng~\ref{tab:t1}, Bảng~\ref{tab:t3}, Bảng~\ref{tab:t5} và Hình~\ref{fig:p1-t3}).
@@ -210,25 +214,19 @@ $\indent$ Chặng 1 báo cáo kết quả đánh giá trực tiếp (zero-shot) 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{\figdir/p1_t1_ncurve.pdf}
-\caption[Đường cong số lượng CT nguồn của T1]{Đường cong số lượng CT nguồn của T1 (trục hoành biểu diễn các mốc phân loại của $N$, không chia tỉ lệ tuyến tính theo số CT). Khung trái đối chiếu M1 với ngưỡng B0 và đối chứng xáo nhãn trên VinDr-PCXR (KTC 95\% theo ảnh); khung phải trình bày riêng NIH tầng PA}
+\caption[Đường cong số lượng CT nguồn của T1]{Đường cong quy mô nguồn của T1 (trục hoành theo mốc phân loại $N$): (a) VinDr-PCXR (KTC 95\% theo ảnh) và (b) NIH nhi tầng PA}
 \label{fig:p1-t1}
 \end{figure}
 
 \begin{itemize}[topsep=4pt,itemsep=2pt]
     \item \textbf{T1 (đông đặc trên VinDr-PCXR):} từ Hình~\ref{fig:p1-t1}, AUROC không tăng đơn điệu khi mở rộng số CT nguồn (giảm xuống 0,551 ở $N=200$ trước khi tăng lại ở mốc toàn bộ) nên đường cong theo $N$ có kết luận là \textbf{không kết luận}. Tại mức cuối dùng toàn bộ CT nguồn, M1 đạt $0{,}615 \pm 0{,}059$ (KTC $[0{,}588; 0{,}642]$), cao hơn đối chứng xáo nhãn hậu nghiệm ($+0{,}098$) nhưng vẫn thấp hơn ngưỡng B0 (0,688) nên \textbf{không đạt} điều kiện vượt đường tắt. Trên tập xác nhận NIH nhi, tầng PA đạt 0,701 nhưng AUROC trọng số tư thế (0,639) vẫn dưới mốc 0,708 (chi tiết các mốc $N$ tại Phụ lục~\ref{sec:pl-detail}, Bảng~\ref{tab:t1}).
     \item \textbf{T3 (tràn dịch trên NIH nhi):} tại mức toàn bộ nguồn, M1 có trọng số tư thế đạt 0,684 [0,652; 0,715] (tầng PA 0,736; tầng AP 0,661), vượt đối chứng xáo nhãn (0,530) nhưng vẫn dưới ngưỡng đặt trước 0,697 nên kết luận chính là \textbf{chưa chứng minh}. Khi đối chiếu hậu nghiệm với B0 cùng trọng số tư thế (0,547), toàn bộ KTC của M1 nằm phía trên mốc này, gợi ý tín hiệu chuyển giao sau cân bằng tư thế nhưng chưa xác nhận tính đặc hiệu bệnh lý (lưu ý 73\% ảnh NIH nhi thuộc nhóm 10--17 tuổi; chi tiết ở Bảng~\ref{tab:t3} và Hình~\ref{fig:p1-t3}).
-    \item \textbf{Nhánh phụ T5 (định vị đông đặc):} mô hình phân vùng 2D U-Net trên mặt nạ chiếu không vượt đối chứng hoán vị vị trí (\textit{pointing game} 0,131 so với \texttt{Null-S} 0,139, $\Delta = -0{,}008$ [$-0{,}032; +0{,}016$]). Vì điều kiện tiền đề không đạt, câu hỏi lợi ích đa nhiệm không được đánh giá và nhánh phân đoạn được dừng lại.
+    \item \textbf{Nhánh phụ T5 (định vị đông đặc):} mô hình phân vùng 2D U-Net trên mặt nạ chiếu không vượt đối chứng hoán vị vị trí (\textit{pointing game} 0,131 so với \texttt{Null-S} 0,139, $\Delta = -0{,}008$ [$-0{,}040; +0{,}024$]); nhánh lọc mật độ \texttt{S-dense} cũng không cải thiện định vị (0,132 so với \texttt{S} 0,131), còn so sánh với Grad-CAM (\texttt{C-CAM} 0,041) chỉ mang tính mô tả. Khảo sát mặt nạ ReX ghi nhận tín hiệu hình ảnh yếu (HU trung vị dọc tia $-350$, 76\% điểm ảnh có $\pi^2 < 0{,}05$ ở khảo sát trước chạy và 66\% ở tập giữ sau chạy; chênh CT--DRR 4--62 HU). Vì điều kiện tiền đề Q1 không đạt, câu hỏi lợi ích đa nhiệm Q2 không được đánh giá và nhánh phân đoạn được dừng lại (Bảng~\ref{tab:t5}).
 \end{itemize}
 
 \FloatBarrier
 \subsubsection{Chặng 2: Kiểm tra các nguyên nhân khả dĩ khiến chuyển giao trực tiếp chưa vượt B0}
-$\indent$ Để giải thích vì sao chuyển giao trực tiếp chưa vượt đường tắt B0 (0,688 trên 6.261 ảnh D59), Chặng 2 kiểm tra tuần tự các giả thuyết lọc nguồn DRR (M1b), thay thế hoặc trộn với ảnh người lớn thật và mô hình nền y khoa (R1, K3c, M7), khoảng cách tuổi trên cùng hệ thống NIH (T6), cùng phân tích hậu nghiệm về tín hiệu ảnh của M1 (ghép metadata và X1).
-
-\paragraph{1. Nguyên nhân phía nguồn DRR (M1b):}
-khi áp dụng bộ lọc giữ 237/522 CT dương có vùng tổn thương chiếu rõ ở cả tập huấn luyện và tập chọn checkpoint (chi tiết ở Phụ lục~\ref{sec:pl-detail}, Bảng~\ref{tab:m1b}), biến thể lọc vùng nhìn thấy \texttt{m1\_vis} (20 lượt) đạt 0,637 ($\Delta = +0{,}035$ [$+0{,}017; +0{,}053$] theo KTC 97,5\% Bonferroni so với 20 lượt M1 đối ứng 0,602), nhưng chỉ 2/4 fold đạt $+0{,}03$ (yêu cầu $\geq 3/4$) nên kết luận là \textbf{không kết luận}. Biến thể lấy một tư thế mỗi epoch \texttt{m1\_vis\_onepose} (12 lượt) đạt 0,621 ($\Delta = +0{,}006$ so với nền 12 lượt M1 là 0,615), kết luận \textbf{không cải thiện}. Vì không biến thể nào đạt điều kiện chạy đối chứng xáo nhãn riêng và cả hai vẫn dưới 0,688, chỉnh sửa phía nguồn chưa đủ tháo gỡ giới hạn zero-shot.
-
-\paragraph{2. DRR so với ảnh X-quang người lớn thật (R1), nguồn trộn (K3c) và mô hình nền zero-shot (M7):}
-Bảng~\ref{tab:stage2} trình bày số liệu zero-shot trên tập gộp VinDr-PCXR cạnh kết quả kiểm tra khoảng cách tuổi T6:
+$\indent$ Để giải thích vì sao M1 chưa vượt B0 (0,688 trên 6.261 ảnh tập gộp cross-fit, quyết định D59, Phụ lục~\ref{sec:pl-decisions}), Chặng 2 kiểm tra bốn hướng đối chứng và chẩn đoán; số liệu tổng hợp ở Bảng~\ref{tab:stage2} và trực quan hoá ở Hình~\ref{fig:stage2-diag}.
 
 \begin{table}[!htbp]
 \centering
@@ -257,45 +255,41 @@ Probe ImageNet đóng băng & 0,686 / 0,673 & $+0{,}013$ \\
 \end{tabularx}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize Phần A: M7 đạt AP (precision) 0,168 [0,122; 0,218] (đánh giá độc lập trên D59, chưa có hiệu ghép cặp $\Delta$/KTC với M1/B0); trên NIH nhi (mô tả), R1 đạt 0,734 có trọng số tư thế (0,796 tầng PA, 0,740 tầng AP); cột AP (precision) lược bỏ do sai lệch giữa 0,068 và 0,094 giữa hai mã tổng hợp. Phần B: hiệu từng lượt M1 là $+0{,}080$ (SD 0,032, 12/12 dương); hiệu trừ probe $\Delta_{\text{M1}} - \Delta_{\text{probe}} = +0{,}057$ (ước lượng điểm, chưa có KTC); gradient qua 5 tầng tuổi đạt $\rho = 0{,}200$.}
+\parbox{\textwidth}{\footnotesize Phần A: lược cột AP (chỉ số) do lệch giữa 0,068 và 0,094 ở hai mã tổng hợp; trên NIH nhi, R1 đạt 0,734 (PA 0,796; AP 0,740). Phần B: $\Delta$ từng lượt M1 $+0{,}080$ (12/12 dương); $\Delta_{\text{M1}} - \Delta_{\text{probe}} = +0{,}057$ (chưa có KTC).}
 \end{table}
 
-\begin{itemize}[topsep=4pt,itemsep=2pt]
-    \item \textbf{Nguồn X-quang người lớn thật (R1):} trên tập giữ ra NIH PA, R1 đạt 0,850 (vượt metadata 0,570 và \texttt{Null-R1} 0,509); trên VinDr-PCXR, R1 đạt $0{,}684 \pm 0{,}030$, vượt M1 ($\Delta = +0{,}069$ [$+0{,}040; +0{,}097$]) và giảm gần nửa SD giữa lượt, nhưng \textbf{vẫn không vượt ngưỡng B0 0,688}. Do hai nguồn khác đồng thời về cỡ mẫu (2.023 bệnh nhân NIH so với 522 CT), loại nhãn và thiết bị, chênh lệch $+0{,}069$ chưa thể quy riêng cho độ chân thực DRR; ngoài ra 72\% ảnh dương R1 mang kèm bệnh đồng mắc nên chưa cô lập được tín hiệu đông đặc.
-    \item \textbf{Nguồn trộn 1:1 ảnh thật + DRR (K3c):} đạt ngưỡng kiểm soát (\texttt{MX-null} 0,545; giữ ra NIH PA 0,850), nhánh \texttt{MX} đạt $0{,}695 \pm 0{,}019$ (KTC 95\% $[0{,}663; 0{,}723]$). Dù vượt M1 ($\Delta = +0{,}080$ [$+0{,}057; +0{,}103$], 4/4 fold), cận dưới 0,663 vẫn dưới B0 và hiệu so với R1 chỉ là $+0{,}011$ [$-0{,}003; +0{,}025$] (1/4 fold $\geq +0{,}03$), nên kết luận là \textbf{trộn không giúp} ở chế độ zero-shot (lưu ý \texttt{MX} còn đi qua tổng lượng mẫu huấn luyện nhiều hơn R1).
-    \item \textbf{Mô hình nền BiomedCLIP zero-shot (M7):} đánh giá độc lập với cặp câu mô tả cố định trên toàn bộ 6.261 ảnh D59 đạt AUROC 0,729 [0,691; 0,766] (dao động từ 0,680 đến 0,767 qua 5 fold) và AP (precision) 0,168 [0,122; 0,218]. Vì chưa hoàn tất phép so ghép cặp ID ảnh với 12 lượt M1 hoặc B0, và bản thân mô hình đóng băng không học nhãn nên không có đối chứng xáo nhãn riêng, kết quả hiện chỉ ghi nhận ở mức tham chiếu mô tả độc lập (chưa kiểm định thống kê giả thuyết $\text{M7} > \text{M1}$, không gán là đạt toàn bộ luật hiệu quả và không trừ trực tiếp với nhánh học có giám sát M8).
-\end{itemize}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/p1_stage2_diag.pdf}
+\caption[Tổng hợp kết quả Chặng 2 và forest plot hiệu chênh lệch]{Tổng hợp Chặng 2: (a) AUROC tầng PA qua 5 tầng tuổi của T6 trên NIH; (b) forest plot hiệu $\Delta$ AUROC và KTC (*M1b dùng KTC 97,5\% Bonferroni; T6 theo bệnh nhân; các hiệu khác theo ảnh)}
+\label{fig:stage2-diag}
+\end{figure}
 
-\paragraph{3. Khoảng cách tuổi trên cùng bộ dữ liệu NIH (T6):}
 \begin{itemize}[topsep=4pt,itemsep=2pt]
-    \item Khi chấm lại 24 checkpoint gốc của M1 ở tầng PA giữa người lớn và trẻ em trên cùng hệ thống NIH (Phần B Bảng~\ref{tab:stage2}), dù 4/6 tiêu chí ủng hộ giả thuyết tuổi đều đạt (và 12/12 lượt dương, hiệu trừ probe $+0{,}057$), cận dưới KTC của hiệu chính $+0{,}070$ vẫn là $-0{,}013$ (chứa 0, một phần do NIH nhi chỉ còn 48 bệnh nhân dương PA) và tương quan hạng qua 5 tầng tuổi chỉ đạt $\rho = 0{,}200$ ($< 0{,}60$). Kết luận chính của T6 là \textbf{không kết luận}.
-\end{itemize}
-
-\paragraph{4. Phân tích bổ sung (hậu nghiệm, sau khi thấy số liệu):}
-Chi tiết các phép kiểm hậu nghiệm đặt tại Phụ lục~\ref{sec:pl-detail} (Bảng~\ref{tab:x1}):
-\begin{itemize}[topsep=4pt,itemsep=2pt]
-    \item \textbf{Ghép điểm ảnh với metadata trên VinDr-PCXR (20 lượt):} ghép logit M1 vào hồi quy metadata nâng AUROC từ 0,643 lên 0,688 (20/20 lượt dương), còn ghép B0 đầy đủ với ensemble \texttt{m1\_vis} đạt 0,739 ($\Delta = +0{,}092$ [$+0{,}060; +0{,}125$] so với B0; bản xáo nhãn đạt 0,650). Tuy nhiên mô hình ghép dùng nhãn đích để khớp hệ số và bản thân ensemble \texttt{m1\_vis} đứng riêng chưa vượt B0 có kiểm định ($\Delta = +0{,}052$, KTC Bonferroni $[-0{,}006; +0{,}109]$).
-    \item \textbf{Ba phép kiểm tín hiệu X1 (12 lượt M1 gốc):} (i) \texttt{X1a} trên NIH nhi cho thấy \texttt{STACK} vượt \texttt{META} ($+0{,}204$ tràn dịch, $+0{,}141$ đông đặc) nhưng trung bình từng lượt M1 (0,684 và 0,639) chưa vượt rõ \texttt{PROBE} ImageNet (0,711 và 0,636); (ii) \texttt{X1b} trên nhóm \texttt{A-only} (tràn dịch không đông đặc, gán dương) và \texttt{B-only} (ngược lại; còn bệnh đồng mắc khác) cho cùng thứ tự xếp hạng (0,637 và 0,638) nghiêng về tràn dịch, nên chưa xác nhận tính đặc hiệu theo dấu hiệu; (iii) \texttt{X1c} che hộp vùng tổn thương nhóm \texttt{airspace} (72 ảnh kiểm tra có hộp, rộng hơn 35 ảnh \texttt{Consolidation}) làm giảm logit hơn che ngẫu nhiên ở 9/12 lượt M1 (đối chứng xáo nhãn chỉ đạt 1/12), đạt sát ngưỡng và gợi ý một phần điểm dựa vào vùng tổn thương liên quan.
+    \item \textbf{Lọc phía nguồn DRR (M1b, Bảng~\ref{tab:m1b}):} giữ 237/522 CT dương nhìn rõ ở cả tập huấn luyện và tập chọn checkpoint, \texttt{m1\_vis} (20 lượt) tăng lên 0,637 so với 20 lượt M1 đối ứng (0,602) nhưng chỉ 2/4 fold đạt $+0{,}03$ (\textbf{không kết luận}), còn \texttt{m1\_vis\_onepose} đạt 0,621 ($\Delta = +0{,}006$, \textbf{không cải thiện}). Cả hai dưới 0,688 và không đủ điều kiện chạy null riêng.
+    \item \textbf{Nguồn thật (R1), nguồn trộn (K3c) và mô hình nền (M7, Phần A Bảng~\ref{tab:stage2}, Hình~\ref{fig:stage2-diag}b):} R1 (NIH PA giữ ra 0,850) vượt M1 và giảm gần nửa SD giữa lượt nhưng vẫn dưới B0 (chưa quy riêng cho độ chân thực DRR do khác cỡ mẫu 2.023 bệnh nhân, nhãn máy và 72\% đồng mắc). Nhánh trộn \texttt{MX} có cận dưới KTC (0,663) dưới 0,688 và hiệu so với R1 đạt 1/4 fold $\geq +0{,}03$ $\to$ \textbf{trộn không giúp} (dù tổng mẫu huấn luyện nhiều hơn R1). M7 (AP (chỉ số) 0,168 [0,122; 0,218]) chỉ là tham chiếu mô tả độc lập vì không có null riêng, chưa ghép cặp KTC với M1/B0 và không trừ trực tiếp với M8.
+    \item \textbf{Khoảng cách tuổi trên NIH PA (T6, Phần B Bảng~\ref{tab:stage2}, Hình~\ref{fig:stage2-diag}a--b):} 4/6 tiêu chí đạt (12/12 lượt dương, hiệu trừ probe $+0{,}057$), nhưng KTC hiệu chính vẫn chứa 0 (nhi chỉ có 48 bệnh nhân dương PA) và đường cong 5 tầng tuổi không tăng đơn điệu ($\rho = 0{,}200 < 0{,}60$) $\to$ \textbf{không kết luận}.
+    \item \textbf{Phân tích hậu nghiệm bản chất tín hiệu (M1 + metadata và X1, Bảng~\ref{tab:x1}):} ghép logit M1/ensemble \texttt{m1\_vis} với metadata và B0 trên VinDr làm tăng AUROC rõ (Hình~\ref{fig:stage2-diag}b; lưu ý dùng nhãn đích khớp hệ số và ensemble \texttt{m1\_vis} đứng riêng chưa vượt B0 theo KTC Bonferroni $[-0{,}006; +0{,}109]$). Với 12 lượt M1 gốc: \texttt{X1a} cho thấy \texttt{STACK} vượt \texttt{META} nhưng M1 chưa tách rõ khỏi \texttt{PROBE} ImageNet; \texttt{X1b} đạt kết luận đăng ký \textbf{đặc hiệu một chiều} (cận dưới 0,574 $> 0{,}5$) nhưng phân tích mô tả ghi nhận hai mô hình cùng xếp hạng nghiêng về tràn dịch (0,637 và 0,638) nên chưa chứng minh đặc hiệu dấu hiệu; \texttt{X1c} che hộp nhóm \texttt{airspace} (72 ảnh kiểm tra, rộng hơn 35 ảnh \texttt{Consolidation}) làm giảm logit hơn che hộp hoán đổi lấy từ ảnh khác ($+0{,}275$ so với $+0{,}003$ ở null) ở 9/12 lượt M1 (null 1/12), đạt kết luận đăng ký ``điểm dựa vào vùng tổn thương'' ngay sát ngưỡng tối thiểu nên chỉ diễn giải thận trọng là một phần điểm dựa vào vùng tổn thương liên quan.
 \end{itemize}
 
 Tổng hợp Chặng 2 cho thấy cả nguồn X-quang thật R1 (0,684) lẫn nguồn trộn \texttt{MX} (0,695, cận dưới 0,663) đều chưa vượt 0,688 ở chế độ zero-shot, trong khi phân tích bổ sung xác nhận M1 mang thông tin ảnh ngoài metadata. Điều này dẫn trực tiếp sang Chặng 3: kiểm chứng DRR ở vai trò \textbf{trọng số khởi tạo khi có ít nhãn đích}.
 
 \FloatBarrier
 \subsubsection{Chặng 3 (Trọng tâm): DRR làm khởi tạo khi có ít nhãn đích (K1, K2, K3b, K3a2 và M8)}
-$\indent$ Khác với kiểm định phân loại trực tiếp ở T1, Chặng 3 đánh giá giá trị của trạng thái khởi tạo trọng số theo giao thức tinh chỉnh với $K$ nhãn đích đã trình bày ở Chương~6 (mục~\ref{sec:pp-k} và mục~\ref{sec:pp-protocol}, bỏ ngưỡng B0 toàn tập 0,688 do khác ngân sách nhãn). Ký hiệu các nhánh \texttt{P-K}, \texttt{A-K}, \texttt{T-K}, \texttt{N-K}, \texttt{AN-K}, \texttt{B0-K}, \texttt{S-K}, \texttt{L-K} và \texttt{PL-K} tương ứng với bộ nhánh ở Chương 6 kèm hậu tố ngân sách nhãn $K$, bổ sung nhánh mô tả \texttt{R-K} của M8; bảng AUROC đầy đủ đặt tại Phụ lục~\ref{sec:pl-detail} (Bảng~\ref{tab:k1}).
+$\indent$ Khác với kiểm định phân loại trực tiếp ở T1, Chặng 3 đánh giá giá trị của trạng thái khởi tạo trọng số theo giao thức tinh chỉnh với $K$ nhãn đích đã trình bày ở Chương~6 (mục~\ref{sec:pp-k} và mục~\ref{sec:pp-protocol}, bỏ ngưỡng B0 toàn tập 0,688 do khác ngân sách nhãn). Các nhánh \texttt{P}, \texttt{A}, \texttt{T}, \texttt{N}, \texttt{AN}, \texttt{B0}, \texttt{S}, \texttt{L} và \texttt{PL} tương ứng với bộ nhánh ở Chương 6, bổ sung nhánh mô tả \texttt{R} của M8; bảng AUROC đầy đủ đặt tại Phụ lục~\ref{sec:pl-detail} (Bảng~\ref{tab:k1}).
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{\figdir/p1_k1_k2_curve.pdf}
-\caption[Kết quả đường cong và đối chiếu ghép cặp của K1, K2, K3 và M8]{Tổng hợp Chặng 3 trên VinDr-PCXR. (a) Đường cong AUROC trung bình 15 ô qua bốn mức $K$ cùng điểm \texttt{AN-20} của K3b và đường cong mô tả \texttt{R-K} của M8; (b) Forest plot hiệu ghép cặp và KTC 95\% tại mốc chính $K = 20$ cho K1, K2, K3b và K3a2}
+\caption[Kết quả đường cong và đối chiếu ghép cặp của K1, K2, K3 và M8]{Tổng hợp Chặng 3 trên VinDr-PCXR: (a) đường cong AUROC trung bình 15 ô qua bốn mức $K$; (b) forest plot hiệu ghép cặp và KTC 95\% tại $K = 20$}
 \label{fig:k1-k2}
 \end{figure}
 
-Hình~\ref{fig:k1-k2} minh hoạ toàn bộ xu hướng đường cong $K$ và các hiệu quyết định tại $K = 20$. Theo thiết kế đặt trước của \textbf{K1}, khởi tạo từ DRR (\texttt{P-K}) khẳng định được giá trị tiền huấn luyện nếu thoả đồng thời năm tiêu chí tại $K = 20$: (i) vượt nhánh tinh chỉnh từ ImageNet (\texttt{T-K}) tối thiểu $+0{,}03$ ở mức gộp, đạt $+0{,}03$ ở $\geq 3/5$ fold và có cận dưới KTC 95\% $> 0$; (ii) có cận dưới KTC 95\% $> 0$ khi so lần lượt với DRR xáo nhãn (\texttt{N-K}), ImageNet đóng băng (\texttt{L-K}) và mô hình metadata cùng ngân sách (\texttt{B0-K}); và (iii) không kém mô hình ghép M1 với B0 (\texttt{S-K}) với cận dưới KTC 95\% $> -0{,}02$. Kết quả thống kê tại Bảng~\ref{tab:k1-delta} cho thấy cả năm tiêu chí đều đạt.
+Hình~\ref{fig:k1-k2} minh hoạ toàn bộ xu hướng đường cong $K$ và các hiệu quyết định tại $K = 20$. Theo thiết kế đặt trước của \textbf{K1}, khởi tạo từ DRR (\texttt{P}) khẳng định được giá trị tiền huấn luyện nếu thoả đồng thời năm tiêu chí tại $K = 20$: (i) vượt nhánh tinh chỉnh từ ImageNet (\texttt{T}) tối thiểu $+0{,}03$ ở mức gộp, đạt $+0{,}03$ ở $\geq 3/5$ fold và có cận dưới KTC 95\% $> 0$; (ii) có cận dưới KTC 95\% $> 0$ khi so lần lượt với DRR xáo nhãn (\texttt{N}), ImageNet đóng băng (\texttt{L}) và mô hình metadata cùng ngân sách (\texttt{B0}); và (iii) không kém mô hình ghép M1 với B0 (\texttt{S}) với cận dưới KTC 95\% $> -0{,}02$. Kết quả thống kê tại Bảng~\ref{tab:k1-delta} cho thấy cả năm tiêu chí đều đạt.
 
 \begin{table}[!htbp]
 \centering
-\caption{K1. Hiệu ghép cặp theo ô $\Delta = \texttt{P-K} - \texttt{X-K}$ và kết quả kiểm định tại $K = 20$}
+\caption{K1. Hiệu ghép cặp theo ô $\Delta = \texttt{P} - \texttt{X}$ và kết quả kiểm định tại $K = 20$}
 \label{tab:k1-delta}
 \small
 \setlength{\tabcolsep}{5pt}
@@ -303,16 +297,16 @@ Hình~\ref{fig:k1-k2} minh hoạ toàn bộ xu hướng đường cong $K$ và c
 \toprule
 \textbf{Đối chứng} & \textbf{$\Delta$ TB [KTC 95\%]} & \textbf{Fold $\geq +0{,}03$} & \textbf{Ô $> 0$} & \textbf{Kết quả} \\
 \midrule
-\texttt{T-K} & $+0{,}068$ [$+0{,}048$; $+0{,}088$] & 5/5 & 15/15 & Đạt \\
-\texttt{L-K} & $+0{,}152$ [$+0{,}123$; $+0{,}181$] & 5/5 & 15/15 & Đạt \\
-\texttt{N-K} & $+0{,}085$ [$+0{,}062$; $+0{,}108$] & 5/5 & 15/15 & Đạt \\
-\texttt{B0-K} & $+0{,}145$ [$+0{,}111$; $+0{,}182$] & 5/5 & 15/15 & Đạt \\
-\texttt{S-K} & $+0{,}096$ [$+0{,}067$; $+0{,}128$] & 5/5 & 15/15 & Đạt \\
+\texttt{T} & $+0{,}068$ [$+0{,}048$; $+0{,}088$] & 5/5 & 15/15 & Đạt \\
+\texttt{L} & $+0{,}152$ [$+0{,}123$; $+0{,}181$] & 5/5 & 15/15 & Đạt \\
+\texttt{N} & $+0{,}085$ [$+0{,}062$; $+0{,}108$] & 5/5 & 15/15 & Đạt \\
+\texttt{B0} & $+0{,}145$ [$+0{,}111$; $+0{,}182$] & 5/5 & 15/15 & Đạt \\
+\texttt{S} & $+0{,}096$ [$+0{,}067$; $+0{,}128$] & 5/5 & 15/15 & Đạt \\
 \bottomrule
 \end{tabularx}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize Tại $K = 20$, \texttt{P-K} đạt $0{,}755 \pm 0{,}036$ so với \texttt{T-K} $0{,}687 \pm 0{,}037$, \texttt{N-K} $0{,}670 \pm 0{,}055$, \texttt{L-K} $0{,}603 \pm 0{,}045$, \texttt{B0-K} $0{,}610 \pm 0{,}056$ và \texttt{S-K} $0{,}660 \pm 0{,}051$. Về mô tả theo ngân sách nhãn, \texttt{P-10} (0,733) gần \texttt{T-40} (0,728) dù dùng ít ảnh dương hơn bốn lần, nhưng chưa có kiểm định thống kê trực tiếp cho hiệu này.}
+\parbox{\textwidth}{\footnotesize AUROC đầy đủ 4 mức $K$ xem Bảng~\ref{tab:k1}; điểm ước lượng \texttt{P} ở $K=10$ (0,733) gần \texttt{T} ở $K=40$ (0,728) chỉ mang tính mô tả (chưa kiểm định trực tiếp).}
 \end{table}
 
 \begin{table}[!htbp]
@@ -323,25 +317,25 @@ Hình~\ref{fig:k1-k2} minh hoạ toàn bộ xu hướng đường cong $K$ và c
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.9cm} c c c X @{}}
 \toprule
-\multicolumn{5}{@{}p{\textwidth}@{}}{\textit{Phần A (K2): Đối chiếu khởi tạo X-quang người lớn thật (\texttt{A-K}) và DRR (\texttt{P-K}) qua 4 mức $K$}} \\
-\textbf{Mức $K$} & \textbf{\texttt{A-K} (TB $\pm$ SD)} & \textbf{\texttt{P-K} (TB $\pm$ SD)} & \textbf{$\Delta(\texttt{A-K} - \texttt{P-K})$} & \textbf{KTC 95\% (15 ô)} \\
+\multicolumn{5}{@{}p{\textwidth}@{}}{\textit{Phần A (K2): Đối chiếu khởi tạo X-quang người lớn thật (\texttt{A}) và DRR (\texttt{P}) qua 4 mức $K$}} \\
+\textbf{Mức $K$} & \textbf{\texttt{A} (TB $\pm$ SD)} & \textbf{\texttt{P} (TB $\pm$ SD)} & \textbf{$\Delta(\texttt{A} - \texttt{P})$} & \textbf{KTC 95\% (15 ô)} \\
 \midrule
 $K = 10$ & 0,721 $\pm$ 0,042 & 0,733 $\pm$ 0,034 & $-0{,}012$ & [$-0{,}030$; $+0{,}008$] \\
 \textbf{$K = 20$ (chính)} & \textbf{0,743 $\pm$ 0,033} & \textbf{0,755 $\pm$ 0,036} & \textbf{$-0{,}012$} & \textbf{[$-0{,}030$; $+0{,}007$]} \\
 $K = 40$ & 0,767 $\pm$ 0,040 & 0,776 $\pm$ 0,035 & $-0{,}008$ & [$-0{,}026$; $+0{,}010$] \\
 $K =$ tất cả & 0,807 $\pm$ 0,024 & 0,823 $\pm$ 0,023 & $-0{,}016$ & [$-0{,}033$; $+0{,}001$] \\
 \midrule
-\multicolumn{5}{@{}p{\textwidth}@{}}{\textit{Phần B (K3b và M8): Tách vai trò nhãn nguồn (\texttt{AN-K}) và đối chiếu Rad-DINO (\texttt{R-K}) tại $K = 20$}} \\
+\multicolumn{5}{@{}p{\textwidth}@{}}{\textit{Phần B (K3b và M8): Tách vai trò nhãn nguồn (\texttt{AN}) và đối chiếu Rad-DINO (\texttt{R}) tại $K = 20$}} \\
 \textbf{Phép so sánh} & \textbf{Mốc so sánh} & \textbf{Hiệu $\Delta$ [KTC 95\%]} & \textbf{Ô / Fold} & \textbf{Nhận xét} \\
 \midrule
-$\texttt{A-20} - \texttt{AN-20}$ (K3b) & 0,743 vs 0,657 & $+0{,}086$ [$+0{,}067$; $+0{,}108$] & 15/15; 5/5 fold & Nhãn thật của R1 góp phần lợi ích \\
-$\texttt{AN-20} - \texttt{T-20}$ (K3b) & 0,657 vs 0,687 & $-0{,}031$ [$-0{,}052$; $-0{,}012$] & 3/15 ô $> 0$ & Null-R1 không hơn ImageNet \\
-$\texttt{R-20} - \texttt{Rnull-20}$ (M8) & 0,835 vs 0,471 & $+0{,}364$ [$+0{,}327$; $+0{,}399$] & 15/15; 5/5 fold & Vượt null riêng; chưa ghép K1 \\
+$\texttt{A} - \texttt{AN}$ (K3b) & 0,743 vs 0,657 & $+0{,}086$ [$+0{,}067$; $+0{,}108$] & 15/15; 5/5 fold & Nhãn thật của R1 góp phần lợi ích \\
+$\texttt{AN} - \texttt{T}$ (K3b) & 0,657 vs 0,687 & $-0{,}031$ [$-0{,}052$; $-0{,}012$] & 3/15 ô $> 0$ & Null-R1 không hơn ImageNet \\
+$\texttt{R} - \texttt{Rnull}$ (M8) & 0,835 vs 0,471 & $+0{,}364$ [$+0{,}327$; $+0{,}399$] & 15/15; 5/5 fold & Vượt null riêng; chưa ghép K1 \\
 \bottomrule
 \end{tabularx}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize Ở $K=20$: \texttt{A-20} cũng vượt \texttt{T-20} ($+0{,}056$ [$+0{,}038$; $+0{,}072$]) và \texttt{N-20} ($+0{,}073$ [$+0{,}052$; $+0{,}092$]); \texttt{Null-R1} trước tinh chỉnh đạt 0,500 và $\texttt{AN-20}-\texttt{N-20}=-0{,}014$ [$-0{,}038$; $+0{,}008$]. Hiệu $\texttt{A-K}-\texttt{AN-K}$ ở $K = 10, 20, 40, \text{tất cả}$ lần lượt là $+0{,}091$; $+0{,}086$; $+0{,}067$; $+0{,}025$. Với M8 (75 lượt khớp, \texttt{R-K} đạt 0,796; 0,835; 0,858; 0,868 qua bốn mức $K$), tại $K=20$ mô hình đạt AP 0,332 [0,295; 0,399] và độ nhạy 0,620 tại độ đặc hiệu thực tế 0,900 (ngưỡng \texttt{val}); hiện còn thiếu các hiệu ghép cặp \texttt{R-P}, \texttt{R-L}, \texttt{R-B0}, \texttt{R-S} và bước kiểm tra điều kiện \texttt{T-all}, \texttt{L-all} $< 0{,}60$ trên artifact khớp \texttt{labeled\_ids}.}
+\parbox{\textwidth}{\footnotesize Tại $K=20$: \texttt{A} vượt \texttt{T} ($+0{,}056$) và \texttt{N} ($+0{,}073$); M8 đạt AP 0,332 và độ nhạy 0,620 ở đặc hiệu 0,900. Với M8, hiện còn thiếu các hiệu ghép cặp trực tiếp $\texttt{R}-\texttt{P}$, $\texttt{R}-\texttt{L}$, $\texttt{R}-\texttt{B0}$, $\texttt{R}-\texttt{S}$ và bước đối chiếu tự động điều kiện không đọc (\texttt{T}, \texttt{L} $< 0{,}60$ tại $K=\text{tất cả}$ -- vốn đã đạt ở K1 với $0{,}789$ và $0{,}673$ tại Bảng~\ref{tab:k1}) trên cùng tệp dự đoán khớp danh sách mã ảnh có nhãn.}
 \end{table}
 
 \begin{table}[!htbp]
@@ -365,20 +359,20 @@ $\texttt{E\_PA} - \texttt{E\_AA2}$ & 0,764 vs 0,752 & $+0{,}012$ [$+0{,}002$; $+
 \end{tabularx}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize Kết luận K3a2 là \textbf{không kết luận} vì điều kiện bổ sung đòi hỏi cả hai hiệu cùng đạt. Ở góc độ mô tả, ghép hai nguồn so với từng mô hình đơn đạt $\texttt{E\_PA} - \texttt{P-20} = +0{,}008$ [$-0{,}001$; $+0{,}018$] và $\texttt{E\_PA} - \texttt{A-20} = +0{,}021$ [$+0{,}011$; $+0{,}030$]; tương quan hạng giữa P-20 và A-20 là 0,645.}
+\parbox{\textwidth}{\footnotesize Mô tả tại $K=20$: $\texttt{E\_PA}-\texttt{P}=+0{,}008$ [$-0{,}001$; $+0{,}018$], $\texttt{E\_PA}-\texttt{A}=+0{,}021$ [$+0{,}011$; $+0{,}030$]; tương quan hạng giữa \texttt{P} và \texttt{A} là 0,645.}
 \end{table}
 
-Bốn xu hướng nổi bật của Chặng 3 (Bảng~\ref{tab:k1-delta}--\ref{tab:k3a}):
+Năm kết quả chính của Chặng 3 (Bảng~\ref{tab:k1-delta}--\ref{tab:k3a}):
 \begin{itemize}[topsep=4pt,itemsep=2pt]
-    \item \textbf{Khởi tạo DRR vượt cả năm đối chứng ở $K = 20$ (K1):} \texttt{P-K} (0,755) dẫn đầu đồng đều qua 15/15 ô và 5/5 fold, khẳng định giá trị của mô hình DRR khi tinh chỉnh với ít nhãn đích.
-    \item \textbf{Khởi tạo từ 522 CT DRR không kém 8.092 ảnh thật (K2):} cận trên KTC của $\Delta(\texttt{A-20}-\texttt{P-20}) = -0{,}012$ là $+0{,}007 < +0{,}03$, đạt tiêu chí không kém theo biên một chiều 0,03. Kết luận này không chứng minh tương đương hai chiều (cận dưới chạm $-0{,}030$) và mới giới hạn cho đông đặc trên VinDr-PCXR ở $K = 20$.
-    \item \textbf{Lợi ích khởi tạo đến từ nhãn bệnh của nguồn (K3b):} khởi tạo từ ảnh thật bị xáo nhãn (\texttt{AN-20}: 0,657) kém cả ImageNet lẫn \texttt{A-20} ($+0{,}086$, tương đồng với hiệu $+0{,}085$ của DRR thật so với DRR xáo nhãn), cho thấy thông tin nhãn nguồn mới là yếu tố tạo ưu thế (giới hạn: chỉ dùng một checkpoint \texttt{Null-R1} seed 0 mỗi fold nguồn).
-    \item \textbf{Chưa thấy bằng chứng hai nguồn bổ sung cho nhau khi ghép (K3a2):} trên cùng một bộ $K$ nhãn, hiệu $\texttt{E\_PA}-\texttt{E\_PP2}=+0{,}004$ chưa đạt ngưỡng 0,01 nên kết luận là \textbf{không kết luận}; một mô hình \texttt{P-K} đơn lẻ đã đủ trong thiết lập hiện tại.
-    \item \textbf{Mốc mô hình nền Rad-DINO vượt đối chứng xáo nhãn riêng (M8, mô tả):} với cùng bộ nhãn $K = 20$ trên 15 ô, \texttt{R-20} đạt AUROC $0{,}835 \pm 0{,}033$ (AP 0,332) và vượt \texttt{Rnull-20} ($0{,}471 \pm 0{,}105$) tới $+0{,}364$ [$+0{,}327$; $+0{,}399$] (15/15 ô, 5/5 fold). Điểm ước lượng của \texttt{R-20} cao hơn \texttt{P-20} (0,755), song kết luận đối chiếu trực tiếp với các nhánh K1 vẫn giữ ở mức mô tả do chưa tính các hiệu ghép cặp \texttt{R-P}, \texttt{R-L}, \texttt{R-B0}, \texttt{R-S} và chưa kiểm tra trùng lặp dữ liệu tiền huấn luyện của Rad-DINO.
+    \item \textbf{Khởi tạo DRR vượt cả năm đối chứng ở $K = 20$ (K1):} \texttt{P} (0,755) dẫn đầu đồng đều qua 15/15 ô và 5/5 fold, khẳng định giá trị của mô hình DRR khi tinh chỉnh với ít nhãn đích.
+    \item \textbf{Khởi tạo từ 522 CT DRR không kém 8.092 ảnh thật (K2):} cận trên KTC của $\Delta(\texttt{A}-\texttt{P}) = -0{,}012$ là $+0{,}007 < +0{,}03$, đạt tiêu chí không kém theo biên một chiều 0,03. Kết luận này không chứng minh tương đương hai chiều (cận dưới chạm $-0{,}030$) và mới giới hạn cho đông đặc trên VinDr-PCXR ở $K = 20$.
+    \item \textbf{Lợi ích khởi tạo đến từ nhãn bệnh của nguồn (K3b):} khởi tạo từ ảnh thật bị xáo nhãn (\texttt{AN}: 0,657) kém cả ImageNet lẫn \texttt{A} ($+0{,}086$, tương đồng với hiệu $+0{,}085$ của DRR thật so với DRR xáo nhãn), cho thấy thông tin nhãn nguồn mới là yếu tố tạo ưu thế (giới hạn: chỉ dùng một checkpoint \texttt{Null-R1} seed 0 mỗi fold nguồn).
+    \item \textbf{Chưa thấy bằng chứng hai nguồn bổ sung cho nhau khi ghép (K3a2):} trên cùng một bộ $K$ nhãn, hiệu $\texttt{E\_PA}-\texttt{E\_PP2}=+0{,}004$ chưa đạt ngưỡng 0,01 nên kết luận là \textbf{không kết luận}; một mô hình \texttt{P} đơn lẻ đã đủ trong thiết lập hiện tại.
+    \item \textbf{Mốc mô hình nền Rad-DINO vượt đối chứng xáo nhãn riêng (M8, mô tả):} với cùng bộ nhãn $K = 20$ trên 15 ô, \texttt{R} đạt AUROC $0{,}835 \pm 0{,}033$ (AP 0,332) và vượt \texttt{Rnull} ($0{,}471 \pm 0{,}105$) tới $+0{,}364$ [$+0{,}327$; $+0{,}399$] (15/15 ô, 5/5 fold). Điểm ước lượng của \texttt{R} cao hơn \texttt{P} (0,755), song kết luận đối chiếu trực tiếp với các nhánh K1 vẫn giữ ở mức mô tả do chưa tính các hiệu ghép cặp $\texttt{R}-\texttt{P}$, $\texttt{R}-\texttt{L}$, $\texttt{R}-\texttt{B0}$, $\texttt{R}-\texttt{S}$ và chưa kiểm tra trùng lặp dữ liệu tiền huấn luyện của Rad-DINO.
 \end{itemize}
 
 \paragraph{Trạng thái mảng thích nghi miền:}
-theo quy tắc cổng đặt trước ở Chương 6, các nhánh thích nghi miền không nhãn trên VinDr-PCXR chỉ được mở khi M1 vượt ngưỡng B0 (0,688) và đối chứng xáo nhãn. Do 52 lượt M1 và M1b ở mọi biến thể nguồn đều có AUROC trung bình dưới 0,688, các thí nghiệm thích nghi miền (M2 FDA, M4 AdaBN, M5 LMMD) chưa được mở trong giai đoạn 1 và được chuyển sang giai đoạn đồ án tốt nghiệp. Riêng phép kiểm bổ sung M5A (LMMD từ DRR người lớn sang X-quang người lớn của NIH) đã chạy và cho kết quả không kết luận ($\Delta = +0{,}003$ [$-0{,}024$; $+0{,}031$]).
+theo quy tắc cổng đặt trước ở Chương 6, các nhánh thích nghi miền không nhãn trên VinDr-PCXR chỉ được mở khi M1 vượt ngưỡng B0 (0,688) và đối chứng xáo nhãn. Do 52 lượt M1 và M1b ở mọi biến thể nguồn đều có AUROC trung bình dưới 0,688, các thí nghiệm thích nghi miền (M2 FDA, M4 AdaBN, M5 LMMD) chưa được mở trong giai đoạn 1 và được chuyển sang giai đoạn đồ án tốt nghiệp. Riêng nhánh khớp histogram (\texttt{M3}) mới dừng ở mức cài đặt trong kho mã, chưa được lập đặc tả thực nghiệm ở giai đoạn 1.
 
 \FloatBarrier
 \subsection{Phân tích tính khả thi và thảo luận}
@@ -405,10 +399,4 @@ $\indent$ \textbf{Độ tin cậy của nhãn.} Ở nguồn CT, nhóm mã ReX \t
 \textbf{Phạm vi chưa thực hiện ở giai đoạn 1.} Đối chứng nhánh âm NEG, B0 cho toàn bộ dấu hiệu còn lại và các nhánh thích nghi miền không nhãn (M2, M4, M5) chưa được triển khai trên đích nhi; kiểm tra hình ảnh DRR bằng mắt chưa có bác sĩ xác nhận; đồng thời kết quả K1 đến K3 mới áp dụng cho đông đặc trên VinDr-PCXR ở mức $K = 20$.
 
 \subsubsection{Định hướng phát triển cho giai đoạn đồ án tốt nghiệp}
-$\indent$ Từ các kết luận và giới hạn trên, nhóm đề xuất bốn định hướng tiếp theo cho giai đoạn đồ án tốt nghiệp:
-\begin{enumerate}[topsep=4pt,itemsep=2pt]
-    \item \textbf{Kiểm định ngoài tại Bệnh viện Nhi đồng 2 (EXT) và kiểm tra cơ chế sau tinh chỉnh:} chạy đúng một lần đặc tả EXT trên dữ liệu có mã bệnh nhân cho \texttt{P-K}, \texttt{A-K}, \texttt{T-K} tại $K = 20$ theo hai chế độ (zero-shot từ VinDr và tinh chỉnh với $K$ nhãn bệnh viện); lặp lại phép kiểm đặc hiệu dấu hiệu và che hộp (X1) trên mô hình sau tinh chỉnh \texttt{P-K}.
-    \item \textbf{Triển khai mảng thích nghi miền không nhãn (M2 FDA, M4 AdaBN, M5 LMMD):} khi cải thiện tín hiệu nguồn hoặc có tập đích phản ánh tỉ lệ lớp thực tế, thực hiện đầy đủ các nhánh thích nghi miền đã thiết kế ở Chương 6 kèm đối chứng xáo nhãn cho từng nhánh.
-    \item \textbf{Mở rộng sang dấu hiệu thiếu dữ liệu thật công khai:} kiểm chứng giả thuyết từ K2 trên các dấu hiệu nhi hiếm nhãn thật và nâng cao khả năng phân biệt giữa các dấu hiệu hô hấp nhằm khắc phục hạn chế của X1b.
-    \item \textbf{Cải tiến mô phỏng phía nguồn và định vị:} huấn luyện mô hình giảm ảnh hưởng khung xương từ cặp DRR có xương và không xương, cân nhắc bổ sung CT nhi (\texttt{Pediatric-CT-SEG}) để giảm chênh lệch giải phẫu, và chỉ mở lại nhánh định vị khi mặt nạ tổn thương chiếu ra có độ tương phản rõ hơn.
-\end{enumerate}
+$\indent$ Từ các kết luận và giới hạn trên, giai đoạn đồ án tốt nghiệp ưu tiên đặc tả kiểm định ngoài cho ĐATN trên dữ liệu Bệnh viện Nhi đồng 2 (ký hiệu \texttt{EXT}, áp dụng hai ngưỡng đăng ký trước cho \texttt{P-K} ở $K = 20$: $\mathrm{AUROC} \geq 0{,}70$ với cận dưới KTC $> 0{,}60$, và cận dưới KTC của hiệu $\texttt{P-K} - \texttt{T-K} > 0$), đồng thời mở rộng sang mảng thích nghi miền, giảm xương và các dấu hiệu thiếu nhãn công khai. Chi tiết lộ trình 15 tuần và phân công thực hiện trình bày tại Chương~8 (mục~\ref{sec:tongket}, Bảng~\ref{tab:datn-plan}).
