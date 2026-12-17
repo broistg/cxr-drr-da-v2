@@ -6,23 +6,21 @@
 \caption{Cấu hình máy tính}
 \label{tab:env}
 \small
-\begin{tabularx}{\textwidth}{p{3.2cm} X X}
+\begin{tabularx}{\textwidth}{p{3.2cm} X}
 \toprule
-& \textbf{Máy cá nhân} & \textbf{Máy phòng thí nghiệm} \\
+& \textbf{Máy cá nhân} \\
 \midrule
-GPU & NVIDIA RTX 3050 Laptop, 6 GB & 1 $\times$ NVIDIA A100-PCIE, 40 GB (dùng chung) \\
-CPU / RAM & -- & 64 CPU, 515.620 MiB RAM \\
-Hệ điều hành & Windows & Linux 6.8 (driver 535) \\
-Phần mềm & Python 3.12, PyTorch (CUDA), DiffDRR & PyTorch cu126, DiffDRR \\
-Đĩa trống (19/11/2026) & -- & 937,6 GiB \\
-Vai trò & phát triển, chạy thử đường ống & sinh DRR theo lô, huấn luyện \\
+GPU & NVIDIA RTX 3050 Laptop, 6 GB \\
+Hệ điều hành & Windows \\
+Phần mềm & Python 3.12, PyTorch (CUDA), DiffDRR \\
+Vai trò & phát triển, chạy thử đường ống, chạy R1 và K1--K3 \\
 \bottomrule
 \end{tabularx}
 \end{table}
-Ngoài hai máy trên, theo cấu hình và sổ tay vận hành của kho mã, M1b, R1 và K1 được thiết lập chạy trên Modal (GPU L4), K2--K3 chạy trên máy cục bộ hoặc Modal; M7 và M8 chạy độ chính xác FP32 trên một máy cá nhân RTX 3050 4 GB; M5A chạy trên Kaggle (2 $\times$ T4). Theo quy định sử dụng dữ liệu của nhóm, VinDr-PCXR chỉ được xử lý trên máy hoặc Volume Modal của người đã ký thoả thuận, không đưa lên Kaggle hay Colab, và Volume chứa ảnh phải được xoá sau thí nghiệm.
+Các lần chạy R1 và K1--K3 thực hiện trên máy cá nhân ở Bảng~\ref{tab:env}. Ngoài máy này, DRR được sinh trên Modal và M1b chạy trên Modal (GPU L4); M7 và M8 chạy độ chính xác FP32 trên một máy cá nhân RTX 3050 4 GB; M5A chạy trên Kaggle (2 $\times$ T4). Theo quy định sử dụng dữ liệu của nhóm, VinDr-PCXR chỉ được xử lý trên máy hoặc Volume Modal của người đã ký thoả thuận, không đưa lên Kaggle hay Colab, và Volume chứa ảnh phải được xoá sau thí nghiệm.
 
 \subsection{Kết quả chuẩn hoá CT}
-$\indent$ Bảng~\ref{tab:ct-fix} tóm tắt các thông số của hai ca kiểm tra trước và sau khi chuẩn hoá. Sau khi ghi lại, mặt nạ ReX của ca dương nằm đúng trong phế trường ở cả ba mặt cắt và không khí ngoài cơ thể về khoảng $-1000$ HU. Hướng giải phẫu mới được xác định bằng mắt trên hai ca, nên nhóm đăng ký kiểm tra bằng mắt ít nhất 20 ca DRR (hướng tim, vòm hoành, khớp nhãn chiếu). Đến cuối giai đoạn 1, việc kiểm mới thực hiện trên các bảng ảnh nhỏ (12 ca dương và 12 ca âm, hoặc 12 cặp ảnh--mặt nạ) và không thấy lỗi lật hướng; điều kiện 20 ca và xác nhận của bác sĩ còn để mở.
+$\indent$ Bảng~\ref{tab:ct-fix} tóm tắt các thông số của hai ca kiểm tra trước và sau khi chuẩn hoá. Sau khi ghi lại, mặt nạ ReX của ca dương nằm đúng trong phế trường ở cả ba mặt cắt và không khí ngoài cơ thể về khoảng $-1000$ HU. Hướng giải phẫu mới được xác định bằng mắt trên hai ca, nên nhóm đăng ký kiểm tra bằng mắt ít nhất 20 ca DRR (hướng tim, vòm hoành, khớp nhãn chiếu). Nhóm đã kiểm tra bằng mắt các bảng ảnh DRR (12 ca dương và 12 ca âm) và không thấy lỗi lật hướng; việc xác nhận của bác sĩ còn để mở.
 
 \begin{table}[H]
 \centering
@@ -43,9 +41,9 @@ Kích thước tệp & CT thô $\approx$ 113 MB & CT chuẩn hoá 76--88 MB, nh�
 \end{tabularx}
 \end{table}
 
-\subsection{Hiệu năng đường ống sinh DRR}
+\subsection{Tài nguyên cho đường ống sinh DRR}
 \label{sec:kq-drr}
-$\indent$ Trên A100 (PyTorch cu126), sinh 40 tư thế (20 thường + 20 dương, sáu phép chiếu mỗi tư thế) cho một ca mất \textbf{7 giây}, tức khoảng 0,18 giây/tư thế -- nhanh hơn khoảng 6 lần so với ước tính ban đầu 1,1 giây/tư thế đo trên máy 6 GB. Mỗi tệp bộ đệm chiếm khoảng 12 MB cho một (ca, hồ sơ, góc nhìn). Ở lần chạy thí điểm hai ca, tải ba tệp mất 22 giây và chuẩn hoá mất 12,8 và 9,5 giây mỗi ca (chủ yếu CPU, một luồng).
+$\indent$ DRR của nguồn được sinh trên Modal, sau đó bộ đệm phép chiếu được tải lên một kho riêng tư thuộc tổ chức Hugging Face do nhóm lập để các thành viên dùng chung. Mỗi ca gồm 40 tư thế (20 thường + 20 dương), mỗi tư thế sáu phép chiếu; mỗi tệp bộ đệm chiếm khoảng 12 MB cho một (ca, hồ sơ, góc nhìn). Thời gian và bộ nhớ theo độ phân giải lấy mẫu lại đã được so sánh trên GPU 6 GB ở Bảng~\ref{tab:resample}.
 
 \begin{table}[H]
 \centering
@@ -58,16 +56,13 @@ $\indent$ Trên A100 (PyTorch cu126), sinh 40 tư thế (20 thường + 20 dươ
 \midrule
 Số ca CT (dương + âm, hai dấu hiệu) & $\approx$ 1.789 \\
 Dung lượng CT thô cần tải & $\approx$ 307 GB \\
-Thời gian GPU sinh DRR ($1.789 \times 7$ s) & $\approx$ 3,5 giờ \\
-Thời gian tải (ngoại suy, một luồng) & $\approx$ 5 giờ \\
-Thời gian chuẩn hoá (ngoại suy, một luồng) & $\approx$ 5,5 giờ \\
 Bộ đệm DRR & $\approx$ 20--25 GB \\
 Đỉnh đĩa khi chạy theo lô (2 lô $\times$ 20 ca) & $\approx$ 8 GB + bộ đệm \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Điểm nghẽn vì vậy là \emph{tải và chuẩn hoá CT}, không phải GPU -- lý do đường ống được tổ chức thành các lô chồng lấn tải và chiếu, xoá CT sau khi kiểm bộ đệm. Kế hoạch tải tính cho cả hai nhánh Rm và N là 2.027 volume, 349,11 GB CT và 1,37 GB mặt nạ (khoảng 172 MB mỗi CT), vẫn nằm trong giới hạn dừng đã đăng ký (dung lượng dưới chỗ trống trừ 20\%).
+Dung lượng CT thô lớn là lý do đường ống được tổ chức thành các lô chồng lấn tải và chiếu, xoá CT sau khi kiểm bộ đệm. Kế hoạch tải tính cho cả hai nhánh Rm và N là 2.027 volume, 349,11 GB CT và 1,37 GB mặt nạ (khoảng 172 MB mỗi CT), vẫn nằm trong giới hạn dừng đã đăng ký (dung lượng dưới chỗ trống trừ 20\%).
 
 \subsection{Chọn ca âm và cân bằng metadata}
 \label{sec:kq-balance}
@@ -398,7 +393,7 @@ $\indent$ Bốn luận điểm xuyên suốt rút ra từ toàn bộ giai đoạ
     \item \textbf{Cổng 0,688 giúp dừng đúng lúc mảng thích nghi miền:} các nhánh M2, M4, M5 được giữ lại làm trọng tâm cho giai đoạn đồ án tốt nghiệp theo đúng kỷ luật giao thức.
 \end{enumerate}
 
-Về hạ tầng kỹ thuật, đường ống sinh DRR từ CT chạy ổn định (khoảng 7 giây cho 40 tư thế mỗi ca trên A100; ước tính ban đầu 3,5 giờ GPU ứng với $1.789 \times 7$ giây cho hai dấu hiệu, còn số CT thực dùng cho đông đặc là 1.044 ca gồm 522 dương và 522 âm). Nhánh Rm hạ AUROC đường tắt metadata phía nguồn xuống dưới 0,5 (Bảng~\ref{tab:balance}), và kiểm định độc lập bộ lọc văn bản nhánh N ghi nhận độ nhiễm ước lượng 1/100 (Bảng~\ref{tab:review}). Các mốc mô hình nền trên D59 bổ sung thêm góc nhìn tham chiếu: BiomedCLIP zero-shot đạt 0,729 (M7), còn Rad-DINO với 20 nhãn đích đạt 0,835 và vượt đối chứng xáo nhãn $+0{,}364$ (M8); tuy nhiên, việc ghép cặp KTC trực tiếp với M1, B0 và các nhánh K1 được hoàn tất ở giai đoạn tiếp theo.
+Về hạ tầng kỹ thuật, đường ống sinh DRR từ CT chạy ổn định trên Modal (số CT thực dùng cho đông đặc là 1.044 ca gồm 522 dương và 522 âm). Nhánh Rm hạ AUROC đường tắt metadata phía nguồn xuống dưới 0,5 (Bảng~\ref{tab:balance}), và kiểm định độc lập bộ lọc văn bản nhánh N ghi nhận độ nhiễm ước lượng 1/100 (Bảng~\ref{tab:review}). Các mốc mô hình nền trên D59 bổ sung thêm góc nhìn tham chiếu: BiomedCLIP zero-shot đạt 0,729 (M7), còn Rad-DINO với 20 nhãn đích đạt 0,835 và vượt đối chứng xáo nhãn $+0{,}364$ (M8); tuy nhiên, việc ghép cặp KTC trực tiếp với M1, B0 và các nhánh K1 được hoàn tất ở giai đoạn tiếp theo.
 
 \subsubsection{Giới hạn của kết quả}
 $\indent$ \textbf{Độ tin cậy của nhãn.} Ở nguồn CT, nhóm mã ReX \texttt{2b} ban đầu gộp chung đông đặc và xẹp phổi, được tách bằng từ khoá trong mô tả nên còn nguy cơ lẫn nhãn do chưa được bác sĩ xác nhận toàn bộ; nhánh Rm tràn dịch còn dư lệch giới ($\mathrm{SMD} = -0{,}20$), và kiểm tra 12 CT dương đông đặc ghi nhận 2 ca có thiết bị kim loại hoặc dây dẫn (0/12 ở ca âm). Ở đích, nhãn VinDr-PCXR do một bác sĩ đọc; còn NIH ChestX-ray14 rút nhãn tự động từ báo cáo nên có sai sót, tỉ lệ đồng mắc cao (72\% ảnh dương R1 kèm bệnh khác) và tồn tại sai số metadata (13 ảnh đổi phía mốc 18 tuổi theo metadata bản 2020, lệch AP/PA mạnh). Riêng ở K3b, \texttt{Null-R1} xáo nhãn huấn luyện nhưng chọn checkpoint theo nhãn NIH giữ ra thật nên mang nghĩa nhãn vô nghĩa thay vì tự giám sát thuần tuý.
@@ -407,7 +402,7 @@ $\indent$ \textbf{Độ tin cậy của nhãn.} Ở nguồn CT, nhóm mã ReX \t
 
 \textbf{Giới hạn suy luận thống kê.} Các KTC 95\% bootstrap theo ảnh hoặc bệnh nhân chưa gồm biến động giữa lượt huấn luyện (chẳng hạn SD 0,059 ở T1 toàn bộ, 0,067 ở chỉ số chính T3, 0,030 ở R1, 0,019 ở K3c). M7 mới ghi nhận số liệu độc lập (chưa có đối chứng xáo nhãn riêng và chưa tính KTC ghép cặp với M1/B0); M8 chưa tính các hiệu ghép cặp \texttt{R-P}, \texttt{R-L}, \texttt{R-B0}, \texttt{R-S}; K2 là kiểm định một chiều theo biên thực nghiệm 0,03; K3b dùng chung một checkpoint \texttt{Null-R1} seed 0 nên SD giữa ô thấp hơn thực tế; trong K3a2 ba seed cùng fold dùng chung bộ $K$ nhãn; và phép kiểm X1 chưa được lặp lại trên mô hình sau tinh chỉnh \texttt{P-K}.
 
-\textbf{Phạm vi chưa thực hiện ở giai đoạn 1.} Đối chứng nhánh âm NEG, B0 cho toàn bộ dấu hiệu còn lại và các nhánh thích nghi miền không nhãn (M2, M4, M5) chưa được triển khai trên đích nhi; kiểm tra hình ảnh DRR chưa đủ 20 ca và chưa có bác sĩ xác nhận; đồng thời kết quả K1 đến K3 mới áp dụng cho đông đặc trên VinDr-PCXR ở mức $K = 20$.
+\textbf{Phạm vi chưa thực hiện ở giai đoạn 1.} Đối chứng nhánh âm NEG, B0 cho toàn bộ dấu hiệu còn lại và các nhánh thích nghi miền không nhãn (M2, M4, M5) chưa được triển khai trên đích nhi; kiểm tra hình ảnh DRR bằng mắt chưa có bác sĩ xác nhận; đồng thời kết quả K1 đến K3 mới áp dụng cho đông đặc trên VinDr-PCXR ở mức $K = 20$.
 
 \subsubsection{Định hướng phát triển cho giai đoạn đồ án tốt nghiệp}
 $\indent$ Từ các kết luận và giới hạn trên, nhóm đề xuất bốn định hướng tiếp theo cho giai đoạn đồ án tốt nghiệp:

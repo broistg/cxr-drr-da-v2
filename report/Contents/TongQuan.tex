@@ -24,7 +24,7 @@ $\indent$ Bảng~\ref{tab:yeucau} đối chiếu năm yêu cầu của đề cư
 Tìm hiểu ảnh y khoa, CT, X-quang ngực, nguyên lý tạo ảnh, biểu hiện tổn thương & Vật lý suy giảm tia X, thang HU, so sánh biểu hiện bốn dấu hiệu trên CT và X-quang & \ref{sec:lt-anh} \\
 Tìm hiểu học máy, học sâu, kiến trúc cho phân loại/phát hiện/phân vùng & CNN, ResNet, học chuyển giao, bài toán phân loại -- phát hiện -- phân vùng, thích nghi miền, chỉ số đánh giá & \ref{sec:lt-hocsau}--\ref{sec:lt-danhgia} \\
 Khảo sát, lựa chọn và tiền xử lý dữ liệu công khai & So sánh 15 bộ dữ liệu; chọn CT-RATE + ReXGroundingCT (nguồn), VinDr-PCXR và NIH nhi (đích); sửa HU, spacing, hướng trục của CT-RATE & \ref{sec:dulieu}, \ref{sec:pp-ct} \\
-Quy trình cơ sở sinh DRR từ CT và chuyển nhãn 3D thành 2D & Đường ống DiffDRR, DRR thường và DRR có trọng số, nhãn chiếu theo tỉ lệ đóng góp, chạy theo lô trên A100 & \ref{sec:pp-drr}, \ref{sec:kq-drr} \\
+Quy trình cơ sở sinh DRR từ CT và chuyển nhãn 3D thành 2D & Đường ống DiffDRR, DRR thường và DRR có trọng số, nhãn chiếu theo tỉ lệ đóng góp, chạy theo lô & \ref{sec:pp-drr}, \ref{sec:kq-drr} \\
 Xây dựng, huấn luyện, đánh giá mô hình cơ sở trên dữ liệu thật và tổng hợp; phân tích tính khả thi & Mô hình ResNet-18; giao thức M1/B0/null; mức B0 trên hai đích; thí nghiệm không dùng nhãn đích và có $K$ nhãn đích trên nguồn DRR, ảnh thật và nguồn trộn & \ref{sec:pp-model}--\ref{sec:pp-protocol}, \ref{sec:kq-b0}--\ref{sec:kq-khathi} \\
 \bottomrule
 \end{tabularx}
@@ -43,7 +43,7 @@ Cách đặt câu hỏi này có chủ đích: câu hỏi không phải ``AUROC 
 
 \subsection{Đóng góp chính của giai đoạn 1}
 \begin{itemize}
-    \item \textbf{Đường ống dữ liệu CT $\rightarrow$ DRR có nhãn} cho CT-RATE và ReXGroundingCT: phát hiện và sửa ba lỗi của tệp gốc (giá trị chưa phải HU, khoảng cách điểm ảnh trong header sai, hướng trục sai), sinh DRR bằng DiffDRR với nhãn chiếu từ mặt nạ 3D, chạy theo lô tải--chuẩn hoá--chiếu--xoá với tốc độ đo được 0,18 giây/tư thế trên A100.
+    \item \textbf{Đường ống dữ liệu CT $\rightarrow$ DRR có nhãn} cho CT-RATE và ReXGroundingCT: phát hiện và sửa ba lỗi của tệp gốc (giá trị chưa phải HU, khoảng cách điểm ảnh trong header sai, hướng trục sai), sinh DRR bằng DiffDRR với nhãn chiếu từ mặt nạ 3D, chạy theo lô tải--chuẩn hoá--chiếu--xoá (DRR được sinh trên Modal).
     \item \textbf{Bộ dữ liệu nguồn cân bằng}: quy trình chọn ca âm theo phân mức từ báo cáo, ghép cặp 1:1 theo tuổi, độ phân giải và hãng máy; nhánh đối chứng CT bình thường chặt với bộ lọc báo cáo được kiểm định bằng gán nhãn tay hai người.
     \item \textbf{Giao thức đánh giá chống đường tắt}: bài toán nhị phân theo dấu hiệu, chia tập theo bệnh nhân, chọn mô hình bằng \texttt{source\_val}, mức tham chiếu B0, đối chứng xáo nhãn, đánh giá cross-fit trên VinDr-PCXR, đánh giá theo tầng tư thế trên NIH nhi, và quy tắc đọc kết quả được đăng ký trước khi chạy.
     \item \textbf{Số đo về đường tắt}: định lượng mức các yếu tố ngoài tổn thương đạt được trên cả hai miền đích, làm ngưỡng mà mọi mô hình trong giai đoạn 2 phải vượt.
