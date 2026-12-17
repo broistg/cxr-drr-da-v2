@@ -1,58 +1,43 @@
-\textit{Trong chương này, nhóm tổng kết các kết quả đạt được của giai đoạn đồ án chuyên ngành, các hạn chế và khó khăn, và kế hoạch cho giai đoạn đồ án tốt nghiệp.}
-
+\label{sec:tongket}
 \subsection{Kết quả đạt được}
-$\indent$ Đối chiếu với năm yêu cầu của đề cương giai đoạn 1, nhóm đã:
-\begin{enumerate}
-    \item Hệ thống hoá kiến thức nền về vật lý tạo ảnh X-quang và CT, thang HU, biểu hiện các dấu hiệu bệnh trên hai loại ảnh, mô hình toán học của DRR (kể cả khai triển tuyến tính cho phép sinh mọi cấu hình trọng số từ sáu phép chiếu), học sâu cho ảnh y khoa, lý thuyết thích nghi miền và các công cụ thống kê cần cho một đánh giá trung thực.
-    \item Khảo sát 15 bộ dữ liệu CT và X-quang, chọn CT-RATE + ReXGroundingCT làm nguồn (522 CT dương đông đặc, 154 CT dương tràn dịch), VinDr-PCXR và NIH dưới 18 tuổi làm đích, và lập hồ sơ chi tiết cho từng bộ.
-    \item Xây dựng đường ống CT $\rightarrow$ DRR có nhãn chiếu: phát hiện và sửa ba lỗi của dữ liệu phát hành (HU, spacing, hướng trục), sinh DRR bằng DiffDRR với tốc độ 7 giây/40 tư thế trên A100, chạy theo lô với kiểm tra bộ đệm trước khi xoá dữ liệu thô, và chia sẻ bộ đệm có kiểm mã băm.
-    \item Xây dựng dữ liệu nguồn cân bằng: phân mức ca âm theo báo cáo, ghép cặp 1:1 theo metadata đưa AUROC lối tắt từ 0,633--0,750 về 0,440--0,486; nhánh đối chứng CT bình thường với bộ lọc báo cáo được kiểm định bằng gán nhãn tay hai người (độ nhiễm 1/100, $\kappa$ = 0,905 và 1,000).
-    \item Thiết kế mô hình cơ sở và giao thức đánh giá chống đường tắt; đo mức tham chiếu trên hai đích (cận trên 0,688 cho đông đặc trên VinDr-PCXR, 0,697 cho tràn dịch trên NIH nhi) và phát hiện tư thế chụp là đường tắt mạnh trên NIH; thực hiện thử nghiệm sơ bộ đầu--cuối và rút ra bài học rằng trên đích nhi, mô hình chỉ học từ DRR chưa vượt các yếu tố ngoài tổn thương.
-\end{enumerate}
+Trong giai đoạn đồ án chuyên ngành, nhóm đã xây dựng khung dữ liệu nguồn từ ảnh cắt lớp vi tính, quy trình sinh ảnh X-quang tái tạo số (DRR) có nhãn chiếu và chuỗi thí nghiệm phân loại theo ba chặng trên VinDr-PCXR, tập con nhi của NIH ChestX-ray14 và tập đối chiếu người lớn của NIH ChestX-ray14. Kết quả thu được cho thấy: ở chế độ chuyển giao trực tiếp không dùng nhãn đích, cả mô hình học từ DRR lẫn mô hình học từ X-quang người lớn thật hay nguồn trộn đều chưa vượt được ngưỡng đường tắt trên VinDr-PCXR; ngược lại, khi tinh chỉnh với ngân sách ít nhãn đích, khởi tạo từ DRR vượt toàn bộ các mốc đối chứng và đạt tiêu chí không kém khởi tạo từ ảnh người lớn thật theo biên quy ước một chiều, trong đó phần lợi ích chủ yếu gắn với nhãn bệnh của tập nguồn. Do điều kiện chuyển giao trực tiếp không đạt ngưỡng mở nhánh theo quy tắc đặt trước, mảng thích nghi miền được giữ lại cho giai đoạn đồ án tốt nghiệp.
+
+Các hạng mục đã và chưa triển khai trong giai đoạn 1 gồm:
+\begin{itemize}[topsep=4pt,itemsep=3pt]
+    \item \textbf{Hạng mục đã triển khai về dữ liệu và pipeline:} khảo sát các bộ dữ liệu ngực công khai để chốt hai nguồn CT và hai tập đích nhi; chuẩn hoá thể tích CT, ghép cặp ca âm theo metadata và kiểm định bộ lọc văn bản cho nhánh bình thường; xây dựng pipeline sinh DRR theo lô kèm nhãn chiếu 2D và kiểm chứng bộ tham chiếu đường tắt B0 trên các miền đích.
+    \item \textbf{Hạng mục đã triển khai về thực nghiệm mô hình:} đánh giá khả năng chuyển giao trực tiếp và thử nghiệm định vị vùng tổn thương (Chặng 1); kiểm tra các giả thuyết về chất lượng nguồn DRR, nguồn ảnh người lớn thật, nguồn trộn, khoảng cách tuổi và bản chất tín hiệu ảnh (Chặng 2); chứng minh giá trị khởi tạo từ DRR khi tinh chỉnh ít nhãn, đối chiếu với ảnh thật và kiểm tra ghép hai nguồn (Chặng 3), đồng thời hoàn tất đánh giá độc lập cho hai mô hình nền y khoa tham chiếu (M7 và M8).
+    \item \textbf{Hạng mục chưa triển khai ở giai đoạn 1:} các nhánh thích nghi miền không nhãn trên đích nhi (M2, M4, M5; mới có một phép kiểm LMMD trên đích người lớn, M5A), thí nghiệm đối chứng nhánh âm bình thường (NEG), ngưỡng B0 tách riêng cho toàn bộ dấu hiệu ngoài đông đặc và tràn dịch, kiểm định trên dữ liệu Bệnh viện Nhi đồng 2 (EXT) cùng các phép so ghép cặp giữa hai mô hình nền với các nhánh K1 và M1.
+\end{itemize}
 
 \subsection{Hạn chế và khó khăn}
-\begin{itemize}
-    \item \textbf{Chưa có số của thí nghiệm chính trên CT-RATE/ReX.} Phần lớn thời gian của giai đoạn dành cho việc làm đúng dữ liệu (ba lỗi tệp gốc, chọn ca âm, bộ lọc báo cáo) và giao thức; các thí nghiệm T1, T3 đã được đặc tả và cấu hình nhưng chờ sinh xong DRR toàn bộ nguồn.
-    \item \textbf{Khoảng cách tuổi.} Nguồn CT toàn người lớn (CT-RATE chỉ có 7 volume dưới 18 tuổi), trong khi đích chính là nhũ nhi; NIH nhi lại chủ yếu là trẻ lớn.
-    \item \textbf{Nhãn chưa phải chuẩn vàng.} Nhãn đích do một bác sĩ đọc (VinDr-PCXR) hoặc do máy rút (NIH); nhãn nguồn gộp đông đặc với xẹp phổi; bộ lọc báo cáo do thành viên nhóm, không phải bác sĩ, kiểm định.
-    \item \textbf{Dữ liệu và tài nguyên.} Dữ liệu Bệnh viện Nhi đồng 2 chưa sẵn sàng; quyền truy cập VinDr-CXR (cần chứng chỉ) chưa có; tải khoảng 300 GB CT trên máy dùng chung là điểm nghẽn; giấy phép CT-RATE hạn chế việc chia sẻ dữ liệu phái sinh.
-    \item \textbf{Các giả định chưa kiểm chứng}: thông số hình học DRR, luật nhãn 25 điểm ảnh, cách chuẩn hoá cường độ, và việc chia fold VinDr-PCXR theo ảnh (chưa có mã bệnh nhân).
+\begin{itemize}[topsep=4pt,itemsep=3pt]
+    \item \textbf{Độ tin cậy và sự khác biệt của nhãn:} nguồn CT có nhóm mã đông đặc và xẹp phổi ban đầu gộp chung, được tách tự động theo mô tả nên vẫn còn nguy cơ lẫn nhãn do chưa được bác sĩ xác nhận toàn bộ; trên tập đích, VinDr-PCXR do một bác sĩ đọc, còn NIH ChestX-ray14 rút nhãn tự động từ báo cáo nên tồn tại nhiễu nhãn, nhiều bệnh đồng mắc đi kèm và sai lệch thông tin tư thế cũng như độ tuổi.
+    \item \textbf{Độc lập dữ liệu và khả năng tiếp cận:} VinDr-PCXR chưa có mã bệnh nhân nên việc chia tập và đánh giá thực hiện theo ảnh, chưa loại trừ hoàn toàn nguy cơ ảnh tái khám của cùng một bệnh nhi giữa các tập; nhóm cũng chưa tiếp cận được dữ liệu Bệnh viện Nhi đồng 2 để kiểm định ngoài và chưa xác minh mức độ trùng lặp dữ liệu tiền huấn luyện của hai mô hình nền tham chiếu.
+    \item \textbf{Phạm vi kết luận:} kết quả tích cực về khởi tạo DRR khi ít nhãn hiện mới được chứng minh cho dấu hiệu đông đặc trên VinDr-PCXR, chưa kiểm chứng lại bản chất tín hiệu đặc hiệu sau khi tinh chỉnh và chưa mở rộng sang các dấu hiệu hiếm nhãn công khai; bên cạnh đó, kết quả của hai mô hình nền M7 và M8 hiện mới dừng ở mức đánh giá độc lập.
+    \item \textbf{Khó khăn trong triển khai:} dung lượng CT thô lớn đòi hỏi phải tải và sinh DRR theo từng lô nhỏ trên tài nguyên tính toán hạn chế; độ phân tán kết quả giữa các lần chạy mô hình khá lớn so với cỡ mẫu đích hữu hạn, cùng các ràng buộc về bản quyền khiến việc chia sẻ trực tiếp dữ liệu phái sinh bị hạn chế.
 \end{itemize}
 
 \subsection{Kế hoạch thực hiện giai đoạn đồ án tốt nghiệp}
-$\indent$ Kế hoạch dự kiến gồm năm giai đoạn trong 15 tuần, bám theo các yêu cầu của đề cương giai đoạn 2 và nguyên tắc ``mở thí nghiệm theo cổng''.
+Bảng~\ref{tab:datn-plan} tóm tắt kế hoạch 15 tuần cho giai đoạn đồ án tốt nghiệp gồm nội dung, thời gian, phân công nhân sự dự kiến và kết quả mong đợi.
 
-\textbf{Giai đoạn 1: Hoàn tất dữ liệu và mô hình cơ sở (tuần 1--3)}
-\begin{itemize}
-    \item Sinh DRR toàn bộ ca Rm, QC bằng mắt $\geq$ 20 ca (có bác sĩ xem mẫu), chạy kiểm tra ngắn đường huấn luyện trên GPU.
-    \item Chạy T1 (đường cong $N$, đông đặc) và T3 (tràn dịch, NIH nhi); đọc kết quả theo quy tắc đã đăng ký; chạy P1-NEG nếu qua cổng.
-    \item Đánh giá chất lượng ảnh sinh và mức bảo toàn tổn thương: so sánh thống kê cường độ, tần số và đặc trưng mô hình nền giữa DRR và X-quang thật; tỉ lệ tư thế bị loại theo luật nhãn.
-\end{itemize}
-
-\textbf{Giai đoạn 2: Thích nghi miền (tuần 4--7)}
-\begin{itemize}
-    \item Thích nghi mức điểm ảnh (khớp histogram, FDA, dịch ảnh không cặp có ràng buộc nhiệm vụ kiểu TD-GAN) và mức đặc trưng (AdaBN, LMMD); mỗi họ phương pháp một đặc tả đăng ký trước.
-    \item Thử ngẫu nhiên hoá miền khi sinh DRR (độ mờ, nhiễu, tương phản, hồ sơ tư thế rộng hơn) và mô phỏng vật lý thực tế hơn nếu tín hiệu cho phép.
-\end{itemize}
-
-\textbf{Giai đoạn 3: Giảm ảnh hưởng của khung xương (tuần 8--10)}
-\begin{itemize}
-    \item Sinh cặp DRR có xương/không xương bằng cách gán trọng số 0 cho voxel xương, huấn luyện mô hình dịch ảnh giảm xương, áp dụng lên X-quang thật.
-    \item Đánh giá tác động của giảm xương lên phát hiện bệnh theo quy tắc ``có hiệu quả''.
-\end{itemize}
-
-\textbf{Giai đoạn 4: Kết hợp dữ liệu thật và tổng hợp, mở rộng (tuần 11--13)}
-\begin{itemize}
-    \item Huấn luyện với $K$ nhãn đích cộng DRR, so với chỉ $K$ nhãn đích và với mô hình nền + $K$ nhãn (mốc mạnh từ thử nghiệm sơ bộ).
-    \item Tách khoảng cách tuổi khỏi khoảng cách bộ dữ liệu bằng NIH người lớn so với NIH nhi theo tầng tư thế; đánh giá trên dữ liệu Bệnh viện Nhi đồng 2 khi có.
-    \item Nếu kết quả phân loại có tín hiệu: thử định vị (phân vùng hoặc hộp) dùng nhãn chiếu của DRR, đánh giá bằng hộp VinDr-PCXR.
-\end{itemize}
-
-\textbf{Giai đoạn 5: Chương trình minh hoạ và luận văn (tuần 14--15)}
-\begin{itemize}
-    \item Xây dựng chương trình minh hoạ quy trình: chọn CT, xem DRR và nhãn chiếu, chạy mô hình trên X-quang, hiển thị bản đồ chú ý.
-    \item Hoàn thiện luận văn; tuần cuối là tuần dự trữ.
-\end{itemize}
+\begin{table}[htbp]
+\centering
+\caption{Kế hoạch thực hiện 15 tuần cho giai đoạn đồ án tốt nghiệp}
+\label{tab:datn-plan}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.3cm} @{}}
+\toprule
+\textbf{Tuần} & \textbf{Nội dung thực hiện} & \textbf{Nhân sự dự kiến} & \textbf{Kết quả mong đợi} \\
+\midrule
+Tuần 1--7 & Kiểm định ngoài một lần trên dữ liệu Bệnh viện Nhi đồng 2 (EXT) cho \texttt{P-K}, \texttt{A-K}, \texttt{T-K} ở $K = 20$; lặp lại phép kiểm X1 trên mô hình \texttt{P-K}; triển khai có hệ thống mảng thích nghi miền không nhãn (M4 AdaBN, M2 FDA, M5 LMMD, mỗi nhánh kèm đối chứng xáo nhãn riêng) khi tín hiệu nguồn hoặc tập đích đáp ứng điều kiện. & Lê Tiến Đạt,\newline Nguyễn Nhật Thiên Hữu,\newline Nguyễn Lê Thảo Ly & Bảng AUROC [KTC 95\%] của \texttt{P-K}, \texttt{A-K}, \texttt{T-K} trên dữ liệu bệnh viện; kết luận kiểm tra X1 cho mô hình \texttt{P-K}; kết luận theo tiêu chí đặt trước cho từng nhánh thích nghi miền. \\
+\addlinespace
+Tuần 8--13 & Mở rộng thử nghiệm khởi tạo DRR ít nhãn sang các dấu hiệu thiếu dữ liệu X-quang nhi công khai và cải thiện phân biệt giữa các dấu hiệu hô hấp; huấn luyện mô hình giảm xương từ cặp DRR có/không xương; khảo sát CT nhi (\texttt{Pediatric-CT-SEG}) và đánh giá lại định vị khi mặt nạ nguồn cải thiện. & Đoàn Công Vinh,\newline Lê Tiến Đạt,\newline Nguyễn Nhật Thiên Hữu & Kết quả đối chứng tiền huấn luyện DRR trên tối thiểu 1--2 dấu hiệu mới; báo cáo tác động giảm xương trên X-quang thật; đánh giá tính khả thi mở lại định vị trên hộp VinDr-PCXR. \\
+\addlinespace
+Tuần 14--15 & Hoàn thiện chương trình minh hoạ (xem DRR, nhãn chiếu, điểm dự đoán và bản đồ chú ý trên X-quang ngực), rà soát toàn bộ phụ lục số liệu và hoàn chỉnh khoá luận tốt nghiệp. & Cả nhóm\newline (Nguyễn Lê Thảo Ly biên tập chính) & Chương trình minh hoạ chạy ổn định và bản thảo khoá luận tốt nghiệp hoàn chỉnh sẵn sàng bảo vệ. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Phân công nhiệm vụ}
 \begin{table}[H]
@@ -60,14 +45,17 @@ $\indent$ Kế hoạch dự kiến gồm năm giai đoạn trong 15 tuần, bám
 \caption{Phân công nhiệm vụ trong giai đoạn đồ án chuyên ngành}
 \label{tab:phancong}
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.2cm} X}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Thành viên} & \textbf{Nhiệm vụ chính} \\
+\textbf{Thành viên} & \textbf{MSSV} & \textbf{Nhiệm vụ chính} \\
 \midrule
-Nguyễn Lê Thảo Ly (2312010) & \todo{điền} \\
-Đoàn Công Vinh (2313906) & \todo{điền} \\
-Nguyễn Nhật Thiên Hữu (2311382) & \todo{điền} \\
-Lê Tiến Đạt (2310653) & \todo{điền} \\
+Nguyễn Lê Thảo Ly & 2312010 & Khảo sát bối cảnh lâm sàng và cơ sở ảnh y khoa, DRR. Phụ trách đặc tả và triển khai đối chứng mô hình nền M7, M8. Biên tập báo cáo. \\
+\addlinespace
+Đoàn Công Vinh & 2313906 & Khảo sát nghiên cứu liên quan và các bộ dữ liệu. Hỗ trợ chẩn đoán M1 và triển khai thí nghiệm M1b. \\
+\addlinespace
+Nguyễn Nhật Thiên Hữu & 2311382 & Lập danh mục ca ReX, chuẩn bị dữ liệu CT-RATE, đặc tả thích nghi miền (AdaBN) và tổng hợp kết quả đánh giá. Đọc độc lập mẫu báo cáo của nhánh N. \\
+\addlinespace
+Lê Tiến Đạt & 2310653 & Thiết kế và cài đặt pipeline CT $\to$ DRR, xây dựng giao thức đánh giá và chạy các thí nghiệm chính (bao gồm K1, K2, K3). Đọc độc lập mẫu báo cáo của nhánh N. \\
 \bottomrule
 \end{tabularx}
 \end{table}
