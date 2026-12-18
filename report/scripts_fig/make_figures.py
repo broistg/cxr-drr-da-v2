@@ -125,9 +125,9 @@ def balance():
     ax.text(0.702, len(arms) - 0.55, "cảnh báo 0,70", fontsize=7, color=TXT2)
     ax.set_yticks(y); ax.set_yticklabels(arms)
     ax.set_xlim(0.35, 0.95); ax.set_ylim(-0.6, len(arms) - 0.25)
-    ax.set_xlabel("AUROC lối tắt (hồi quy logistic chỉ trên metadata: tuổi, giới, spacing, số lát, hãng máy)")
+    ax.set_xlabel("AUROC đường tắt (hồi quy logistic chỉ trên metadata: tuổi, giới, đường kính tái tạo,\nkhoảng cách điểm ảnh, khoảng cách giữa các lát, số lát, hãng máy)")
     ax.grid(axis="y", visible=False)
-    ax.legend(loc="upper center", ncol=2, bbox_to_anchor=(0.5, -0.22))
+    ax.legend(loc="upper center", ncol=2, bbox_to_anchor=(0.5, -0.30))
     save(fig, "cohort_balance")
 
 
@@ -176,7 +176,7 @@ def report_filter():
         ax.text(xi + w / 2, b * 1.15, f"{b:,}".replace(",", "."), ha="center", fontsize=7.5)
     ax.set_yscale("log"); ax.set_ylim(8, 20000)
     ax.set_xticks(x); ax.set_xticklabels(versions)
-    ax.set_ylabel("Số báo cáo bị loại\n(trên 6.924 CT ứng viên)")
+    ax.set_ylabel("Số khối ảnh bị loại\n(trên 6.924 khối ảnh)")
     ax.grid(axis="x", visible=False)
     ax.legend(loc="upper right")
     save(fig, "report_filter")

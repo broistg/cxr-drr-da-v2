@@ -246,7 +246,7 @@ p_w(u)=\frac{(\sum_c w_cR_c(u))(\sum_c M_c(u))}{\sum_c w_cM_c(u)},
 \end{equation}
 Với tia không đi qua thể tích, giá trị ảnh và các tỉ lệ được quy ước bằng 0.
 
-Các tổng có trọng số trong phương trình~\eqref{eq:decomp} tuyến tính theo $w$, còn các tỉ số nói chung là phi tuyến. Khi giữ nguyên CT, mặt nạ và hình học chiếu, sáu ảnh $M_c,R_c$ của ba lớp có thể được dùng lại để thay đổi trọng số hoặc ngưỡng mà không cần chiếu lại. Đây là cơ sở cho bộ đệm phép chiếu ở mục~6.5.3.
+Các tổng có trọng số trong phương trình~\eqref{eq:decomp} tuyến tính theo $w$, còn các tỉ số nói chung là phi tuyến. Khi giữ nguyên CT, mặt nạ và hình học chiếu, sáu ảnh $M_c,R_c$ của ba lớp có thể được dùng lại để thay đổi trọng số hoặc ngưỡng mà không cần chiếu lại. Đây là cơ sở cho việc lưu sẵn các phép chiếu ở mục~\ref{sec:pp-cache}.
 
 \subsubsection{Giới hạn của DRR so với ảnh X-quang thực}
 
@@ -360,7 +360,7 @@ Trong cài đặt của nhóm, phần âm của CAM được đặt về 0 rồi
 	\item \textbf{Che vùng ảnh} (\textit{occlusion}) \cite{zeiler2014visualizing}: thay vùng tổn thương bằng một mức xám rồi đo điểm của mô hình giảm bao nhiêu. Mức giảm này được so với khi che một hộp lấy từ ảnh khác.
 \end{itemize}
 
-DRR cung cấp sẵn nhãn mức điểm ảnh (mục~\ref{sec:lt-drr-weighted}) nên về nguyên tắc hỗ trợ cả ba bài toán; nhưng miền đích chỉ có hộp (VinDr-PCXR) hoặc nhãn mức ảnh (NIH). Câu hỏi nghiên cứu của giai đoạn 1 là \emph{tín hiệu tổn thương có chuyển giao từ DRR sang phim không}. Câu hỏi này cần được trả lời ở dạng đơn giản nhất, đo được trên cả hai đích. Vì vậy bài toán chính của giai đoạn này là \textbf{phân loại nhị phân theo từng dấu hiệu} $s$: ảnh dương là ảnh có $s$, ảnh âm là ảnh bình thường theo định nghĩa chặt (mục~\ref{sec:pp-protocol}). Định vị bằng U-Net và CAM là thí nghiệm bổ sung, chỉ thực hiện cho đông đặc trên VinDr-PCXR.
+DRR cung cấp sẵn nhãn mức điểm ảnh (mục~\ref{sec:lt-drr-weighted}) nên về nguyên tắc hỗ trợ cả ba bài toán; nhưng miền đích chỉ có hộp (VinDr-PCXR) hoặc nhãn mức ảnh (NIH). Câu hỏi nghiên cứu của giai đoạn 1 là \emph{tín hiệu tổn thương có chuyển giao từ DRR sang phim không}. Câu hỏi này cần được trả lời ở dạng đơn giản nhất, đo được trên cả hai đích. Vì vậy bài toán chính của giai đoạn này là \textbf{phân loại nhị phân theo từng dấu hiệu} $s$: ảnh dương là ảnh có $s$, ảnh âm là ảnh bình thường theo định nghĩa chặt (mục~\ref{sec:pp-protocol}). Định vị bằng U-Net và CAM là thí nghiệm bổ sung, chỉ thực hiện cho đông đặc trên VinDr-PCXR (mục~\ref{sec:pp-m1-ext}).
 
 \subsubsection{Hàm mất mát và thuật toán tối ưu}
 \label{sec:lt-opt}
@@ -408,7 +408,7 @@ Cả hai đều dùng bộ mã hoá ảnh kiểu ViT. Trong đề tài, các mô
 
 \subsubsection{Tăng cường dữ liệu}
 \label{sec:lt-aug}
-$\indent$ Tăng cường dữ liệu áp các phép biến đổi ngẫu nhiên $T$ lên ảnh huấn luyện với giả định nhãn không đổi, $y(T(\mathbf{x})) = y(\mathbf{x})$, để mô hình bất biến với các yếu tố không liên quan đến bệnh. Nhóm dùng hai nhóm phép biến đổi, thực hiện trên GPU theo lô: \emph{hình học} (lật ngang, quay nhỏ, co giãn, tịnh tiến) mô phỏng khác biệt về tư thế và kích thước lồng ngực; \emph{cường độ} (tương phản, độ sáng, nhiễu Gauss, và ở biến thể mạnh: biến đổi gamma, làm mờ hoặc làm nét) mô phỏng khác biệt về máy chụp và hậu xử lý. Tham số cụ thể được liệt kê ở mục~\ref{sec:pp-model}.
+$\indent$ Tăng cường dữ liệu áp các phép biến đổi ngẫu nhiên $T$ lên ảnh huấn luyện với giả định nhãn không đổi, $y(T(\mathbf{x})) = y(\mathbf{x})$, để mô hình bất biến với các yếu tố không liên quan đến bệnh. Nhóm dùng hai nhóm phép biến đổi, thực hiện trên GPU theo lô: \emph{hình học} (lật ngang, quay nhỏ, co giãn, tịnh tiến) mô phỏng khác biệt về tư thế và kích thước lồng ngực; \emph{cường độ} (tương phản, độ sáng, nhiễu Gauss, và ở biến thể mạnh: biến đổi gamma, làm mờ hoặc làm nét) mô phỏng khác biệt về máy chụp và hậu xử lý. Tham số của các phép cơ bản được liệt kê ở mục~\ref{sec:pp-model}, của biến thể mạnh ở mục~\ref{sec:pp-m1-ext}.
 
 Hai lưu ý khi chọn phép biến đổi cho X-quang ngực. Thứ nhất, \emph{lật ngang} đảo vị trí tim; với bài toán phân loại có/không có dấu hiệu, nhãn không đổi nên phép lật được chấp nhận, nhưng với bài toán định vị trái hay phải thì không. Thứ hai, biên độ biến đổi phải đủ nhỏ để không xoá dấu hiệu: tổn thương đông đặc trên DRR chỉ chiếm trung vị khoảng 1\% diện tích ảnh (mục~\ref{sec:dulieu-gap}), nên cắt xén mạnh có thể loại bỏ chính vùng tổn thương. Khi phép biến đổi được chọn \emph{rộng hơn} biến thiên thật để ảnh thật trở thành một biến thể khác của ảnh huấn luyện, tăng cường dữ liệu trở thành ngẫu nhiên hoá miền.
 
@@ -573,7 +573,7 @@ Khi so sánh hai mô hình, nhóm dùng chung các mẫu lặp ID ảnh hoặc b
 
 KTC theo ảnh hoặc bệnh nhân phản ánh phần độ bất định do cỡ mẫu đích hữu hạn. Để mô tả biến động khi huấn luyện, nhóm dùng thêm độ lệch chuẩn (SD) giữa các lượt chạy. Khi ghép các lượt theo cùng fold nguồn và seed, nhóm có thể báo cáo hiệu trung bình cùng sai số chuẩn (SE), KTC bootstrap theo cặp lượt chạy và số cặp có hiệu dương.
 
-Riêng thí nghiệm biến thể phía nguồn \texttt{M1b} (mục~\ref{sec:pp-model}) so sánh hai biến thể với cùng mô hình \texttt{M1}, do đó nhóm dùng KTC ghép cặp 97,5\% cho mỗi phép so sánh theo hiệu chỉnh Bonferroni để kiểm soát sai số loại I chung ở mức 5\%.
+Riêng thí nghiệm biến thể phía nguồn \texttt{M1b} (mục~\ref{sec:pp-m1-ext}) so sánh hai biến thể với cùng mô hình \texttt{M1}, do đó nhóm dùng KTC ghép cặp 97,5\% cho mỗi phép so sánh theo hiệu chỉnh Bonferroni để kiểm soát sai số loại I chung ở mức 5\%.
 
 Với các thí nghiệm đánh giá theo lưới ô $(\text{fold đích} \times \text{seed})$ như các nhánh tinh chỉnh ít nhãn \texttt{K1}, \texttt{K2}, \texttt{K3} (mục~\ref{sec:pp-k}) và mô hình nền \texttt{M8} (mục~\ref{sec:pp-fm}), mỗi lần lấy mẫu bootstrap dùng chung một tập chỉ số ảnh cho mọi nhánh (cùng mẫu cho ba seed trong một fold đích), tính hiệu giữa hai nhánh trên từng ô rồi lấy trung bình trên 15 ô. Độ lệch chuẩn giữa các ô chỉ mô tả mức biến động giữa các lần ghép fold và seed; 15 ô không được xem là 15 mẫu độc lập vì dùng chung tập chia fold và dữ liệu.
 
