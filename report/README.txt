@@ -3,6 +3,16 @@ Bản nháp báo cáo ĐACN (HK261) - cấu trúc theo mẫu 242__ACN_117_221102
 Biên dịch: pdflatex main -> biber main -> pdflatex main -> pdflatex main
 (Overleaf: Compiler pdfLaTeX; biblatex dùng backend biber.)
 
+Lệnh khuyến nghị, chạy trong thư mục report:
+  latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+latexmk tự chạy Biber và chạy lại pdfLaTeX khi trích dẫn/tham chiếu cần cập nhật.
+Nếu không có latexmk, dùng đủ bốn bước biên dịch ở trên; không dùng bibtex main.
+Sau khi sửa outro/reference.bib, cần chạy lại Biber, không chỉ pdfLaTeX.
+
+Đầu ra mới là main.pdf. DACN_report.pdf là bản lưu riêng, không tự cập nhật khi
+biên dịch main.tex. Khi kiểm tra sửa đổi, mở main.pdf để tránh đọc nhầm bản cũ.
+Nếu trình xem vẫn giữ bản cũ, đóng rồi mở lại main.pdf.
+
 So với mẫu, chỉ sửa 2 lỗi của bản mẫu để biên dịch sạch:
   1. bỏ \usepackage{natbib} (xung đột với biblatex);
   2. \begin{left} -> \begin{flushleft} ở Lời cam đoan / Lời cảm ơn / Tóm tắt.

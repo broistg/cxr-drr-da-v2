@@ -6,139 +6,253 @@
 \label{sec:lt-anh}
 
 \subsubsection{Tia X và định luật suy giảm}
-$\indent$ Tia X là bức xạ điện từ năng lượng cao (thường 20--150 keV trong chẩn đoán). Khi đi qua vật chất, chùm tia bị suy giảm do hấp thụ quang điện và tán xạ Compton; mức độ suy giảm của mỗi mô được đặc trưng bởi hệ số suy giảm tuyến tính $\mu$ (đơn vị cm$^{-1}$), phụ thuộc mật độ, thành phần nguyên tố của mô và năng lượng photon \cite{bushberg2020essential}. Với chùm tia đơn năng đi theo đường thẳng $L$ từ nguồn tới một điểm trên đầu thu, cường độ nhận được tuân theo định luật Beer--Lambert \cite{oshina2021beer}:
+
+Tia X là bức xạ điện từ có khả năng xuyên qua cơ thể. Trong ống phát tia X, các electron phát ra từ catốt được gia tốc bởi hiệu điện thế giữa hai điện cực rồi đập vào bia ở anốt. Khi electron bị lệch hướng và giảm tốc trong điện trường của hạt nhân nguyên tử bia, một phần động năng được chuyển thành bức xạ hãm. Ngoài ra, nếu va chạm tạo ra một chỗ trống ở lớp electron bên trong nguyên tử, electron từ lớp ngoài có thể chuyển xuống và phát ra tia X đặc trưng của vật liệu bia \cite{iaea2014physics,berger2018xray}.
+
+Khi chùm tia đi qua cơ thể, các phản ứng vật lý và hóa học giữa tia X và mô khiến cường độ tia giảm so với cường độ ban đầu, tạo tiền đề cho việc biểu diễn các cấu trúc giải phẫu bên trong cơ thể trên ảnh y khoa thông qua sự khác biệt về mức độ suy giảm tia X giữa các loại mô. Hai cơ chế chủ yếu làm suy giảm chùm tia sơ cấp trong dải năng lượng chẩn đoán là hấp thụ quang điện và tán xạ Compton. Trong hiệu ứng quang điện, photon bị hấp thụ hoàn toàn. Trong tán xạ Compton, photon truyền một phần năng lượng cho electron và đổi hướng. Mức suy giảm trên một đơn vị chiều dài được đặc trưng bởi hệ số suy giảm tuyến tính $\mu$, phụ thuộc vào năng lượng photon, thành phần và mật độ của mô \cite{iaea2014physics,bushberg2020essential}.
+
+Xét một chùm tia đơn năng có cường độ ban đầu $I_0$. Nếu chỉ xét các photon sơ cấp, độ biến thiên cường độ $I$ khi tia đi qua lớp vật chất có bề dày vô cùng nhỏ $d\ell$ được mô tả bởi \cite{iaea2014physics}
 \begin{equation}
-	I = I_0 \exp\!\left(-\int_{L} \mu(\mathbf{x})\, d\ell\right)
-	\quad\Longleftrightarrow\quad
-	-\ln\frac{I}{I_0} = \int_{L} \mu(\mathbf{x})\, d\ell .
-	\label{eq:beer}
+    dI=-\mu I\,d\ell .
+    \label{eq:attenuation-diff}
 \end{equation}
-Vế phải của \eqref{eq:beer}, tức tích phân đường của hệ số suy giảm, là đại lượng mà cả X-quang và CT cùng đo, chỉ khác cách sử dụng: X-quang ghi trực tiếp một tích phân cho mỗi điểm ảnh, còn CT thu rất nhiều tích phân từ các góc khác nhau rồi giải bài toán ngược để khôi phục $\mu(\mathbf{x})$ tại từng voxel.
-
-\subsubsection{X-quang ngực}
-$\indent$ Phim X-quang ngực thẳng được tạo bởi một nguồn điểm và một tấm đầu thu phẳng; hình học là chiếu phối cảnh (chùm tia hình nón), nên vật càng xa đầu thu càng bị phóng đại. Hai tư thế thẳng thường gặp là:
-\begin{itemize}
-	\item \textbf{PA} (\textit{posteroanterior}): bệnh nhân đứng, ngực áp vào đầu thu, tia đi từ sau ra trước, khoảng cách nguồn--đầu thu khoảng 180 cm. Tim gần đầu thu nên ít bị phóng đại; đây là tư thế chuẩn.
-	\item \textbf{AP} (\textit{anteroposterior}): tia đi từ trước ra sau, thường chụp nằm hoặc ngồi tại giường cho bệnh nhân nặng hoặc trẻ nhỏ không đứng được. Tim xa đầu thu hơn nên trông to hơn, xương bả vai dễ chồng lên phổi, và dịch trong khoang màng phổi phân bố khác so với tư thế đứng.
-\end{itemize}
-Điểm then chốt về mặt học máy: \emph{tư thế chụp tương quan với mức độ nặng của bệnh} (bệnh nhân nặng mới phải chụp tại giường), nên tư thế có thể trở thành một ``đường tắt'' để đoán nhãn. Ở trẻ em, X-quang còn có các đặc điểm riêng: tỉ lệ tim/lồng ngực bình thường lớn hơn người lớn, bóng tuyến ức có thể giống khối trung thất, trẻ khó hít vào sâu và khó giữ yên, và nhiều phim được chụp AP.
-
-\subsubsection{Chụp cắt lớp vi tính và thang Hounsfield}
-$\indent$ CT quay nguồn và dãy đầu thu quanh bệnh nhân, thu các phép chiếu từ hàng trăm góc rồi tái tạo ảnh lát cắt (ví dụ bằng chiếu ngược có lọc hoặc tái tạo lặp). Giá trị của mỗi voxel được biểu diễn trên thang Hounsfield (HU), chuẩn hoá theo nước:
+Với môi trường đồng nhất có bề dày $d$, tích phân phương trình~\eqref{eq:attenuation-diff} cho định luật Beer--Lambert
 \begin{equation}
-	\mathrm{HU} = 1000 \cdot \frac{\mu - \mu_{\text{nước}}}{\mu_{\text{nước}}},
-	\qquad\text{tức là}\qquad
-	\frac{\mu}{\mu_{\text{nước}}} = 1 + \frac{\mathrm{HU}}{1000}.
-	\label{eq:hu}
+    I=I_0\exp(-\mu d).
+    \label{eq:beer-uniform}
 \end{equation}
-Theo định nghĩa, không khí có HU $\approx -1000$ và nước có HU $= 0$; nhu mô phổi thông khí khoảng $-900$ đến $-700$, mỡ khoảng $-100$, mô mềm và dịch khoảng $0$ đến $+60$, xương đặc từ vài trăm đến trên $+1000$ \cite{bushberg2020essential}. Thể tích CT được lưu dưới dạng mảng ba chiều kèm \emph{khoảng cách điểm ảnh} (\textit{spacing}) theo từng trục (thường 0,3--1 mm trong mặt phẳng lát cắt và 0,5--5 mm giữa các lát) và một ma trận biến đổi (\textit{affine}) cho biết mỗi chỉ số mảng ứng với vị trí nào trong không gian bệnh nhân. Như sẽ thấy ở mục~\ref{sec:pp-ct}, sai lệch trong spacing hoặc affine dẫn trực tiếp tới DRR sai tỉ lệ hoặc bị lật trái--phải.
+Trong cơ thể, một tia có thể lần lượt đi qua nhiều loại mô. Khi $\mu$ thay đổi theo vị trí $\mathbf{x}$ trên đường tia $L$, ta có \cite{berger2018xray,taubmann2018ct}
+\begin{equation}
+    I=I_0\exp\!\left(-\int_L\mu(\mathbf{x})\,d\ell\right)
+    \quad\Longleftrightarrow\quad
+    -\ln\!\left(\frac{I}{I_0}\right)=\int_L\mu(\mathbf{x})\,d\ell .
+    \label{eq:beer}
+\end{equation}
 
-\subsubsection{Biểu hiện các dấu hiệu bệnh trên CT và X-quang}
-$\indent$ Bảng~\ref{tab:dauhieu} tóm tắt cách bốn dấu hiệu được khảo sát trong đề tài hiện lên trên hai loại ảnh, và hệ quả đối với việc mô phỏng bằng DRR. Hai dấu hiệu được chọn cho giai đoạn này (đông đặc, tràn dịch) đều là tổn thương làm \emph{tăng} suy giảm so với nhu mô phổi chứa khí, nên về nguyên tắc để lại dấu vết trên phép chiếu.
+Nếu $\mu$ có đơn vị $\mathrm{mm}^{-1}$ và $d\ell$ tính bằng $\mathrm{mm}$ thì tích phân trong phương trình~\eqref{eq:beer} không có đơn vị. Tích phân càng lớn, cường độ tia sơ cấp truyền qua càng nhỏ. Trong thực tế, chùm tia có phổ năng lượng rộng và đầu thu còn ghi nhận một phần bức xạ tán xạ. Vì vậy, phương trình~\eqref{eq:beer} là mô hình lý tưởng hoá của phép đo \cite{iaea2014physics}.
+
+\subsubsection{Nguyên lý tạo ảnh X-quang ngực}
+
+Khi chụp X-quang ngực, lồng ngực nằm giữa nguồn phát tia X và đầu thu. Chùm tia phân kỳ từ tiêu điểm của ống phát, đi qua lồng ngực rồi tới đầu thu. Do mỗi đường tia đi qua các mô có thành phần và bề dày khác nhau, cường độ tia truyền qua thay đổi theo vị trí trên bề mặt đầu thu \cite{berger2018xray,bushberg2020essential}.
+
+Ở đầu thu phẳng kỹ thuật số, quá trình chuyển đổi tia X thành tín hiệu điện có thể diễn ra trực tiếp hoặc gián tiếp. Đầu thu trực tiếp sử dụng vật liệu quang dẫn để chuyển năng lượng tia X thành điện tích. Đầu thu gián tiếp sử dụng lớp phát quang để chuyển tia X thành ánh sáng, sau đó các điốt quang chuyển ánh sáng thành tín hiệu điện. Hệ thống đọc và số hoá tín hiệu tại từng phần tử đầu thu để tạo ảnh \cite{iaea2014physics,berger2018xray}.
+
+Thông thường, vùng xương sườn hiện sáng hơn vùng phổi chứa khí vì xương làm suy giảm tia X mạnh hơn. Như vậy, vùng sáng trên phim có thể tương ứng với vị trí nhận được ít photon sơ cấp hơn. Độ sáng quan sát được còn phụ thuộc vào cách xử lý và hiển thị tín hiệu \cite{broder2011chest,berger2018xray}.
+
+Với mô hình nguồn điểm và một vật phẳng song song với mặt đầu thu, hệ số phóng đại $M$ được xác định từ các tam giác đồng dạng \cite{berger2018xray}
+\begin{equation}
+    M=\frac{D_{\text{nguồn--đầu thu}}}{D_{\text{nguồn--vật}}}
+      =\frac{\mathrm{SID}}{\mathrm{SOD}},
+    \label{eq:cxr-mag}
+\end{equation}
+trong đó $\mathrm{SID}$ và $\mathrm{SOD}$ lần lượt là khoảng cách từ nguồn đến đầu thu và từ nguồn đến mặt phẳng chứa vật, đo theo trục vuông góc với đầu thu. Khi giữ nguyên $\mathrm{SID}$, vật càng xa đầu thu thì bóng của vật càng lớn.
+
+Hai hướng chiếu thẳng thường gặp là sau--trước (\textit{posteroanterior}, PA) và trước--sau (\textit{anteroposterior}, AP). Ở hướng PA, tia đi từ lưng ra phía trước ngực. Do tim nằm gần thành ngực trước, tim ở gần đầu thu hơn so với hướng AP nên bóng tim ít bị phóng đại hơn khi các điều kiện khác tương đương. PA và AP mô tả hướng truyền tia. Tư thế đứng, ngồi hay nằm được ghi nhận riêng \cite{broder2011chest,beyoglu2024thorax}.
+
+Theo phương trình~\eqref{eq:beer}, các mô nằm trên cùng đường tia cùng đóng góp vào một phép đo. Chẳng hạn, trên phim ngực thẳng, bóng tim có thể che khuất một vùng đông đặc ở phần phổi phía sau tim. Từ một hình chiếu đơn lẻ, khó xác định riêng đóng góp của từng cấu trúc theo chiều sâu \cite{broder2011chest}.
+
+\subsubsection{Nguyên lý tạo ảnh CT và thang Hounsfield}
+
+Trong chụp cắt lớp vi tính (\textit{computed tomography}, CT), ống phát tia X và dãy đầu thu của máy CT hiện đại cùng quay quanh người bệnh. Ở mỗi góc quay, các phần tử đầu thu ghi nhận cường độ tia truyền qua cơ thể theo nhiều đường khác nhau. Sau khi hiệu chỉnh, chuẩn hoá theo cường độ ban đầu và lấy lôgarit âm, các giá trị thu được xấp xỉ tích phân suy giảm dọc theo từng đường tia như trong phương trình~\eqref{eq:beer} \cite{iaea2014physics,taubmann2018ct}.
+
+Xét một lát cắt trong mô hình chùm tia song song. Tập hợp các tích phân đường của hệ số suy giảm theo vị trí và góc chiếu được mô tả bằng phép biến đổi Radon. Khi sắp xếp dữ liệu theo hai trục tương ứng với vị trí trên đầu thu và góc chiếu, ta thu được biểu đồ gọi là \textit{sinogram}. Một phương pháp tái tạo ảnh là chiếu ngược có lọc (\textit{filtered backprojection}, FBP). Thuật toán lọc từng hình chiếu rồi chiếu ngược dữ liệu đã lọc theo hướng thu nhận và cộng các đóng góp để ước lượng hệ số suy giảm tại từng điểm trong lát cắt \cite{taubmann2018ct}.
+
+Ảnh CT ba chiều được biểu diễn trên một lưới các phần tử thể tích (\textit{voxel}). Khi một voxel chứa nhiều loại mô, giá trị tái tạo phản ánh đóng góp của các mô trong cùng thể tích đó, tuy nhiên, điều này có thể làm mờ ranh giới giữa các cấu trúc, đặc biệt khi kích thước cấu trúc nhỏ so với bề dày lát cắt \cite{bushberg2020essential,iaea2014physics}.
+
+\textbf{Thang Hounsfield.}
+Để biểu diễn mức suy giảm của mô so với nước, hệ số suy giảm tái tạo $\mu$ được quy đổi sang đơn vị Hounsfield (\textit{Hounsfield unit}, HU) theo quan hệ \cite{taubmann2018ct,denotter2023hu}
+\begin{equation}
+    \mathrm{HU}=1000\,\frac{\mu-\mu_{\text{nước}}}{\mu_{\text{nước}}}
+    \quad\Longleftrightarrow\quad
+    \frac{\mu}{\mu_{\text{nước}}}=1+\frac{\mathrm{HU}}{1000},
+    \label{eq:hu}
+\end{equation}
+trong đó $\mu_{\text{nước}}$ là hệ số suy giảm của nước ở cùng điều kiện tham chiếu. Trên thang này, nước có giá trị quy ước bằng $0$ HU và không khí xấp xỉ $-1000$ HU. Nhu mô phổi chứa khí thường có giá trị âm, còn xương đặc có giá trị dương cao \cite{denotter2023hu}.
+
+Khi mô phỏng ảnh chiếu từ CT, phương trình~\eqref{eq:hu} cho phép ước lượng mức suy giảm tương đối của từng voxel. Để tính tích phân trong phương trình~\eqref{eq:beer}, còn cần biết chiều dài thực của đoạn tia đi qua mỗi voxel. Vì vậy, quá trình mô phỏng cần cả dữ liệu CT trước khi áp dụng cửa sổ hiển thị và thông tin về khoảng cách giữa các voxel theo từng trục \cite{moore2011drr,taubmann2018ct}.
+
+\subsubsection{Biểu hiện của một số dấu hiệu bệnh lý trên ảnh X-quang và CT}
+
+CT cho phép khảo sát phạm vi bất thường qua từng lát cắt. Trên phim X-quang ngực, hình ảnh của cùng bất thường còn phụ thuộc vào hướng chiếu và các cấu trúc chồng lấp \cite{broder2011chest,ilsen2016pleura}. Bảng~\ref{tab:dauhieu} minh hoạ sự khác biệt này qua bốn ví dụ.
 
 \begin{table}[H]
-	\centering
-	\caption{Biểu hiện các dấu hiệu trên CT và X-quang, và hệ quả khi mô phỏng bằng DRR}
-	\label{tab:dauhieu}
-	\footnotesize
-	\begin{tabularx}{\textwidth}{p{2.0cm} X X X}
-		\toprule
-		\textbf{Dấu hiệu} & \textbf{Trên CT} & \textbf{Trên X-quang} & \textbf{Hệ quả cho DRR} \\
-		\midrule
-		Đông đặc & Phế nang chứa dịch/tế bào thay khí, tỉ trọng gần mô mềm, thường kèm hình khí phế quản & Vùng mờ đồng nhất, bờ không rõ, có thể xoá bờ tim hoặc cơ hoành & Tăng suy giảm rõ nên thấy được trên phép chiếu; nhưng dễ lẫn với xẹp phổi (cùng nhóm ReX 2b) \\
-		Tràn dịch màng phổi & Dịch tỉ trọng nước trong khoang màng phổi, dồn về phía lưng khi nằm & Tư thế đứng: tù góc sườn hoành, đường cong ``mặt khum''; tư thế nằm: mờ lan toả cả phế trường & CT nằm cho phân bố dịch giống phim nằm/AP hơn phim đứng; khác biệt sinh lý cần ghi nhận \\
-		Tràn khí màng phổi & Khí ngoài nhu mô, giữa thành ngực và phổi & Đường màng phổi tạng, mất vân phổi ngoại vi & Lớp khí mỏng (vài mm), nhạy với độ phân giải; ReX chỉ có 10 CT có mặt nạ \\
-		Tim to & Kích thước tim tăng (đánh giá trên ảnh cắt) & Tỉ lệ tim/lồng ngực lớn (ngưỡng phụ thuộc tuổi và tư thế) & Không phải tổn thương cục bộ; cần mặt nạ tim và luật đo hình học, không có trong ReX \\
-		\bottomrule
-	\end{tabularx}
+    \centering
+    \caption{Ví dụ về dấu hiệu bệnh lý trên X-quang ngực và CT ngực}
+    \label{tab:dauhieu}\par\smallskip
+    \linespread{1.06}\small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.35cm} *{3}{>{\raggedright\arraybackslash}X}@{}}
+        \toprule
+        \textbf{Dấu hiệu} & \textbf{Đặc điểm bệnh lý} & \textbf{Biểu hiện trên X-quang} & \textbf{Biểu hiện trên CT} \\
+        \midrule
+        Đông đặc phổi \cite{bankier2024glossary,broder2011chest}
+        & Khí trong phế nang được thay thế bởi dịch, tế bào hoặc vật chất khác.
+        & Vùng mờ có thể xoá bờ tim hoặc cơ hoành nếu nằm tiếp giáp với các cấu trúc này.
+        & Vùng nhu mô tăng đậm độ che lấp bờ mạch máu. Có thể thấy hình ảnh khí phế quản đồ. \\
+        \addlinespace
+        Tràn dịch màng phổi \cite{ilsen2016pleura}
+        & Dịch tích tụ bất thường trong khoang màng phổi.
+        & Dịch tự do có thể làm tù góc sườn hoành khi đứng hoặc gây mờ lan rộng một bên ngực khi nằm ngửa.
+        & Thấy lớp dịch giữa hai lá màng phổi. Khi nằm ngửa, dịch tự do thường tập trung ở phía sau. \\
+        \addlinespace
+        Tràn khí màng phổi \cite{bankier2024glossary,broder2011chest}
+        & Khí đi vào khoang màng phổi, có thể khiến phổi co lại.
+        & Có thể thấy đường màng phổi tạng mảnh và vùng mất vân mạch phổi phía ngoài đường này.
+        & Các lát cắt cho thấy vị trí và phạm vi lớp khí giữa phổi và thành ngực. \\
+        \addlinespace
+        Tim to \cite{broder2011chest,beyoglu2024thorax,hota2019cardiac}
+        & Kích thước tim tăng, có thể do giãn một hoặc nhiều buồng tim.
+        & Bóng tim lớn so với lồng ngực. Cần xét đến tuổi và hướng chiếu khi đánh giá.
+        & Có thể đo từng buồng tim trên mặt phẳng phù hợp. \\
+        \bottomrule
+    \end{tabularx}
 \end{table}
 
+Trong các ví dụ trên, vùng phổi đông đặc và dịch màng phổi làm suy giảm tia X mạnh hơn nhu mô phổi chứa khí có cùng bề dày. Ngược lại, lớp khí trong khoang màng phổi làm suy giảm tia X ít hơn. Với tim to, đặc điểm cần xem xét trên phim ngực thẳng là kích thước bóng tim so với lồng ngực, vốn chịu ảnh hưởng của độ phóng đại theo phương trình~\eqref{eq:cxr-mag} \cite{bushberg2020essential,broder2011chest}.
+
+Để khảo sát cách một bất thường đã xác định trên CT biểu hiện trên ảnh chiếu, có thể đặt nguồn tia và đầu thu ảo quanh thể tích CT, sau đó tính tổng mức suy giảm dọc theo từng đường tia. Đây là nguyên lý tạo ảnh X-quang tái tạo kỹ thuật số (\textit{digitally reconstructed radiograph}, DRR) được trình bày ở mục tiếp theo \cite{moore2011drr}.
 \subsection{Ảnh X-quang tái tạo số (DRR)}
 \label{sec:lt-drr}
 
-\subsubsection{Mô hình chiếu}
-$\indent$ DRR là ảnh hai chiều thu được bằng cách mô phỏng phép chiếu X-quang qua một thể tích CT. Dựa trên \eqref{eq:beer} và \eqref{eq:hu}, giá trị của DRR tại điểm ảnh $u$ là tích phân của suy giảm tương đối $\rho$ dọc theo tia $L_u$ nối nguồn với tâm điểm ảnh đó:
-\begin{equation}
-	p(u) = \int_{L_u} \rho(\mathbf{x})\,d\ell \;\approx\; \sum_{i \in L_u} \ell_i\,\rho_i,
-	\qquad
-	\rho = \frac{\operatorname{clip}(\mathrm{HU}, -1000, 3000) + 1000}{1000},
-	\label{eq:drr}
-\end{equation}
-trong đó tổng chạy qua các voxel $i$ mà tia đi qua và $\ell_i$ là độ dài đoạn tia nằm trong voxel đó. Cách đổi HU sang $\rho$ ở \eqref{eq:drr} (không khí $= 0$, nước $= 1$) là đúng tuyến tính theo \eqref{eq:hu} ở một năng lượng cố định; đây là \emph{giả định đơn năng}, bỏ qua sự phụ thuộc năng lượng của $\mu$ \cite{bushberg2020essential}.
+\subsubsection{Nguyên lý tạo ảnh DRR}
 
-Hình học chiếu dùng trong đề tài được minh hoạ ở Hình~\ref{fig:geometry}: nguồn điểm cách đầu thu 1800 mm, tâm thể tích CT cách nguồn 1650 mm (tức nằm trước đầu thu 150 mm, gần với vị trí lồng ngực khi chụp PA), đầu thu $256\times256$ điểm ảnh, mỗi điểm 1,8 mm (cạnh đầu thu 460,8 mm). Với độ phóng đại $1800/1650 \approx 1{,}09$ tại tâm, trường nhìn tương ứng ở bệnh nhân khoảng 422 mm, đủ phủ lồng ngực người lớn.
+Ảnh X-quang tái tạo số (\textit{digitally reconstructed radiograph}, DRR) là ảnh hai chiều được tạo bằng cách mô phỏng đường truyền của tia X qua một thể tích CT. Trong quá trình tái tạo CT, dữ liệu chiếu từ nhiều góc được dùng để ước lượng phân bố hệ số suy giảm bên trong cơ thể. Khi tạo DRR, ta sử dụng phân bố đã biết để tính ảnh chiếu theo một hướng xác định. Phép tính này được gọi là phép chiếu thuận (\textit{forward projection}) \cite{taubmann2018ct,moore2011drr}.
+
+Từ một thể tích CT, có thể tạo nhiều ảnh DRR bằng cách thay đổi vị trí tương đối giữa nguồn phát, người bệnh và đầu thu ảo. Nếu vùng tổn thương đã được khoanh trên CT, việc chiếu mặt nạ ba chiều theo cùng hình học cho phép xác định vùng tương ứng trên từng ảnh DRR. Nhờ đó, mỗi góc chiếu có thể cung cấp một cặp ảnh và nhãn phục vụ huấn luyện mô hình \cite{zhang2020drr4covid}.
 
 \begin{figure}[H]
-	\centering
-	\resizebox{0.95\textwidth}{!}{%
-		\begin{tikzpicture}[every node/.style={font=\small}]
-			\coordinate (S) at (0,0);
-			\fill (S) circle (2.5pt);
-			\node[left] at (S) {Nguồn tia X};
-			% CT volume
-			\draw[thick, fill=blue!8] (6.2,-1.5) rectangle (9.0,1.5);
-			\node at (7.6,1.85) {Thể tích CT ($\rho$, nhãn $m$)};
-			\fill[orange!70] (7.3,0.35) ellipse (0.35 and 0.28);
-			\node[font=\scriptsize] at (7.3,-0.05) {tổn thương};
-			% detector
-			\draw[line width=2.5pt, gray!70] (11.2,-2.4) -- (11.2,2.4);
-			\node[right, align=left] at (11.35,0) {Đầu thu\\$256{\times}256$\\1,8 mm/px};
-			% rays
-			\foreach \y in {-2.2,-1.1,0,1.1,2.2}{\draw[gray, -{Stealth[length=2mm]}] (S) -- (11.2,\y);}
-			\draw[orange!80!black, thick, -{Stealth[length=2.5mm]}] (S) -- (11.2,0.53);
-			\node[orange!80!black, font=\scriptsize, above] at (10.2,0.48) {tia qua tổn thương};
-			% dimensions
-			\draw[<->] (0,-2.9) -- (11.2,-2.9) node[midway, below] {SDD = 1800 mm};
-			\draw[<->] (0,-2.0) -- (7.6,-2.0) node[midway, below] {nguồn đến tâm = 1650 mm};
-			\draw[dashed] (7.6,-2.1) -- (7.6,-1.5);
-	\end{tikzpicture}}
-	\caption[Hình học chiếu dùng để sinh DRR]{Hình học chiếu dùng để sinh DRR (giá trị lấy từ \texttt{configs/drr.yaml}; các thông số hình học là giả định gần với phim ngực PA)}
-	\label{fig:geometry}
+\centering
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}[font=\small]
+\definecolor{rtblue}{RGB}{23,80,110}
+\definecolor{rtorange}{RGB}{182,72,13}
+\fill[rtblue!6] (4,-1.5) rectangle (9,1.5);
+\fill[rtorange!22] (6,.0) rectangle (7,.5);
+\draw[step=.5,rtblue!40,thin] (4,-1.5) grid (9,1.5);
+\draw[rtblue,thick] (4,-1.5) rectangle (9,1.5);
+\draw[rtblue,dashed] (0,0)--(12,0);
+\foreach \y in {-2.05,-1.1,2.05}{\draw[rtblue!55] (0,0)--(12,\y);}
+\draw[rtblue,line width=2.8pt] (12,-2.2)--(12,2.2);
+\draw[rtorange,very thick] (0,0)--(12,.63);
+\foreach \x in {4,4.5,...,9}{\fill[rtorange] (\x,.0525*\x) circle (1.6pt);}
+\fill[rtorange] (12,.63) circle (3pt);
+\fill[rtblue] (0,0) circle (3pt);
+\node[above] at (0,.13) {Nguồn $\mathbf{s}$};
+\node[above] at (6.5,1.58) {Lưới voxel của CT};
+\node[right,align=left] at (12.12,.63) {Điểm ảnh $u$\\ tại $\mathbf{d}$};
+\node[right] at (12.12,-1.5) {Đầu thu};
+\node[rtorange,above] at (10.55,.61) {$L_u$};
+\draw[rtorange,thick] (6,.315)--(5.55,-2.03) (7,.3675)--(7.45,-2.03);
+\draw[rtorange,thick,<->] (5.55,-1.98)--(7.45,-1.98) node[midway,below] {Đoạn tia $\ell_j$ (phóng to)};
+\end{tikzpicture}}
+\caption[Hình học phép chiếu DRR]{Mặt cắt qua mô hình chiếu phân kỳ. Các chấm trên tia $L_u$ đánh dấu giao điểm với lưới voxel. Hai giao điểm liên tiếp giới hạn đoạn tia trong một voxel. Sơ đồ minh hoạ dựa trên \cite{siddon1985fast,gopalakrishnan2022diffdrr}.}
+\label{fig:geometry}
 \end{figure}
+
+Trong mô hình nguồn điểm ở Hình~\ref{fig:geometry}, mỗi điểm ảnh $u$ tương ứng với một đường tia $L_u$ nối nguồn phát với tâm điểm ảnh. Theo thang Hounsfield ở mục~3.1.3, hệ số suy giảm tương đối được ước lượng bằng $\rho(\mathbf{x})=\mu(\mathbf{x})/\mu_{\text{nước}}=1+\mathrm{HU}(\mathbf{x})/1000$. Tích phân suy giảm tương đối trên phần tia nằm trong thể tích CT được tính theo \cite{moore2011drr,siddon1985fast}
+\begin{equation}
+p(u)=\int_{L_u}\rho(\mathbf{x})\,d\ell
+\ \approx\ \sum_{i\in\Omega_u}\ell_i\rho_i,
+\label{eq:drr}
+\end{equation}
+trong đó $\Omega_u$ là tập các voxel mà tia đi qua, $\ell_i$ là chiều dài đoạn tia trong voxel $i$ và $\rho_i$ là hệ số suy giảm tương đối của voxel đó. Tổng trên cho kết quả chính xác nếu $\rho$ được xem là hằng số trong từng voxel.
+
+Vì $\rho_i$ không có đơn vị, $p(u)$ biểu diễn chiều dài tương đương trong nước. Theo định luật Beer--Lambert, với chùm tia đơn năng, cường độ tia sơ cấp truyền qua là $I(u)=I_0\exp[-\mu_{\text{nước}}p(u)]$ \cite{taubmann2018ct}. Trong đề tài, ảnh DRR được tạo bằng cách chuẩn hoá các giá trị $p(u)$.
 
 \subsubsection{Thuật toán Siddon và thư viện DiffDRR}
-$\indent$ Để tính chính xác các độ dài $\ell_i$ trong \eqref{eq:drr}, thuật toán Siddon \cite{siddon1985fast} tham số hoá tia dưới dạng $\mathbf{x}(\alpha) = \mathbf{s} + \alpha(\mathbf{d}-\mathbf{s})$, tính các giá trị $\alpha$ tại đó tia cắt các mặt phẳng lưới voxel theo từng trục, trộn ba dãy giá trị này theo thứ tự tăng dần, và lấy hiệu giữa hai giao điểm liên tiếp làm độ dài đoạn tia trong voxel nằm giữa. Độ phức tạp tuyến tính theo số mặt phẳng lưới tia cắt qua. DiffDRR \cite{gopalakrishnan2022diffdrr} hiện thực thuật toán này bằng PyTorch theo kiểu vector hoá trên GPU, cho phép sinh hàng loạt DRR với các tư thế $(\text{góc quay}, \text{tịnh tiến})$ khác nhau; thư viện còn khả vi theo tư thế, tính chất mà đề tài chưa dùng nhưng hữu ích cho bài toán căn chỉnh 2D/3D ở giai đoạn sau. Đề tài dùng DiffDRR thay cho DeepDRR \cite{unberath2018deepdrr} (mô phỏng vật lý đầy đủ hơn với phân tách vật liệu, phổ năng lượng và tán xạ) vì chi phí tính toán thấp hơn nhiều khi phải sinh hàng chục nghìn ảnh, và vì các yếu tố vật lý bỏ qua sẽ được xử lý ở khâu thích nghi miền.
 
-\subsubsection{Chiếu nhãn và DRR có trọng số}
+Để tính tổng trong phương trình~\eqref{eq:drr}, cần xác định tia đi qua những voxel nào và chiều dài đoạn tia trong từng voxel. Năm 1985, Siddon đề xuất biểu diễn lưới voxel bằng ba họ mặt phẳng vuông góc lần lượt với các trục $x$, $y$ và $z$. Khi tia cắt một mặt phẳng của lưới, nó có thể chuyển từ voxel này sang voxel kế tiếp \cite{siddon1985fast}.
+
+Gọi $\mathbf{s}$ là vị trí nguồn phát và $\mathbf{d}$ là vị trí tâm điểm ảnh trên đầu thu trong cùng hệ toạ độ vật lý. Đoạn thẳng nối hai điểm được biểu diễn dưới dạng
+\[
+\mathbf{x}(\alpha)=\mathbf{s}+\alpha(\mathbf{d}-\mathbf{s}),
+\qquad 0\leq\alpha\leq1.
+\]
+Thuật toán xác định các giá trị $\alpha$ tại giao điểm của tia với ba họ mặt phẳng. Trên phần tia nằm trong thể tích, các giá trị phân biệt được sắp xếp theo thứ tự tăng dần, kể cả điểm vào và điểm ra, tạo thành dãy $\alpha_0<\alpha_1<\cdots<\alpha_n$. Như minh hoạ ở Hình~\ref{fig:geometry}, chiều dài giữa hai giao điểm kế tiếp là
+\[
+\ell_j=(\alpha_{j+1}-\alpha_j)\,\lVert\mathbf{d}-\mathbf{s}\rVert_2.
+\]
+Toạ độ trung điểm $\mathbf{x}((\alpha_j+\alpha_{j+1})/2)$ cho biết voxel chứa đoạn tia. Nhân $\ell_j$ với hệ số suy giảm tương đối tại voxel đó rồi cộng trên tất cả các đoạn sẽ cho giá trị $p(u)$ \cite{siddon1985fast,gopalakrishnan2022diffdrr}.
+
+Gopalakrishnan và Golland triển khai thuật toán Siddon trong thư viện DiffDRR bằng các phép toán tensor của PyTorch. Cách biểu diễn này cho phép xử lý đồng thời nhiều đường tia trên GPU và tính đạo hàm của ảnh chiếu theo các tham số tư thế. Đề tài sử dụng DiffDRR để tạo ảnh và chiếu nhãn ở các tư thế đã chọn \cite{gopalakrishnan2022diffdrr}.
+
+\subsubsection{Phép chiếu có trọng số và tạo nhãn trên DRR}
 \label{sec:lt-drr-weighted}
-$\indent$ Ưu điểm cốt lõi của DRR là có thể biết mỗi điểm ảnh nhận bao nhiêu đóng góp từ vùng tổn thương. DRR4Covid \cite{zhang2020drr4covid} hình thức hoá điều này bằng cách gán mỗi voxel một lớp $m_i \in \{0: \text{nền}, 1: \text{phổi}, 2: \text{tổn thương}\}$ và một trọng số $w_{m_i}$. Ảnh có trọng số và \emph{tỉ lệ đóng góp} của lớp $c$ trên tia $L_u$ được định nghĩa là:
-\begin{equation}
-	p_w(u) = \frac{\sum_{i} \ell_i\,\rho_i\,w_{m_i}}{\bar{w}(u)},
-	\qquad
-	\bar{w}(u) = \frac{\sum_i \ell_i\,w_{m_i}}{\sum_i \ell_i},
-	\qquad
-	\pi^{c}(u) = \frac{w_c \sum_{i:\,m_i=c} \ell_i}{\sum_i \ell_i\,w_{m_i}},
-	\label{eq:weighted}
-\end{equation}
-và nhãn điểm ảnh được suy ra bằng ngưỡng: $y(u) = 2$ nếu $\pi^2(u) > T_2$, $y(u) = 1$ nếu $\pi^1(u) > T_1$, còn lại $y(u) = 0$. Tăng $w_2$ làm tổn thương ``đậm'' hơn trên ảnh (mô phỏng bệnh nặng hơn), giảm $w_2$ gần như xoá tổn thương (DRR4Covid dùng $w = (24, 24, 1)$ để tạo ảnh ``bình thường'' từ chính CT bệnh).
 
-Nhóm nhận xét rằng mọi đại lượng trong \eqref{eq:weighted} đều \emph{tuyến tính theo trọng số}. Đặt $M_c(u) = \sum_{i: m_i = c} \ell_i$ (độ dài tia trong lớp $c$) và $R_c(u) = \sum_{i: m_i = c}\ell_i \rho_i$ (tích phân suy giảm trong lớp $c$), ta có:
-\begin{equation}
-	p_w(u) = \frac{\sum_c w_c R_c(u)}{\sum_c w_c M_c(u) \,/\, \sum_c M_c(u)},
-	\qquad
-	\pi^c(u) = \frac{w_c M_c(u)}{\sum_{c'} w_{c'} M_{c'}(u)}.
-	\label{eq:decomp}
-\end{equation}
-Do đó chỉ cần \textbf{sáu lần chiếu} ($M_0, M_1, M_2, R_0, R_1, R_2$) cho mỗi tư thế; mọi cấu hình trọng số và ngưỡng sau đó đều tính được bằng phép toán trên mảng mà không phải chiếu lại. Đây là cách đường ống của nhóm lưu bộ đệm (mục~\ref{sec:pp-drr}). Với trọng số bằng nhau $w = (1,1,1)$, gọi là \textbf{DRR thường}, ảnh trở về đúng tích phân đường \eqref{eq:drr}, và $\pi^2(u) = M_2(u)/\sum_c M_c(u)$ chính là \emph{tỉ lệ độ dài tia đi qua tổn thương}, một đại lượng có ý nghĩa hình học trực tiếp. Hình~\ref{fig:phantom} minh hoạ các đại lượng này trên một khối 3D tổng hợp, được tính bằng chính mã nguồn của đường ống.
+\textbf{a) Phép chiếu có trọng số.}
+Khi một vùng tổn thương chỉ chiếm một đoạn ngắn trên đường tia, ảnh hưởng của vùng này lên giá trị điểm ảnh có thể rất nhỏ. Trong DRR4Covid, Zhang và cộng sự sử dụng mặt nạ CT để điều chỉnh mức đóng góp của từng nhóm voxel khi tạo ảnh \cite{zhang2020drr4covid}.
+
+Mỗi voxel $i$ được gán một nhãn $m_i$ thuộc một trong ba lớp gồm nền ($0$), phổi ($1$) và tổn thương ($2$), với trọng số dương tương ứng $w_0,w_1,w_2$. Lớp nền gồm tất cả voxel còn lại sau khi xác định vùng phổi và tổn thương, kể cả các mô ngoài phổi.
+
+Với $N_u=|\Omega_u|>0$, công thức gốc của DRR4Covid được viết lại theo ký hiệu của mục này như sau \cite{zhang2020drr4covid}
+\[
+p^{\mathrm{gốc}}_w(u)=
+\frac{\displaystyle\sum_{i\in\Omega_u}\tilde{\ell}_i\,q_i\,w_{m_i}}
+{\displaystyle\frac{1}{N_u}\sum_{i\in\Omega_u}w_{m_i}}.
+\]
+Ở đây $\tilde{\ell}_i$ là chiều dài đoạn tia đã chuẩn hoá và $q_i$ là giá trị CT theo quy ước của bài báo. Mẫu số là trung bình cộng trọng số của các voxel trên tia. Khi các trọng số bằng nhau, chúng triệt tiêu giữa tử và mẫu, cho phép chiếu thông thường theo cùng quy ước.
+
+\smallskip
+\textbf{b) Tạo nhãn trên ảnh chiếu.}
+Để xác định lớp của điểm ảnh, DRR4Covid xét tỉ lệ chiều dài có trọng số của từng lớp trên đường tia. Với lớp $c$, tỉ lệ này là \cite{zhang2020drr4covid}
+\[
+\pi^c(u)=\frac{w_c\sum_{i\in\Omega_u:\,m_i=c}\ell_i}
+{\sum_{i\in\Omega_u}\ell_iw_{m_i}}.
+\]
+Hệ số chuẩn hoá chiều dài chung cho một tia triệt tiêu trong tỉ số trên. Với tia đi qua thể tích và mỗi voxel thuộc đúng một lớp, các tỉ lệ đều nằm trong $[0,1]$ và có tổng bằng 1. Cho hai ngưỡng $T_1,T_2$, nhãn $y(u)$ được xác định theo thứ tự ưu tiên tổn thương, phổi rồi nền \cite{zhang2020drr4covid}
+\[
+y(u)=\begin{cases}
+2,&\pi^2(u)>T_2,\\
+1,&\pi^2(u)\leq T_2\ \text{và}\ \pi^1(u)>T_1,\\
+0,&\text{các trường hợp còn lại}.
+\end{cases}
+\]
+
+Ví dụ, một tia đi qua 200\,mm trong thể tích CT, trong đó 10\,mm thuộc vùng tổn thương. Với $w=(1,1,1)$, ta có $\pi^2=10/200=0{,}05$. Khi tăng $w_2$ lên 6 và giữ nguyên hai trọng số còn lại, $\pi^2$ tăng lên $60/(190+60)=0{,}24$. Với $T_2=0{,}10$, chỉ trường hợp thứ hai nhận nhãn tổn thương dù mặt nạ CT và đường tia giữ nguyên.
 
 \begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{\figdir/phantom_drr.pdf}
-	\caption[Minh hoạ DRR thường, DRR có trọng số và nhãn chiếu trên khối 3D tổng hợp]{Minh hoạ DRR và nhãn chiếu trên khối 3D tổng hợp (thân, hai phổi, tim, cột sống, xương sườn và một ổ đông đặc ở phổi phải), tính bằng hàm \texttt{weighted\_from\_projections} của đường ống với phép chiếu song song: (a) DRR thường; (b) DRR có trọng số tổn thương $w_2 = 6$; (c) tỉ lệ đóng góp $\pi^2$ của tổn thương; (d) nhãn chiếu $\pi^2 > 0$ chồng lên ảnh (563 điểm ảnh). Không dùng dữ liệu bệnh nhân.}
-	\label{fig:phantom}
+\centering
+\ifdefined\figdir
+  \IfFileExists{\figdir/phantom_drr.pdf}{\includegraphics[width=.95\linewidth]{\figdir/phantom_drr.pdf}}{\includegraphics[width=.95\linewidth]{phantom_drr.pdf}}
+\else
+  \includegraphics[width=.95\linewidth]{phantom_drr.pdf}
+\fi
+\caption[DRR và nhãn chiếu trên khối tổng hợp]{Phép chiếu song song trên khối lồng ngực tổng hợp có một ổ đông đặc. Từ trái sang phải là DRR thường, DRR tăng trọng số tổn thương, bản đồ $\pi^2$ và nhãn chồng lên ảnh. Hình dùng $T_2=0$ để hiển thị toàn bộ vùng có tia đi qua tổn thương.}
+\label{fig:phantom}
 \end{figure}
 
-\subsubsection{Giới hạn của DRR so với X-quang thật}
-$\indent$ DRR theo \eqref{eq:drr} là một xấp xỉ có chủ đích. Các nguồn khác biệt chính so với phim thật gồm:
-\begin{itemize}
-	\item \textbf{Vật lý:} bỏ qua phổ năng lượng đa sắc (hiện tượng làm cứng chùm tia), tán xạ, nhiễu lượng tử và đáp ứng đầu thu; không có lưới chống tán xạ và các bước hậu xử lý ảnh (tăng tương phản, làm nét) của từng hãng máy \cite{unberath2018deepdrr,gao2023synthex}.
-	\item \textbf{Độ phân giải:} độ phân giải của DRR bị giới hạn bởi độ dày lát cắt CT (tới 5 mm) chứ không phải bởi đầu thu; chi tiết mảnh như vân phổi hay đường màng phổi bị làm mờ.
-	\item \textbf{Trường nhìn:} CT ngực thường cắt ở bụng trên và vai, nên DRR thiếu các phần mà phim thật có.
-	\item \textbf{Sinh lý và tư thế:} CT chụp nằm ngửa, thì hít vào sâu; phim nhi thường AP, hít vào không đủ, có thể xoay.
-	\item \textbf{Vật thể ngoài cơ thể:} phim thật có điện cực, dây, ống, chữ đánh dấu bên; CT thường đã loại bàn chụp và hiếm khi có các vật thể này trong trường nhìn chiếu.
-\end{itemize}
-Một nghiên cứu năm 2025 so sánh bốn kỹ thuật tạo DRR từ CT liều siêu thấp cho thấy mô hình CheXNet đạt AUC tương đương trên DRR và trên phim thật, nhưng bác sĩ vẫn đánh giá chất lượng DRR chỉ ở mức trung bình (3,0--3,5 trên thang 6) vì độ phân giải, nhiễu và ``cảm giác'' ảnh \cite{paalvast2025drrquality}. Các khác biệt này chính là khoảng cách miền mà mục~\ref{sec:lt-da} bàn tới.
+\textbf{c) Phân rã phép chiếu thành các ảnh thành phần.}
+Trong mô hình của đề tài, một voxel mà tia chỉ lướt qua có ảnh hưởng đến hệ số chuẩn hoá ít hơn một voxel mà tia đi qua trên đoạn dài. Cụ thể, thay cho trung bình cộng theo số voxel trong DRR4Covid, đề tài tính trọng số trung bình theo chiều dài đoạn tia. Với $\rho_i$ được định nghĩa ở mục~3.2.1 và các tổng lấy trên $\Omega_u$, ta có
+\begin{equation}
+p_w(u)=\frac{\sum_i\ell_i\rho_iw_{m_i}}{\bar w(u)},
+\qquad
+\bar w(u)=\frac{\sum_i\ell_iw_{m_i}}{\sum_i\ell_i}.
+\label{eq:weighted}
+\end{equation}
+Hai cách tính trọng số trung bình cho cùng kết quả khi các đoạn tia dài bằng nhau. Với $w=(1,1,1)$, phương trình~\eqref{eq:weighted} trở về phương trình~\eqref{eq:drr}.
 
+Để tách phần phụ thuộc vào trọng số, với mỗi lớp $c$, ta định nghĩa hai ảnh
+\[
+M_c(u)=\sum_{i\in\Omega_u:\,m_i=c}\ell_i,\qquad
+R_c(u)=\sum_{i\in\Omega_u:\,m_i=c}\ell_i\rho_i.
+\]
+Trong đó $M_c$ ghi nhận tổng chiều dài tia đi qua lớp $c$ và $R_c$ ghi nhận tích phân suy giảm tương đối của lớp đó. Nhóm các số hạng theo lớp cho ta
+\begin{equation}
+p_w(u)=\frac{(\sum_c w_cR_c(u))(\sum_c M_c(u))}{\sum_c w_cM_c(u)},
+\qquad
+\pi^c(u)=\frac{w_cM_c(u)}{\sum_{k}w_kM_k(u)}.
+\label{eq:decomp}
+\end{equation}
+Với tia không đi qua thể tích, giá trị ảnh và các tỉ lệ được quy ước bằng 0.
+
+Các tổng có trọng số trong phương trình~\eqref{eq:decomp} tuyến tính theo $w$, còn các tỉ số nói chung là phi tuyến. Khi giữ nguyên CT, mặt nạ và hình học chiếu, sáu ảnh $M_c,R_c$ của ba lớp có thể được dùng lại để thay đổi trọng số hoặc ngưỡng mà không cần chiếu lại. Đây là cơ sở cho bộ đệm phép chiếu ở mục~6.5.3.
+
+\subsubsection{Giới hạn của DRR so với ảnh X-quang thực}
+
+Mô hình tích phân đường ở mục~3.2.1 chưa mô phỏng đầy đủ phổ năng lượng, tán xạ, nhiễu lượng tử, đáp ứng đầu thu và hậu xử lý. Các yếu tố này ảnh hưởng đến độ tương phản và phân bố cường độ trên ảnh thực \cite{unberath2018deepdrr,gao2023synthex}. Ngoài ra, phép quay hoặc tịnh tiến CT giữ nguyên tương quan giữa các mô. Chẳng hạn, quay CT chụp ở tư thế nằm ngửa không tái hiện được sự phân bố lại của dịch màng phổi khi người bệnh đứng \cite{ilsen2016pleura}.
+
+Như Hình~\ref{fig:phantom} minh hoạ, chỉ cần tia đi qua tổn thương trên một đoạn có độ dài dương thì $\pi^2>0$. Vì $\pi^2$ không xét hệ số suy giảm của mô, vùng được gán nhãn có thể rộng hơn vùng quan sát được trên phim. Các khác biệt về phân bố dữ liệu giữa DRR và X-quang thực (\textit{domain shift}) có thể làm giảm hiệu quả của mô hình khi chuyển từ ảnh tổng hợp sang ảnh thực. Đây là cơ sở để nghiên cứu thích nghi miền (\textit{domain adaptation}) và đánh giá mô hình trên ảnh X-quang thực \cite{zhang2020drr4covid,gao2023synthex}.
 \subsection{Học sâu cho ảnh y khoa}
 \label{sec:lt-hocsau}
 $\indent$ Mục này trình bày các kiến thức học máy và học sâu làm nền cho đề tài: học có giám sát và hồi quy logistic, mạng nơ-ron tích chập và chuẩn hoá theo lô, kiến trúc ResNet-18, các kiến trúc thường dùng cho bài toán phân loại, phát hiện và phân vùng, hàm mất mát và thuật toán tối ưu, học chuyển giao và mô hình nền, tăng cường dữ liệu, và cuối cùng là việc chọn mô hình và phương sai huấn luyện. 

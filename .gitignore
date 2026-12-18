@@ -19,16 +19,24 @@ cache/
 *.nii
 *.nii.gz
 *.dcm
+*.dicom
 *.npz
 *.pt
 *.pth
+*.ckpt
+*.safetensors
 *.zip
 # Môi trường
 .venv/
+venv/
 __pycache__/
+*.py[cod]
 *.egg-info/
 .pytest_cache/
 .ipynb_checkpoints/
 # Cấu hình cục bộ / khoá truy cập
 .env
+.env.*
+!.env.example
+!.env.*.example
 *.token

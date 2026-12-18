@@ -4,11 +4,49 @@
 
 \vspace{1cm}
 
-X-quang ngực là kỹ thuật hình ảnh rẻ, nhanh và có liều bức xạ thấp, vì vậy là lựa chọn đầu tay khi khám bệnh hô hấp ở trẻ em. Tuy nhiên, việc xây dựng mô hình học sâu phát hiện bệnh trên X-quang gặp hai trở ngại: nhãn vị trí tổn thương trên ảnh hai chiều khó gán chính xác vì các cấu trúc chồng lên nhau, và dữ liệu nhi có nhãn còn rất ít. Ngược lại, ảnh CT ba chiều cho phép khoanh vùng tổn thương rõ ràng. Đề tài khai thác dữ liệu CT có nhãn để tổng hợp ảnh X-quang giả lập (\textit{Digitally Reconstructed Radiograph} -- DRR) cùng nhãn chiếu hai chiều tương ứng, dùng chúng để huấn luyện mô hình phát hiện bệnh, rồi đánh giá trên X-quang thật; giai đoạn đồ án tốt nghiệp sẽ bổ sung kỹ thuật thích nghi miền và giảm ảnh hưởng của khung xương.
+\noindent\textbf{Mục tiêu.}
+Đánh giá khả năng chuyển giao trực tiếp từ ảnh X-quang tái tạo số (DRR) 
+sang ảnh X-quang ngực trẻ em để nhận diện đông đặc phổi và tràn dịch 
+màng phổi. Riêng với đông đặc phổi, nhóm khảo sát lợi ích của tiền 
+huấn luyện trên DRR khi chỉ có ít ảnh nhi được gán nhãn.
 
-Trong giai đoạn đồ án chuyên ngành, nhóm đã: (1) khảo sát lý thuyết về ảnh CT, X-quang, DRR và thích nghi miền; (2) khảo sát và chọn dữ liệu, gồm nguồn CT-RATE kèm mặt nạ tổn thương ReXGroundingCT (522 CT dương tính đông đặc, 154 CT dương tính tràn dịch màng phổi) và hai miền đích thật là VinDr-PCXR (X-quang nhi Việt Nam) và tập con dưới 18 tuổi của NIH ChestX-ray14; (3) xây dựng đường ống chuẩn hoá CT (sửa giá trị HU, khoảng cách điểm ảnh và hướng trục bị ghi sai trong tệp gốc), sinh DRR bằng DiffDRR cùng nhãn chiếu từ mặt nạ 3D, sinh trên Modal; (4) thiết kế giao thức thí nghiệm theo từng dấu hiệu với chia tập theo bệnh nhân, chọn mô hình không dùng nhãn đích, mức tham chiếu B0 và đối chứng xáo nhãn; (5) đo và kiểm soát các ``đường tắt'' có thể làm sai kết quả: chọn ca âm ghép cặp theo tuổi, độ phân giải và hãng máy làm AUROC phân biệt nhóm chỉ từ metadata giảm từ 0,633--0,750 xuống 0,440--0,486, kiểm định bộ lọc báo cáo bằng gán nhãn tay (độ nhiễm 1/100, kappa 0,905 và 1,000), và đo đường tắt tư thế chụp trên NIH nhi (AUROC 0,659--0,672 chỉ từ tuổi, giới và tư thế). (6) chạy các thí nghiệm phân loại đông đặc trên VinDr-PCXR. Kết quả chính: không dùng nhãn đích, mô hình học từ DRR đạt AUROC 0,615, chưa vượt mức tham chiếu của các yếu tố ngoài tổn thương (cận trên 0,688); mô hình học từ ảnh người lớn thật (0,684) và nguồn trộn (0,695) cũng chưa vượt có kiểm định. Khi tinh chỉnh với 20 ảnh dương và 60 ảnh âm của đích, khởi tạo từ DRR đạt 0,755, hơn khởi tạo ImageNet 0,068 (khoảng tin cậy 95\% 0,048--0,088) và đạt tiêu chí không kém khởi tạo từ ảnh người lớn thật (biên 0,03).
+\medskip
+\noindent\textbf{Dữ liệu và phương pháp.}
+Trong nghiên cứu này, nhóm dùng DiffDRR để tạo DRR từ ảnh cắt lớp 
+vi tính (CT) ngực người lớn trong bộ CT-RATE và sử dụng chú thích 
+tổn thương từ ReXGroundingCT. Nhóm huấn luyện ResNet-18 trên DRR, 
+sau đó đánh giá khả năng nhận diện đông đặc phổi trên 6.261 ảnh 
+VinDr-PCXR và tràn dịch màng phổi trên 5.241 ảnh của 1.600 bệnh nhân 
+dưới 18 tuổi thuộc bộ NIH ChestX-ray14. Dữ liệu được chia theo ảnh với 
+VinDr-PCXR và theo bệnh nhân với NIH ChestX-ray14. Riêng với đông đặc 
+phổi, nhóm tinh chỉnh mô hình trên 20 ảnh dương tính và 60 ảnh âm tính 
+mỗi lượt. Chỉ số đánh giá là diện tích dưới đường cong ROC (AUROC). 
+Nhóm ước tính khoảng tin cậy 95\% cho chênh lệch AUROC bằng bootstrap 
+ghép cặp.
 
-\textbf{Các từ khoá:} X-quang ngực, ảnh X-quang tái tạo số (DRR), dữ liệu tổng hợp, CT, thích nghi miền, học lối tắt, X-quang nhi.
+\medskip
+\noindent\textbf{Kết quả.}
+Khi chuyển giao trực tiếp, AUROC đạt 0,615 với đông đặc phổi và 0,684 
+với tràn dịch màng phổi sau khi tính trọng số theo tư thế chụp. Hai 
+giá trị này đều thấp hơn ngưỡng tham chiếu tương ứng (0,688 và 0,697) 
+xác định từ mô hình sử dụng siêu dữ liệu và thống kê ảnh. Sau tinh 
+chỉnh, AUROC đối với đông đặc phổi đạt 0,755 khi tiền huấn luyện trên 
+DRR và 0,687 khi tiền huấn luyện trên ImageNet. Chênh lệch là 0,068 
+(khoảng tin cậy 95\% từ 0,048 đến 0,088). Tiền huấn luyện trên DRR đạt 
+tiêu chí không kém hơn so với tiền huấn luyện trên ảnh X-quang thực 
+của người lớn (AUROC 0,743) với biên một chiều 0,03.
+
+\medskip
+\noindent\textbf{Kết luận.}
+Khi chỉ có 80 ảnh nhi có nhãn để tinh chỉnh, tiền huấn luyện trên DRR 
+giúp cải thiện khả năng nhận diện đông đặc phổi trên VinDr-PCXR so với 
+tiền huấn luyện trên ImageNet. Kết quả chưa đủ để khẳng định hiệu quả 
+chuyển giao trực tiếp đối với hai dấu hiệu khảo sát. Các phương pháp 
+thích nghi miền không giám sát trên dữ liệu nhi chưa được đánh giá 
+trong giai đoạn này.
+
+\medskip
+\noindent\textbf{Từ khoá:} X-quang ngực trẻ em, ảnh X-quang tái tạo số, học chuyển giao, đông đặc phổi, tràn dịch màng phổi.
 
 \newpage
 \begin{flushleft}
@@ -17,6 +55,46 @@ Trong giai đoạn đồ án chuyên ngành, nhóm đã: (1) khảo sát lý thu
 
 \vspace{1cm}
 
-Chest radiography is the first-line imaging test for paediatric respiratory disease, yet training detectors for it is hindered by the difficulty of annotating overlapping structures in 2D and by the scarcity of labelled paediatric data. This project uses labelled 3D chest CT to synthesise digitally reconstructed radiographs (DRRs) with projected 2D labels, trains disease detectors on them and evaluates them on real radiographs; domain adaptation and bone suppression are planned for the capstone phase. In this first phase we surveyed the theory and datasets, built a CT-RATE/ReXGroundingCT pipeline that fixes intensity, spacing and orientation errors in the released files with DRRs rendered on Modal, and designed a per-finding evaluation protocol (patient-level folds, target-label-free checkpoint selection, a non-lesion baseline B0 and shuffled-label nulls). We measured and controlled shortcut risks: metadata-matched negatives reduce the metadata-only AUROC from 0.633--0.750 to 0.440--0.486, a report filter was validated by manual review (1/100 contamination, $\kappa$ = 0.905 and 1.000), and patient position alone reaches AUROC 0.659--0.672 on the paediatric NIH subset. For consolidation on VinDr-PCXR, a DRR-only model reaches AUROC 0.615 without target labels, below the upper confidence bound of the non-lesion baseline (0.688); models trained on real adult radiographs (0.684) or on a mixed source (0.695) do not clearly exceed it either. When fine-tuned on 20 positive and 60 negative target images, DRR initialisation reaches 0.755, exceeds ImageNet initialisation by 0.068 (95\% CI 0.048--0.088) and is non-inferior to initialisation from real adult radiographs (margin 0.03).
+\noindent\textbf{Objective.}
+To assess whether models trained on digitally reconstructed radiographs 
+(DRRs) can detect pulmonary consolidation and pleural effusion on paediatric 
+chest radiographs without fine-tuning. For consolidation, we also 
+evaluated whether DRR pretraining improves performance when few labelled 
+paediatric images are available.
 
-\textbf{Keywords:} chest X-ray, digitally reconstructed radiograph, synthetic data, CT, domain adaptation, shortcut learning, paediatric imaging.
+\medskip
+\noindent\textbf{Materials and Methods.}
+In this study, we used DiffDRR to generate DRRs from adult chest 
+computed tomography (CT) scans in CT-RATE with lesion annotations 
+from ReXGroundingCT. We trained ResNet-18 models on DRRs and evaluated 
+direct transfer for consolidation on 6,261 VinDr-PCXR images and for 
+pleural effusion on 5,241 NIH ChestX-ray14 images from 1,600 patients 
+younger than 18 years. We partitioned VinDr-PCXR by image and NIH 
+ChestX-ray14 by patient. For consolidation, each fine-tuning run used 
+20 positive and 60 negative radiographs. We compared pretraining on DRRs, 
+ImageNet and real adult chest radiographs using the area under the 
+receiver operating characteristic curve (AUROC). We estimated 95\% 
+confidence intervals for AUROC differences by paired bootstrapping.
+
+\medskip
+\noindent\textbf{Results.}
+Direct transfer yielded an AUROC of 0.615 for consolidation and a 
+view-weighted AUROC of 0.684 for pleural effusion. Both fell below the 
+respective thresholds of 0.688 and 0.697 derived from a reference model 
+using metadata and image statistics. After fine-tuning, DRR pretraining 
+yielded a higher AUROC than ImageNet pretraining for consolidation 
+(0.755 vs 0.687). The difference was 0.068 (95\% confidence interval, 
+0.048--0.088). DRR pretraining met the one-sided non-inferiority 
+criterion relative to pretraining on real adult radiographs (AUROC, 0.743) 
+at a margin of 0.03.
+
+\medskip
+\noindent\textbf{Conclusion.}
+With 80 labelled paediatric radiographs for fine-tuning, DRR pretraining 
+improved consolidation detection on VinDr-PCXR compared with ImageNet 
+pretraining. Direct transfer did not meet the reference criteria for 
+either finding. Unsupervised domain adaptation on paediatric data 
+remains to be evaluated.
+
+\medskip
+\noindent\textbf{Keywords:} paediatric chest radiography, digitally reconstructed radiographs, transfer learning, pulmonary consolidation, pleural effusion.
