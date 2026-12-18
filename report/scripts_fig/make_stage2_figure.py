@@ -47,46 +47,11 @@ def make_stage2_figure():
     fig, (ax1, ax2) = plt.subplots(
         1, 2,
         figsize=(11.6, 4.4),
-        gridspec_kw={"width_ratios": [1.0, 1.45]},
+        gridspec_kw={"width_ratios": [1.45, 1.0]},
         constrained_layout=True,
     )
 
-    # ---------------- Panel (a): T6 age gradient on NIH PA ----------------
-    strata = ["<18\n(48 bn)", "18–29\n(50 bn)", "30–44\n(48 bn)", "45–59\n(46 bn)", "≥60\n(46 bn)"]
-    x = np.arange(len(strata))
-    auroc_t6 = [0.746, 0.822, 0.868, 0.779, 0.799]
-
-    ax1.axhline(0.686, color=GREEN, linestyle="--", linewidth=1.2, alpha=0.85, zorder=2)
-    ax1.text(0.05, 0.694, "Probe người lớn (0,686)", color=GREEN, fontsize=7.8, va="bottom")
-
-    ax1.axhline(0.571, color=GRAY, linestyle=":", linewidth=1.2, alpha=0.85, zorder=2)
-    ax1.text(0.05, 0.579, "Xáo nhãn người lớn (0,571)", color=GRAY, fontsize=7.8, va="bottom")
-
-    ax1.plot(x, auroc_t6, color=BLUE, marker="o", markersize=6, linewidth=2.0, zorder=4, label="M1 ensemble")
-    for xi, yi in zip(x, auroc_t6):
-        offset = 0.013 if xi != 3 else -0.024
-        va = "bottom" if xi != 3 else "top"
-        ax1.text(xi, yi + offset, fmt(yi), ha="center", va=va, fontsize=8.2, fontweight="bold", color=BLUE)
-
-    ax1.text(
-        0.97, 0.05,
-        "Spearman ρ = 0,200 (< 0,60)",
-        transform=ax1.transAxes,
-        ha="right", va="bottom",
-        fontsize=8.0, color=TXT,
-        bbox=dict(boxstyle="round,pad=0.25", facecolor="#f5f7fa", edgecolor="#d0d7de", linewidth=0.7),
-    )
-
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(strata, fontsize=8.2)
-    ax1.set_ylim(0.52, 0.92)
-    ax1.set_yticks([0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90])
-    ax1.set_yticklabels([f"{v:.2f}".replace(".", ",") for v in [0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90]], fontsize=8.0)
-    ax1.set_xlabel("Nhóm tuổi (bệnh nhân dương PA)", fontsize=8.6, labelpad=5)
-    ax1.set_ylabel("AUROC tầng PA (NIH)", fontsize=8.6)
-    ax1.set_title("(a) Gradient theo tuổi trên NIH PA (T6)", fontsize=9.8, fontweight="bold", pad=8)
-
-    # ---------------- Panel (b): Forest plot Stage 2 ----------------
+    # ---------------- Panel (a): Forest plot Stage 2 ----------------
     # Ordered bottom-to-top for bar/errorbar plotting
     items = [
         # Group 3: Post-hoc signal checks (bottom)
@@ -105,38 +70,73 @@ def make_stage2_figure():
     # Add slight vertical spacing between the 3 groups
     y_pos = np.array([0.0, 1.0, 2.0, 3.35, 4.7, 5.7, 6.7, 7.7])
 
-    ax2.axvline(0.0, color=GRAY, linestyle=":", linewidth=1.1, zorder=1)
-    ax2.axvline(0.03, color=RED, linestyle="--", linewidth=1.2, alpha=0.85, zorder=2)
-    ax2.text(0.032, 8.15, "Ngưỡng +0,03", color=RED, fontsize=7.8, fontweight="bold", va="bottom")
+    ax1.axvline(0.0, color=GRAY, linestyle=":", linewidth=1.1, zorder=1)
+    ax1.axvline(0.03, color=RED, linestyle="--", linewidth=1.2, alpha=0.85, zorder=2)
+    ax1.text(0.032, 8.15, "Ngưỡng +0,03", color=RED, fontsize=7.8, fontweight="bold", va="bottom")
 
     # Group separators
-    ax2.axhline(2.68, color="#cbd5e1", linewidth=0.9, zorder=1)
-    ax2.axhline(4.02, color="#cbd5e1", linewidth=0.9, zorder=1)
+    ax1.axhline(2.68, color="#cbd5e1", linewidth=0.9, zorder=1)
+    ax1.axhline(4.02, color="#cbd5e1", linewidth=0.9, zorder=1)
 
     for yi, (label, est, lo, hi, color, marker) in zip(y_pos, items):
-        ax2.errorbar(
+        ax1.errorbar(
             est, yi,
             xerr=[[est - lo], [hi - est]],
             fmt=marker, color=color, ecolor=color,
             elinewidth=1.8, capsize=3.5, capthick=1.4, markersize=5.5, zorder=4,
         )
         txt_str = f"{fmt(est, True)} [{fmt(lo, True)}; {fmt(hi, True)}]"
-        ax2.text(
+        ax1.text(
             max(hi, 0.03) + 0.008, yi, txt_str,
             va="center", ha="left", fontsize=7.8, color=color,
             fontweight="bold" if lo > 0 and color != GRAY else "normal",
         )
 
-    ax2.set_yticks(y_pos)
-    ax2.set_yticklabels([it[0] for it in items], fontsize=8.1)
-    ax2.set_ylim(-0.6, 8.55)
-    ax2.set_xlim(-0.035, 0.275)
+    ax1.set_yticks(y_pos)
+    ax1.set_yticklabels([it[0] for it in items], fontsize=8.1)
+    ax1.set_ylim(-0.6, 8.55)
+    ax1.set_xlim(-0.035, 0.275)
     xticks = [0.00, 0.05, 0.10, 0.15]
-    ax2.set_xticks(xticks)
-    ax2.set_xticklabels([f"{v:+.2f}".replace(".", ",") if v > 0 else "0,00" for v in xticks], fontsize=8.0)
-    ax2.set_xlabel("Hiệu Δ AUROC và khoảng tin cậy", fontsize=8.6, labelpad=5)
-    ax2.set_title("(b) Hiệu chênh lệch chính Chặng 2", fontsize=9.8, fontweight="bold", pad=8)
-    ax2.grid(axis="y", visible=False)
+    ax1.set_xticks(xticks)
+    ax1.set_xticklabels([f"{v:+.2f}".replace(".", ",") if v > 0 else "0,00" for v in xticks], fontsize=8.0)
+    ax1.set_xlabel("Hiệu Δ AUROC và khoảng tin cậy", fontsize=8.6, labelpad=5)
+    ax1.set_title("(a) Hiệu chênh lệch chính Chặng 2", fontsize=9.8, fontweight="bold", pad=8)
+    ax1.grid(axis="y", visible=False)
+
+    # ---------------- Panel (b): T6 age gradient on NIH PA ----------------
+    strata = ["<18\n(48 bn)", "18–29\n(50 bn)", "30–44\n(48 bn)", "45–59\n(46 bn)", "≥60\n(46 bn)"]
+    x = np.arange(len(strata))
+    auroc_t6 = [0.746, 0.822, 0.868, 0.779, 0.799]
+
+    ax2.axhline(0.686, color=GREEN, linestyle="--", linewidth=1.2, alpha=0.85, zorder=2)
+    ax2.text(0.05, 0.694, "Probe người lớn (0,686)", color=GREEN, fontsize=7.8, va="bottom")
+
+    ax2.axhline(0.571, color=GRAY, linestyle=":", linewidth=1.2, alpha=0.85, zorder=2)
+    ax2.text(0.05, 0.579, "Xáo nhãn người lớn (0,571)", color=GRAY, fontsize=7.8, va="bottom")
+
+    ax2.plot(x, auroc_t6, color=BLUE, marker="o", markersize=6, linewidth=2.0, zorder=4, label="M1 ensemble")
+    for xi, yi in zip(x, auroc_t6):
+        offset = 0.013 if xi != 3 else -0.024
+        va = "bottom" if xi != 3 else "top"
+        ax2.text(xi, yi + offset, fmt(yi), ha="center", va=va, fontsize=8.2, fontweight="bold", color=BLUE)
+
+    ax2.text(
+        0.97, 0.05,
+        "Spearman ρ = 0,200 (< 0,60)",
+        transform=ax2.transAxes,
+        ha="right", va="bottom",
+        fontsize=8.0, color=TXT,
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#f5f7fa", edgecolor="#d0d7de", linewidth=0.7),
+    )
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(strata, fontsize=8.2)
+    ax2.set_ylim(0.52, 0.92)
+    ax2.set_yticks([0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90])
+    ax2.set_yticklabels([f"{v:.2f}".replace(".", ",") for v in [0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90]], fontsize=8.0)
+    ax2.set_xlabel("Nhóm tuổi (bệnh nhân dương PA)", fontsize=8.6, labelpad=5)
+    ax2.set_ylabel("AUROC tầng PA (NIH)", fontsize=8.6)
+    ax2.set_title("(b) Gradient theo tuổi trên NIH PA (T6)", fontsize=9.8, fontweight="bold", pad=8)
 
     out_pdf = OUT / "p1_stage2_diag.pdf"
     fig.savefig(out_pdf)
