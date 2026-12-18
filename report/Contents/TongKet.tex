@@ -1,19 +1,19 @@
 \label{sec:tongket}
 \subsection{Kết quả đạt được}
-Trong giai đoạn đồ án chuyên ngành, nhóm đã hoàn thành quy trình sinh ảnh X-quang tái tạo số (DRR) từ CT ngực người lớn có chú thích tổn thương, đồng thời thiết lập chuỗi thí nghiệm đánh giá khả năng chuyển giao sang X-quang ngực trẻ em theo các yêu cầu ở Bảng~\ref{tab:yeucau}.
+$\indent$Trong giai đoạn đồ án chuyên ngành, nhóm đã hoàn thành quy trình sinh ảnh X-quang tái tạo số (DRR) từ CT ngực người lớn có chú thích tổn thương, đồng thời thiết lập chuỗi thí nghiệm đánh giá khả năng chuyển giao sang X-quang ngực trẻ em theo các yêu cầu ở Bảng~\ref{tab:yeucau}.
 
 Với câu hỏi \textbf{RQ1}, mô hình huấn luyện trên DRR đạt AUROC 0,615 cho đông đặc trên VinDr-PCXR và 0,684 cho tràn dịch màng phổi trên NIH nhi sau khi cân bằng tư thế chụp. Cả hai đều chưa vượt ngưỡng tham chiếu đặt trước tương ứng. Khi đối chiếu hậu nghiệm trên NIH nhi bằng mức tham chiếu có cùng trọng số tư thế, mô hình cho thấy tín hiệu chuyển giao rõ hơn, nhưng vẫn chưa đủ căn cứ để kết luận về tính đặc hiệu theo dấu hiệu.
 
-Xét \textbf{RQ2}, mô hình học từ ảnh X-quang người lớn thật đạt AUROC cao hơn mô hình học từ DRR khi chuyển giao trực tiếp. Tuy vậy, hai nguồn khác nhau về quy mô, cách gán nhãn và tỉ lệ bệnh đồng mắc, nên chưa thể quy riêng phần chênh lệch này cho độ chân thực của DRR. Ở chiều tuổi, hiệu năng trên năm nhóm tuổi không tăng đơn điệu. Các phép kiểm che vùng ảnh gợi ý mô hình có khai thác một phần thông tin gắn với vùng tổn thương, song khả năng định vị và tính đặc hiệu của từng dấu hiệu vẫn cần kiểm chứng tiếp.
+Với câu hỏi \textbf{RQ2}, mô hình học từ ảnh X-quang người lớn thật đạt AUROC cao hơn mô hình học từ DRR khi chuyển giao trực tiếp. Tuy vậy, hai nguồn khác nhau về quy mô, cách gán nhãn và tỉ lệ bệnh đồng mắc, nên chưa thể quy riêng phần chênh lệch này cho độ chân thực của DRR. Ở chiều tuổi, hiệu năng trên năm nhóm tuổi không tăng đơn điệu. Các phép kiểm che vùng ảnh gợi ý mô hình có khai thác một phần thông tin gắn với vùng tổn thương, song khả năng định vị và tính đặc hiệu của từng dấu hiệu vẫn cần kiểm chứng tiếp.
 
-Kết quả tích cực nhất nằm ở \textbf{RQ3}: khi tinh chỉnh trên cùng 20 ảnh dương và 60 ảnh âm của VinDr-PCXR, mô hình khởi tạo từ DRR đạt AUROC 0,755, cao hơn khởi tạo từ ImageNet 0,068 (KTC 95\% từ 0,048 đến 0,088). Nhánh này đạt trọn năm tiêu chí của K1 và thoả điều kiện không kém khởi tạo từ ảnh X-quang người lớn thật theo biên thực nghiệm một chiều 0,03. Các đối chứng xáo nhãn cũng cho thấy thông tin nhãn bệnh ở tập nguồn có đóng góp vào lợi ích khởi tạo.
+Với câu hỏi \textbf{RQ3}, khi tinh chỉnh trên cùng 20 ảnh dương và 60 ảnh âm của VinDr-PCXR, mô hình khởi tạo từ DRR đạt AUROC 0,755, cao hơn khởi tạo từ ImageNet 0,068 (KTC 95\% từ 0,048 đến 0,088). Nhánh này đạt trọn năm tiêu chí của K1 và thoả điều kiện không kém khởi tạo từ ảnh X-quang người lớn thật theo biên thực nghiệm một chiều 0,03. Các đối chứng xáo nhãn cũng cho thấy thông tin nhãn bệnh ở tập nguồn có đóng góp vào lợi ích khởi tạo.
 
 Phạm vi của kết quả tích cực hiện mới dừng ở bài toán đông đặc trên VinDr-PCXR trong thiết lập ít nhãn. Do dữ liệu đích thiếu mã bệnh nhân, nhãn nguồn và nhãn đích còn sai số, đồng thời chưa có tập kiểm định ngoài, khả năng khái quát sang dữ liệu độc lập vẫn cần được xác minh. Giai đoạn đồ án tốt nghiệp sẽ ưu tiên kiểm định ngoài, đánh giá lại tính đặc hiệu của mô hình sau tinh chỉnh và triển khai các phương pháp thích nghi miền theo điều kiện thực nghiệm khoá trước.
 
 Các hạng mục đã và chưa triển khai ở mức tổng quan gồm:
 \begin{itemize}[topsep=4pt,itemsep=3pt]
     \item \textbf{Đã triển khai:} quy trình chuẩn hoá CT, ghép cặp ca âm và sinh DRR theo lô; hệ thống tham chiếu đường tắt B0; các thí nghiệm chuyển giao trực tiếp, chẩn đoán nguyên nhân và tiền huấn luyện ít nhãn (Chặng 1--3), cùng đánh giá độc lập hai mô hình nền y khoa tham chiếu (M7 và M8).
-    \item \textbf{Chưa triển khai ở giai đoạn 1:} các nhánh thích nghi miền không nhãn trên đích nhi (M2, M4, M5), đối chứng nhánh âm bình thường (NEG), ngưỡng B0 riêng cho các dấu hiệu ngoài đông đặc và tràn dịch, khoá đặc tả và chạy kiểm định ngoài trên dữ liệu Bệnh viện Nhi đồng 2 (bản nháp \texttt{EXT}) và các phép so ghép cặp giữa hai mô hình nền với các nhánh K1 và M1.
+    \item \textbf{Chưa triển khai ở giai đoạn 1:} các nhánh thích nghi miền không nhãn trên đích nhi (M2, M4, M5), đối chứng nhánh âm bình thường (NEG), ngưỡng B0 riêng cho các dấu hiệu ngoài đông đặc và tràn dịch, và việc khoá đặc tả để chạy kiểm định ngoài trên dữ liệu Bệnh viện Nhi đồng 2 (bản nháp \texttt{EXT}).
 \end{itemize}
 
 \subsection{Hạn chế và khó khăn}

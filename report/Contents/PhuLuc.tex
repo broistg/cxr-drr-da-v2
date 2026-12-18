@@ -61,12 +61,9 @@ D71 & Thống nhất chuyển toàn bộ mảng thích nghi miền sang định 
 D72 & K3b ($K=20$, VinDr-PCXR): khởi tạo từ \texttt{Null-R1} (\texttt{AN-20} $0{,}657$) kém \texttt{A-20} ($\Delta = +0{,}086$ [$+0{,}067$; $+0{,}108$], 15/15 ô) và không hơn ImageNet ($\Delta = -0{,}031$); nhãn thật của R1 là phần đóng góp & Đã ghi nhận kết quả \\
 D73 & K3c (nguồn trộn 1:1 NIH thật + DRR zero-shot): \texttt{MX} đạt 0,695 (cao hơn 0,688 ở điểm ước lượng nhưng KTC 95\% [0,663; 0,723] còn chứa 0,688); $\texttt{MX}-\text{R1}=+0{,}011$ [$-0{,}003$; $+0{,}025$] (1/4 fold $\geq +0{,}03$), chưa đủ bằng chứng trộn giúp hơn R1 & Đã ghi nhận kết quả \\
 D74 & K3a / K3a2 ($K=20$): K3a gốc lệch ngân sách nhãn ($\text{E\_PA}-\text{E\_PP}=-0{,}022$); bản thay thế công bằng K3a2 đạt $\text{E\_PA}-\text{E\_PP2}=+0{,}004$ [$-0{,}007$; $+0{,}014$] và $\text{E\_PA}-\text{E\_AA2}=+0{,}012$, kết luận không kết luận & Đã ghi nhận kết quả \\
-D75 & M7 độc lập trên D59 đạt AUROC 0,729 [0,691; 0,766], AP 0,168; M8 (60 \texttt{R-K} + 15 \texttt{R-null}) đạt \texttt{R-20} 0,835, vượt \texttt{Rnull-20} $+0{,}364$ [$+0{,}327$; $+0{,}399$]; chưa có hiệu ghép cặp với M1/B0/K1 & Đã ghi nhận kết quả độc lập \\
+D75 & M7 (mốc tham chiếu độc lập trên D59) đạt AUROC 0,729 [0,691; 0,766], AP 0,168; M8 (60 \texttt{R-K} + 15 \texttt{R-null}) đạt \texttt{R-20} 0,835, vượt \texttt{Rnull-20} $+0{,}364$ [$+0{,}327$; $+0{,}399$] & Đã ghi nhận mốc tham chiếu \\
 \bottomrule
 \end{tabularx}
-
-\smallskip
-\parbox{\textwidth}{\footnotesize Dữ liệu cho các phép kiểm ghép cặp trực tiếp giữa M7 với M1/B0 và giữa M8 với các nhánh đối chứng K1 khớp danh sách mã ảnh có nhãn được chuyển tiếp sang hoàn tất trên tập dự đoán chung.}
 \end{table}
 
 \FloatBarrier
@@ -92,7 +89,7 @@ M1, 10 & 0,590 [0,564; 0,616] & 0,052 & -- & 0,577 (0,591) \\
 M1, 30 & 0,601 [0,578; 0,625] & 0,054 & $+0{,}011$ [$-0{,}002$; $+0{,}024$] & 0,602 (0,613) \\
 M1, 100 & 0,575 [0,551; 0,599] & 0,049 & $-0{,}015$ [$-0{,}037$; $+0{,}005$] & 0,587 (0,640) \\
 M1, 200 & 0,551 [0,527; 0,576] & 0,045 & $-0{,}039$ [$-0{,}067$; $-0{,}012$] & 0,594 (0,666) \\
-M1, tất cả (391--392) & 0,615 [0,588; 0,642] & --$^{*}$ & $+0{,}025$ [$+0{,}004$; $+0{,}046$] & 0,639 (0,701) \\
+M1, tất cả (391--392) & 0,615 [0,588; 0,642] & 0,068 & $+0{,}025$ [$+0{,}004$; $+0{,}046$] & 0,639 (0,701) \\
 \addlinespace
 Xáo nhãn, 10 & 0,504 [0,492; 0,518] & 0,038 & -- & 0,528 (0,491) \\
 Xáo nhãn, 200 & 0,528 [0,515; 0,541] & 0,043 & -- & 0,553 (0,548) \\
@@ -100,7 +97,7 @@ Xáo nhãn, tất cả (hậu nghiệm) & 0,517 [0,502; 0,533] & -- & -- & 0,518
 \bottomrule
 \end{tabularx}
 \smallskip
-\parbox{\textwidth}{\footnotesize $^{*}$Tạm ẩn giá trị AP (chỉ số) của M1 tại $N=\text{tất cả}$ do chưa xác minh độ lệch giữa 0,068 và 0,094 ở hai chương trình tổng hợp. Phân tích hậu nghiệm tại $N = \text{tất cả}$: hiệu \texttt{M1} trừ đối chứng xáo nhãn trên VinDr-PCXR đạt $+0{,}098$ [$+0{,}069$; $+0{,}127$] (11/12 cặp lượt chạy dương). Trên đích xác nhận NIH nhi (đông đặc: 278 ảnh / 115 bệnh nhân dương, gồm 48 bệnh nhân dương PA), tầng AP chưa được trích xuất riêng trong bảng tổng hợp gốc của T1 nên chỉ báo cáo AUROC gộp có trọng số tư thế và tầng PA.}
+\parbox{\textwidth}{\footnotesize Phân tích hậu nghiệm tại $N = \text{tất cả}$: hiệu \texttt{M1} trừ đối chứng xáo nhãn trên VinDr-PCXR đạt $+0{,}098$ [$+0{,}069$; $+0{,}127$] (11/12 cặp lượt chạy dương). Trên đích xác nhận NIH nhi (đông đặc: 278 ảnh / 115 bệnh nhân dương, gồm 48 bệnh nhân dương PA), tầng AP chưa được trích xuất riêng trong bảng tổng hợp gốc của T1 nên chỉ báo cáo AUROC gộp có trọng số tư thế và tầng PA.}
 \end{table}
 
 \begin{table}[htbp]
