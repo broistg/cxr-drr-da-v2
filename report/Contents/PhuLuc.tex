@@ -54,7 +54,7 @@ D64 & T5: thêm nhánh \texttt{S-dense} (ngưỡng $-300$ HU), chỉ số \textt
 D65 & Chuẩn hoá quy trình đóng gói và tổng hợp đầu ra giữa các gói chạy độc lập & Đã áp dụng \\
 D66 & T1 (\textbf{không kết luận} về đường cong $N$, M1 $0{,}615 < 0{,}688$) và T3 (\textbf{chưa chứng minh} theo luật gốc $0{,}684 < 0{,}697$; đối chiếu hậu nghiệm với B0 trọng số $0{,}547$) & Đã ghi nhận kết quả \\
 D67 & R1 (nguồn NIH người lớn thật): AUROC 0,684 trên VinDr-PCXR (cao hơn M1 $+0{,}069$, vẫn dưới B0 $0{,}688$); 0,796 trên tầng PA NIH nhi & Đã ghi nhận kết quả \\
-D68 & K1 (ít nhãn VinDr-PCXR): khởi tạo DRR (P-K) vượt ImageNet (T-K) $+0{,}068$ tại $K=20$ ($0{,}755$ so với $0{,}687$) và vượt cả ba đối chứng còn lại; bỏ ngưỡng 0,688 do khác ngân sách nhãn & Đã ghi nhận kết quả \\
+D68 & K1 (ít nhãn VinDr-PCXR): khởi tạo DRR (P-K) vượt cả năm đối chứng quy định tại $K=20$ (T-K: $+0{,}068$, 0,755 so với 0,687; cùng L-K, N-K, B0-K và S-K); bỏ ngưỡng 0,688 do khác ngân sách nhãn & Đã ghi nhận kết quả \\
 D69 & K2 tại $K=20$: khởi tạo DRR (P-K) đạt tiêu chí không kém hơn một chiều theo biên $0{,}03$ so với khởi tạo từ NIH người lớn thật (A-K), $\Delta = -0{,}012$ $[-0{,}030; +0{,}007]$ & Đã ghi nhận kết quả \\
 D70 & X1 (12 lượt M1 gốc): X1a bổ sung metadata nhưng không vượt rõ \texttt{PROBE} ImageNet; X1b đạt nhãn đăng ký \textbf{đặc hiệu một chiều} (mô tả cùng thứ tự nghiêng về tràn dịch); X1c đạt $9/12$ lượt vượt che hộp hoán đổi từ ảnh khác trên vùng \texttt{airspace} & Đã ghi nhận kết quả \\
 D71 & Thống nhất chuyển toàn bộ mảng thích nghi miền sang định hướng giai đoạn ĐATN & Đã áp dụng \\
@@ -71,7 +71,7 @@ D75 & M7 (mốc tham chiếu độc lập trên D59) đạt AUROC 0,729 [0,691; 
 \label{sec:pl-detail}
 Mục này lưu trữ toàn bộ bảng phân tầng, các mốc trung gian và phép kiểm tra bổ trợ của các chặng thí nghiệm ở Chương~7 nhằm phục vụ đối chiếu số liệu chi tiết.
 
-\subsubsection*{A.3.2 Chi tiết Chặng 1: T1, T3 và T5}
+\subsubsection*{A.3.1 Chi tiết Chặng 1: T1, T3 và T5}
 \begin{table}[htbp]
 \centering
 \caption{T1. Phát hiện đông đặc theo số CT dương nguồn (12 lượt chạy mỗi hàng)}
@@ -152,7 +152,7 @@ J và M1 phân loại & AUROC 0,605 và 0,615. $\Delta=-0{,}011$ [$-0{,}030$; $+
 Ba giai đoạn kiểm tra mặt nạ trong T5 gồm: (1) khảo sát trước khi chạy trên 80 CT dương (158 tư thế) cho trung vị 76\% điểm ảnh mặt nạ có $\pi^2 < 0{,}05$, HU dọc tia trung vị $-350$ và thay tổn thương bằng khí $-800$ HU chỉ đổi mức xám trung vị 5/255 (trên 5 ca đối chiếu CT gốc và DRR, sai lệch là 4--62 HU, cho thấy nội dung mặt nạ là một nguyên nhân khả dĩ của tín hiệu yếu nhưng cỡ mẫu 5 ca chưa loại trừ hoàn toàn ảnh hưởng của quá trình sinh DRR); (2) kiểm tra hậu nghiệm trên 40 CT dương (79 tư thế giữ) cho trung vị 66\% điểm ảnh mặt nạ có $\pi^2 < 0{,}05$ và 99,7\% dưới 0,10, độ nhìn thấy trung vị 0,16 độ lệch chuẩn nền; (3) phép thử hậu nghiệm nâng ngưỡng nhãn $T_2 = 0{,}05$ giữ 62/80 tư thế nhưng độ nhìn thấy trung vị hầu như không đổi (0,163 so với 0,161) nên không huấn luyện mô hình mới.
 
 \FloatBarrier
-\subsubsection*{A.3.3 Chi tiết Chặng 2: M1b, X1, chẩn đoán 20 lượt và phân tầng tuổi T6}
+\subsubsection*{A.3.2 Chi tiết Chặng 2: M1b, X1, chẩn đoán 20 lượt và phân tầng tuổi T6}
 Trong chẩn đoán hậu nghiệm 20 lượt M1/M1b trên VinDr-PCXR: ghép logit M1 với metadata tăng AUROC từ 0,643 lên 0,688 ($\Delta = +0{,}045$ [$+0{,}023$; $+0{,}070$], 20/20 lượt dương; ghép với B0 đầy đủ tăng từ 0,647 lên 0,683); khi ghép B0 đầy đủ với điểm ensemble của \texttt{m1\_vis} đạt 0,739 ($\Delta$ so với B0 $+0{,}092$ [$+0{,}060$; $+0{,}125$], đối chứng xáo nhãn 0,650), còn ensemble \texttt{m1\_vis} đứng riêng chưa vượt B0 có kiểm định (KTC Bonferroni $[-0{,}006; +0{,}109]$). Ở T6, AUROC M1 ensemble qua năm tầng tuổi ($<18$; 18--29; 30--44; 45--59; $\geq 60$) lần lượt là 0,746; 0,822; 0,868; 0,779; 0,799 ($\rho = 0{,}200$). Bảng~\ref{tab:m1b} tổng hợp kết quả mở rộng M1b phía nguồn DRR, còn Bảng~\ref{tab:x1} tóm tắt X1a và X1b trên 12 lượt M1 gốc.
 
 \begin{table}[htbp]
@@ -217,10 +217,10 @@ M1 (TB logit 12 lượt) & 0,742 [0,701; 0,779] & 0,668 [0,618; 0,712] & TB từ
 \end{table}
 
 \FloatBarrier
-\subsubsection*{A.3.4 Bảng đầy đủ Chặng 3 (K1, K3, M8)}
+\subsubsection*{A.3.3 Bảng đầy đủ Chặng 3 (K1, K2, K3b và M8)}
 \begin{table}[htbp]
 \centering
-\caption{K1 và M8. AUROC đầy đủ trên VinDr-PCXR (trung bình 15 ô $\pm$ SD giữa các ô) theo nhánh và $K$}
+\caption{Chặng 3 (K1, K2, K3b và M8). AUROC đầy đủ trên VinDr-PCXR (trung bình 15 ô $\pm$ SD giữa các ô) theo nhánh và $K$}
 \label{tab:k1}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -229,6 +229,7 @@ M1 (TB logit 12 lượt) & 0,742 [0,701; 0,779] & 0,668 [0,618; 0,712] & TB từ
 \textbf{Nhánh} & \textbf{$K = 10$} & \textbf{$K = 20$ (chính)} & \textbf{$K = 40$} & \textbf{$K =$ tất cả} \\
 \midrule
 \texttt{P} & \textbf{0,733 $\pm$ 0,034} & \textbf{0,755 $\pm$ 0,036} & \textbf{0,776 $\pm$ 0,035} & \textbf{0,823 $\pm$ 0,023} \\
+\texttt{A} (K2, ảnh thật) & 0,721 $\pm$ 0,042 & 0,743 $\pm$ 0,033 & 0,767 $\pm$ 0,040 & 0,807 $\pm$ 0,024 \\
 \texttt{N} & 0,633 $\pm$ 0,051 & 0,670 $\pm$ 0,055 & 0,718 $\pm$ 0,048 & 0,780 $\pm$ 0,033 \\
 \texttt{T} & 0,652 $\pm$ 0,030 & 0,687 $\pm$ 0,037 & 0,728 $\pm$ 0,044 & 0,789 $\pm$ 0,026 \\
 \texttt{L} & 0,592 $\pm$ 0,040 & 0,603 $\pm$ 0,045 & 0,623 $\pm$ 0,052 & 0,673 $\pm$ 0,046 \\

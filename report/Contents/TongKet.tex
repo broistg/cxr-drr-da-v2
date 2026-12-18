@@ -20,7 +20,7 @@ Các hạng mục đã và chưa triển khai ở mức tổng quan gồm:
 $\indent$ Như đã phân tích chi tiết tại mục~\ref{sec:kq-khathi}, kết quả giai đoạn 1 còn bốn nhóm hạn chế tổng quan: (1) độ tin cậy và tính đồng nhất của nhãn nguồn CT (tách từ khoá chưa được bác sĩ xác nhận toàn bộ) và nhãn đích (một bác sĩ ở VinDr-PCXR; nhãn rút tự động kèm bệnh đồng mắc và sai lệch metadata ở NIH); (2) thiếu mã bệnh nhân trên VinDr-PCXR, chưa có dữ liệu bệnh viện để kiểm định độc lập và chưa xác minh dữ liệu tiền huấn luyện của hai mô hình nền; (3) kết luận tích cực về khởi tạo DRR ít nhãn mới áp dụng cho đông đặc ở mức $K = 20$ và chưa kiểm chứng lại đặc hiệu dấu hiệu sau tinh chỉnh; và (4) hạn chế tài nguyên lưu trữ khi xử lý CT thô, biến động huấn luyện lớn so với cỡ mẫu đích hữu hạn và ràng buộc bản quyền dữ liệu.
 
 \subsection{Kế hoạch thực hiện giai đoạn đồ án tốt nghiệp}
-Bảng~\ref{tab:datn-plan} tóm tắt kế hoạch tổng quát 15 tuần cho giai đoạn đồ án tốt nghiệp gồm thời gian, nội dung thực hiện và kết quả mong đợi.
+Bảng~\ref{tab:datn-plan} và Bảng~\ref{tab:datn-staff} tóm tắt kế hoạch tổng quát 15 tuần cùng phân công nhân sự dự kiến cho giai đoạn đồ án tốt nghiệp gồm thời gian, nội dung thực hiện và kết quả mong đợi.
 
 \begin{table}[htbp]
 \centering
@@ -32,11 +32,34 @@ Bảng~\ref{tab:datn-plan} tóm tắt kế hoạch tổng quát 15 tuần cho gi
 \toprule
 \textbf{Tuần} & \textbf{Nội dung thực hiện} & \textbf{Kết quả mong đợi} \\
 \midrule
-Tuần 1--7 & Hoàn thiện đặc tả và thực hiện kiểm định trên dữ liệu Bệnh viện Nhi đồng 2; đánh giá lại tính đặc hiệu của mô hình sau tinh chỉnh; thiết lập điều kiện mở và triển khai các phương pháp thích nghi miền không nhãn hướng đích nhi trên tập dữ liệu tách biệt hoàn toàn với tập kiểm định ngoài. & Báo cáo hiệu năng kiểm định ngoài độc lập và kết quả kiểm tra tính đặc hiệu sau tinh chỉnh; kết luận thực nghiệm đối với các nhánh thích nghi miền theo tiêu chí khoá trước. \\
+Tuần 1--3 & Hoàn thiện đặc tả kiểm định ngoài, thực hiện kiểm định trên dữ liệu Bệnh viện Nhi đồng 2 và đánh giá lại tính đặc hiệu của mô hình sau tinh chỉnh. & Báo cáo hiệu năng kiểm định ngoài độc lập và kết quả kiểm tra tính đặc hiệu sau tinh chỉnh. \\
+\addlinespace
+Tuần 4--7 & Thiết lập điều kiện mở và triển khai các phương pháp thích nghi miền không nhãn hướng đích nhi trên tập dữ liệu tách biệt hoàn toàn với tập kiểm định ngoài. & Kết luận thực nghiệm đối với các nhánh thích nghi miền theo tiêu chí khoá trước. \\
 \addlinespace
 Tuần 8--13 & Mở rộng tiền huấn luyện DRR ít nhãn sang các dấu hiệu hô hấp khác và cải thiện phân biệt giữa các dấu hiệu; nghiên cứu mô hình giảm xương từ cặp DRR có/không xương; khảo sát CT nhi (\texttt{Pediatric-CT-SEG}) và đánh giá lại khả năng định vị khi chất lượng mặt nạ nguồn được cải thiện. & Kết quả mở rộng trên các dấu hiệu bệnh lý mới; đánh giá tác động của bước giảm xương trên X-quang thật và tính khả thi của nhánh định vị tổn thương. \\
 \addlinespace
 Tuần 14--15 & Hoàn thiện chương trình minh hoạ trực quan (DRR, nhãn chiếu, dự đoán và bản đồ chú ý trên X-quang ngực), rà soát toàn bộ số liệu và hoàn chỉnh báo cáo đồ án tốt nghiệp. & Chương trình minh hoạ và báo cáo đồ án tốt nghiệp hoàn chỉnh. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Phân công nhân sự dự kiến cho giai đoạn đồ án tốt nghiệp}
+\label{tab:datn-staff}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm} @{}}
+\toprule
+\textbf{Hạng mục thực hiện dự kiến} & \textbf{Nhân sự dự kiến} \\
+\midrule
+Kiểm định ngoài, đánh giá tính đặc hiệu sau tinh chỉnh và thiết lập nhánh thích nghi miền hướng đích nhi & Hữu, Đạt \\
+\addlinespace
+Mở rộng tiền huấn luyện DRR ít nhãn sang các dấu hiệu mới và giảm xương từ cặp DRR & Vinh, Hữu \\
+\addlinespace
+Khảo sát CT nhi (\texttt{Pediatric-CT-SEG}) và đánh giá lại nhánh định vị tổn thương & Đạt, Vinh \\
+\addlinespace
+Hoàn thiện chương trình minh hoạ trực quan, đối soát số liệu và tổng hợp báo cáo đồ án tốt nghiệp & Ly, phối hợp cả nhóm \\
 \bottomrule
 \end{tabularx}
 \end{table}

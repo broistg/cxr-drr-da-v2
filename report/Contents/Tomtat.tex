@@ -16,7 +16,7 @@ Trong nghiên cứu này, nhóm dùng DiffDRR để tạo DRR từ ảnh cắt l
 vi tính (CT) ngực người lớn trong bộ CT-RATE và sử dụng chú thích 
 tổn thương từ ReXGroundingCT. Nhóm huấn luyện ResNet-18 trên DRR, 
 sau đó đánh giá khả năng nhận diện đông đặc phổi trên 6.261 ảnh 
-VinDr-PCXR và tràn dịch màng phổi trên 5.241 ảnh của 1.600 bệnh nhân 
+VinDr-PCXR và tràn dịch màng phổi trên tập đánh giá 3.502 ảnh từ 5.241 ảnh của 1.600 bệnh nhân 
 dưới 18 tuổi thuộc bộ NIH ChestX-ray14. Dữ liệu được chia theo ảnh với 
 VinDr-PCXR và theo bệnh nhân với NIH ChestX-ray14. Riêng với đông đặc 
 phổi, nhóm tinh chỉnh mô hình trên 20 ảnh dương tính và 60 ảnh âm tính 
@@ -68,9 +68,9 @@ In this study, we used DiffDRR to generate DRRs from adult chest
 computed tomography (CT) scans in CT-RATE with lesion annotations 
 from ReXGroundingCT. We trained ResNet-18 models on DRRs and evaluated 
 direct transfer for consolidation on 6,261 VinDr-PCXR images and for 
-pleural effusion on 5,241 NIH ChestX-ray14 images from 1,600 patients 
-younger than 18 years. We partitioned VinDr-PCXR by image and NIH 
-ChestX-ray14 by patient. For consolidation, each fine-tuning run used 
+pleural effusion on an evaluation subset of 3,502 images from 5,241 
+NIH ChestX-ray14 images of 1,600 patients younger than 18 years. We 
+partitioned VinDr-PCXR by image and NIH ChestX-ray14 by patient. For consolidation, each fine-tuning run used 
 20 positive and 60 negative radiographs. We compared pretraining on DRRs, 
 ImageNet and real adult chest radiographs using the area under the 
 receiver operating characteristic curve (AUROC). We estimated 95\% 

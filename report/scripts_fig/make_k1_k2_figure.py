@@ -22,7 +22,7 @@ RED = "#9b2c2c"
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
-    "font.size": 8.8,
+    "font.size": 9.2,
     "axes.edgecolor": TXT2,
     "axes.labelcolor": TXT,
     "xtick.color": TXT2,
@@ -47,8 +47,8 @@ def fmt(val: float, signed: bool = False, decimals: int = 3) -> str:
 def make_k1_k2_figure():
     fig, (ax1, ax2) = plt.subplots(
         1, 2,
-        figsize=(12.0, 4.6),
-        gridspec_kw={"width_ratios": [1.0, 1.38]},
+        figsize=(9.5, 4.1),
+        gridspec_kw={"width_ratios": [1.0, 1.42]},
         constrained_layout=True,
     )
 
@@ -73,24 +73,24 @@ def make_k1_k2_figure():
     ax1.plot(x, b0_vals, color=RED, marker="v", markersize=5, linestyle="-.", linewidth=1.5, label="B0 (Đường tắt cùng K)")
     ax1.scatter([1], [0.657], color=PURPLE, marker="X", s=65, zorder=5, label="AN (Null-R1, K3b)")
 
-    ax1.text(1, 0.844, "0,835", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=TEAL)
-    ax1.text(3, 0.876, "0,868", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=TEAL)
-    ax1.text(1, 0.764, "0,755", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=BLUE)
-    ax1.text(3, 0.831, "0,823", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=BLUE)
-    ax1.text(1.06, 0.736, "0,743", ha="left", va="top", fontsize=8.0, fontweight="bold", color=GREEN)
-    ax1.text(0.95, 0.694, "0,687", ha="right", va="bottom", fontsize=8.0, fontweight="bold", color=ORANGE)
-    ax1.text(0.93, 0.654, "0,657", ha="right", va="center", fontsize=8.0, fontweight="bold", color=PURPLE)
+    ax1.text(1, 0.844, "0,835", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color=TEAL)
+    ax1.text(3, 0.876, "0,868", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color=TEAL)
+    ax1.text(1, 0.764, "0,755", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color=BLUE)
+    ax1.text(3, 0.831, "0,823", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color=BLUE)
+    ax1.text(1.06, 0.735, "0,743", ha="left", va="top", fontsize=8.4, fontweight="bold", color=GREEN)
+    ax1.text(0.95, 0.695, "0,687", ha="right", va="bottom", fontsize=8.4, fontweight="bold", color=ORANGE)
+    ax1.text(0.92, 0.654, "0,657", ha="right", va="center", fontsize=8.4, fontweight="bold", color=PURPLE)
 
     ax1.set_xticks(x)
-    ax1.set_xticklabels(k_labels, fontsize=8.2)
+    ax1.set_xticklabels(k_labels, fontsize=8.4)
     ax1.set_ylim(0.55, 0.91)
     yticks = [0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90]
     ax1.set_yticks(yticks)
-    ax1.set_yticklabels([fmt(v, decimals=2) for v in yticks], fontsize=8.0)
-    ax1.set_xlabel("Số ảnh dương có nhãn K (thang phân loại)", fontsize=8.6, labelpad=5)
-    ax1.set_ylabel("AUROC (VinDr-PCXR)", fontsize=8.6)
-    ax1.set_title("(a) Đường cong tinh chỉnh trên VinDr-PCXR", fontsize=9.8, fontweight="bold", pad=8)
-    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=7.6, columnspacing=1.0, handletextpad=0.5)
+    ax1.set_yticklabels([fmt(v, decimals=2) for v in yticks], fontsize=8.3)
+    ax1.set_xlabel("Số ảnh dương có nhãn K (thang phân loại)", fontsize=8.8, labelpad=5)
+    ax1.set_ylabel("AUROC (VinDr-PCXR)", fontsize=8.8)
+    ax1.set_title("(a) Đường cong tinh chỉnh trên VinDr-PCXR", fontsize=10.0, fontweight="bold", pad=8)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=8.0, columnspacing=0.9, handletextpad=0.5)
 
     # ---------------- Panel (b): Forest plot at K=20 ----------------
     items = [
@@ -108,18 +108,18 @@ def make_k1_k2_figure():
         ("P − B0 (vs đường tắt)", +0.145, +0.111, +0.182, BLUE, "o"),
         ("P − L (vs đóng băng)", +0.152, +0.123, +0.181, BLUE, "o"),
     ]
-    y_pos = np.array([0.0, 0.9, 2.25, 3.15, 4.05, 5.4, 6.3, 7.2, 8.1, 9.0])
+    y_pos = np.array([0.0, 0.9, 2.35, 3.25, 4.15, 5.5, 6.4, 7.3, 8.2, 9.1])
 
     ax2.axvline(0.0, color=GRAY, linestyle=":", linewidth=1.1, zorder=1)
     ax2.axvline(0.03, color=RED, linestyle="--", linewidth=1.1, alpha=0.85, zorder=2)
     ax2.axvline(0.01, color=GRAY, linestyle="--", linewidth=0.9, alpha=0.65, zorder=1)
 
-    ax2.axhline(1.58, color="#cbd5e1", linewidth=0.9, zorder=1)
-    ax2.axhline(4.72, color="#cbd5e1", linewidth=0.9, zorder=1)
+    ax2.axhline(1.68, color="#cbd5e1", linewidth=0.9, zorder=1)
+    ax2.axhline(4.82, color="#cbd5e1", linewidth=0.9, zorder=1)
 
-    ax2.text(0.032, 9.48, "K1: 5/5 tiêu chí đạt", color=BLUE, fontsize=7.8, va="bottom")
-    ax2.text(0.032, 3.45, "Biên K2 (+0,03)", color=RED, fontsize=7.4, va="bottom")
-    ax2.text(0.012, 1.18, "Ngưỡng hiệu K3a2 (+0,01)", color=GRAY, fontsize=7.4, va="bottom")
+    ax2.text(0.033, 9.58, "K1: 5/5 tiêu chí đạt", color=BLUE, fontsize=8.2, va="bottom")
+    ax2.text(0.033, 3.45, "Biên K2 (+0,03)", color=RED, fontsize=7.9, va="bottom")
+    ax2.text(0.014, 1.32, "Ngưỡng hiệu K3a2 (+0,01)", color=GRAY, fontsize=7.9, va="bottom")
 
     for yi, (label, est, lo, hi, color, marker) in zip(y_pos, items):
         ax2.errorbar(
@@ -132,19 +132,19 @@ def make_k1_k2_figure():
         bold = label.startswith("P − T") or label.startswith("A − AN") or label.startswith("A − P")
         ax2.text(
             hi + 0.008, yi, txt_str,
-            va="center", ha="left", fontsize=7.6, color=color,
+            va="center", ha="left", fontsize=8.0, color=color,
             fontweight="bold" if bold else "normal",
         )
 
     ax2.set_yticks(y_pos)
-    ax2.set_yticklabels([it[0] for it in items], fontsize=8.0)
-    ax2.set_ylim(-0.65, 9.95)
-    ax2.set_xlim(-0.075, 0.29)
+    ax2.set_yticklabels([it[0] for it in items], fontsize=8.2)
+    ax2.set_ylim(-0.65, 10.1)
+    ax2.set_xlim(-0.075, 0.305)
     xticks = [-0.05, 0.00, 0.05, 0.10, 0.15, 0.20, 0.25]
     ax2.set_xticks(xticks)
-    ax2.set_xticklabels([fmt(v, v > 0, decimals=2) if v != 0 else "0,00" for v in xticks], fontsize=8.0)
-    ax2.set_xlabel("Hiệu AUROC ghép cặp Δ và KTC 95%", fontsize=8.6, labelpad=5)
-    ax2.set_title("(b) So sánh ghép cặp tại mốc chính K = 20", fontsize=9.8, fontweight="bold", pad=8)
+    ax2.set_xticklabels([fmt(v, v > 0, decimals=2) if v != 0 else "0,00" for v in xticks], fontsize=8.2)
+    ax2.set_xlabel("Hiệu AUROC ghép cặp Δ và KTC 95%", fontsize=8.8, labelpad=5)
+    ax2.set_title("(b) So sánh ghép cặp tại mốc chính K = 20", fontsize=10.0, fontweight="bold", pad=8)
     ax2.grid(axis="y", visible=False)
 
     out_pdf = OUT / "p1_k1_k2_curve.pdf"
