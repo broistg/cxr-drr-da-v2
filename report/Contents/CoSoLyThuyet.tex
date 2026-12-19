@@ -211,17 +211,6 @@ y(u)=\begin{cases}
 
 Ví dụ, một tia đi qua 200\,mm trong thể tích CT, trong đó 10\,mm thuộc vùng tổn thương. Với $w=(1,1,1)$, ta có $\pi^2=10/200=0{,}05$. Khi tăng $w_2$ lên 6 và giữ nguyên hai trọng số còn lại, $\pi^2$ tăng lên $60/(190+60)=0{,}24$. Với $T_2=0{,}10$, chỉ trường hợp thứ hai nhận nhãn tổn thương dù mặt nạ CT và đường tia giữ nguyên.
 
-\begin{figure}[H]
-\centering
-\ifdefined\figdir
-  \IfFileExists{\figdir/phantom_drr.pdf}{\includegraphics[width=.95\linewidth]{\figdir/phantom_drr.pdf}}{\includegraphics[width=.95\linewidth]{phantom_drr.pdf}}
-\else
-  \includegraphics[width=.95\linewidth]{phantom_drr.pdf}
-\fi
-\caption[DRR và nhãn chiếu trên khối tổng hợp]{Phép chiếu song song trên khối lồng ngực tổng hợp có một ổ đông đặc. Từ trái sang phải là DRR thường, DRR tăng trọng số tổn thương, bản đồ $\pi^2$ và nhãn chồng lên ảnh. Hình dùng $T_2=0$ để hiển thị toàn bộ vùng có tia đi qua tổn thương.}
-\label{fig:phantom}
-\end{figure}
-
 \textbf{c) Phân rã phép chiếu thành các ảnh thành phần.}
 Trong mô hình của đề tài, một voxel mà tia chỉ lướt qua có ảnh hưởng đến hệ số chuẩn hoá ít hơn một voxel mà tia đi qua trên đoạn dài. Cụ thể, thay cho trung bình cộng theo số voxel trong DRR4Covid, đề tài tính trọng số trung bình theo chiều dài đoạn tia. Với $\rho_i$ được định nghĩa ở mục~3.2.1 và các tổng lấy trên $\Omega_u$, ta có
 \begin{equation}
@@ -252,7 +241,7 @@ Các tổng có trọng số trong phương trình~\eqref{eq:decomp} tuyến tí
 
 Mô hình tích phân đường ở mục~3.2.1 chưa mô phỏng đầy đủ phổ năng lượng, tán xạ, nhiễu lượng tử, đáp ứng đầu thu và hậu xử lý. Các yếu tố này ảnh hưởng đến độ tương phản và phân bố cường độ trên ảnh thực \cite{unberath2018deepdrr,gao2023synthex}. Ngoài ra, phép quay hoặc tịnh tiến CT giữ nguyên tương quan giữa các mô. Chẳng hạn, quay CT chụp ở tư thế nằm ngửa không tái hiện được sự phân bố lại của dịch màng phổi khi người bệnh đứng \cite{ilsen2016pleura}.
 
-Như Hình~\ref{fig:phantom} minh hoạ, chỉ cần tia đi qua tổn thương trên một đoạn có độ dài dương thì $\pi^2>0$. Vì $\pi^2$ không xét hệ số suy giảm của mô, vùng được gán nhãn có thể rộng hơn vùng quan sát được trên phim. Các khác biệt về phân bố dữ liệu giữa DRR và X-quang thực (\textit{domain shift}) có thể làm giảm hiệu quả của mô hình khi chuyển từ ảnh tổng hợp sang ảnh thực. Đây là cơ sở để nghiên cứu thích nghi miền (\textit{domain adaptation}) và đánh giá mô hình trên ảnh X-quang thực \cite{zhang2020drr4covid,gao2023synthex}.
+Theo công thức trên, chỉ cần tia đi qua tổn thương trên một đoạn có độ dài dương thì $\pi^2>0$. Vì $\pi^2$ không xét hệ số suy giảm của mô, vùng được gán nhãn có thể rộng hơn vùng quan sát được trên phim. Các khác biệt về phân bố dữ liệu giữa DRR và X-quang thực (\textit{domain shift}) có thể làm giảm hiệu quả của mô hình khi chuyển từ ảnh tổng hợp sang ảnh thực. Đây là cơ sở để nghiên cứu thích nghi miền (\textit{domain adaptation}) và đánh giá mô hình trên ảnh X-quang thực \cite{zhang2020drr4covid,gao2023synthex}.
 \subsection{Học sâu cho ảnh y khoa}
 \label{sec:lt-hocsau}
 $\indent$ Mục này trình bày các kiến thức học máy và học sâu làm nền cho đề tài: học có giám sát và hồi quy logistic, mạng nơ-ron tích chập và chuẩn hoá theo lô, kiến trúc ResNet-18, các kiến trúc thường dùng cho bài toán phân loại, phát hiện và phân vùng, hàm mất mát và thuật toán tối ưu, học chuyển giao và mô hình nền, tăng cường dữ liệu, và cuối cùng là việc chọn mô hình và phương sai huấn luyện. 
@@ -293,7 +282,7 @@ $\indent$ Khi tăng độ sâu, các mạng ``thẳng'' gặp hiện tượng \e
 \end{equation}
 trong đó $\mathcal{F}$ gồm hai tích chập $3\times3$ (mỗi tích chập kèm BN, ReLU sau tích chập thứ nhất), còn $\mathbf{W}_s$ là ánh xạ đồng nhất, hoặc tích chập $1\times1$ khi số kênh hay độ phân giải thay đổi. Khối chỉ cần học phần dư $\mathcal{F}$; nếu ánh xạ tối ưu gần đồng nhất, đẩy $\mathcal{F}$ về 0 dễ hơn học lại ánh xạ đồng nhất, và đường tắt đồng nhất giúp gradient truyền thẳng về các tầng đầu.
 
-Bảng~\ref{tab:resnet18} mô tả ResNet-18 như được dùng trong đề tài, với đầu vào $256\times256$. Mạng có khoảng 11,2 triệu tham số (không tính tầng phân loại 1000 lớp của ImageNet). Tầng gộp trung bình toàn cục (GAP) biến bản đồ $512\times8\times8$ thành vectơ đặc trưng $\mathbf{z} = f_\theta(\mathbf{x}) \in \mathbb{R}^{512}$; tầng tuyến tính cuối cho \emph{logit} $s = \mathbf{w}^\top\mathbf{z} + b$, và xác suất có dấu hiệu là $\sigma(s)$. Vectơ $\mathbf{z}$ cũng là không gian mà LMMD căn chỉnh (mục~\ref{sec:lt-da-feat}).
+Bảng~\ref{tab:resnet18} mô tả ResNet-18 như được dùng trong đề tài, với đầu vào $256\times256$. Mạng có khoảng 11,2 triệu tham số (không tính tầng phân loại 1000 lớp của ImageNet). Tầng global average pooling (GAP) biến bản đồ $512\times8\times8$ thành vectơ đặc trưng $\mathbf{z} = f_\theta(\mathbf{x}) \in \mathbb{R}^{512}$; tầng tuyến tính cuối cho \emph{logit} $s = \mathbf{w}^\top\mathbf{z} + b$, và xác suất có dấu hiệu là $\sigma(s)$. Vectơ $\mathbf{z}$ cũng là không gian mà LMMD căn chỉnh (mục~\ref{sec:lt-da-feat}).
 
 \begin{table}[H]
 	\centering
@@ -316,7 +305,7 @@ Bảng~\ref{tab:resnet18} mô tả ResNet-18 như được dùng trong đề tà
 	\end{tabular}
 \end{table}
 
-Nhóm chọn ResNet-18 thay cho các mạng lớn hơn như DenseNet-121 của CheXNet \cite{rajpurkar2017chexnet} vì hai lý do. Thứ nhất, dữ liệu nguồn chỉ có vài trăm CT mang dấu hiệu, mạng nhỏ ít có nguy cơ khớp quá mức vào đặc điểm riêng của DRR. Thứ hai, mỗi thí nghiệm phải lặp lại trên nhiều fold, nhiều seed và có thêm đối chứng, nên mạng nhỏ giúp giảm đáng kể chi phí tính toán. Lựa chọn này cũng có cơ sở từ nghiên cứu của Ke và cộng sự \cite{ke2021chextransfer}: khi so sánh 16 kiến trúc tích chập trên CheXpert, các tác giả không thấy mối liên hệ giữa độ chính xác trên ImageNet và hiệu năng trên X-quang ngực. DRR4Covid \cite{zhang2020drr4covid} cũng dùng ResNet-18 làm xương sống. Tuy nhiên, công trình đó phát hiện COVID-19 ở người lớn, khác cả dấu hiệu lẫn miền đích, nên kết quả của hai bên không được so sánh trực tiếp với nhau. Ảnh xám được lặp thành ba kênh và chuẩn hoá theo trung bình, độ lệch chuẩn của ImageNet để khớp với trọng số khởi tạo.
+Nhóm chọn ResNet-18 thay cho các mạng lớn hơn như DenseNet-121 của CheXNet \cite{rajpurkar2017chexnet} vì hai lý do. Thứ nhất, dữ liệu nguồn chỉ có vài trăm CT mang dấu hiệu, mạng nhỏ ít có nguy cơ khớp quá mức vào đặc điểm riêng của DRR. Thứ hai, mỗi thí nghiệm phải lặp lại trên nhiều fold, nhiều seed và có thêm đối chứng, nên mạng nhỏ giúp giảm đáng kể chi phí tính toán. Lựa chọn này cũng có cơ sở từ nghiên cứu của Ke và cộng sự \cite{ke2021chextransfer}: khi so sánh 16 kiến trúc tích chập trên CheXpert, các tác giả không thấy mối liên hệ giữa độ chính xác trên ImageNet và hiệu năng trên X-quang ngực. DRR4Covid \cite{zhang2020drr4covid} cũng dùng ResNet-18 làm backbone. Tuy nhiên, công trình đó phát hiện COVID-19 ở người lớn, khác cả dấu hiệu lẫn miền đích, nên kết quả của hai bên không được so sánh trực tiếp với nhau. Ảnh xám được lặp thành ba kênh và chuẩn hoá theo trung bình, độ lệch chuẩn của ImageNet để khớp với trọng số khởi tạo.
 
 \subsubsection{Phân loại, phát hiện, phân vùng và định vị yếu}
 \label{sec:lt-tasks}
@@ -347,7 +336,7 @@ $\indent$ Ba bài toán thường gặp trên ảnh y khoa khác nhau ở mức 
 
 \textbf{Phát hiện} cho biết vừa có dấu hiệu gì vừa nằm ở đâu, dưới dạng các hộp giới hạn. Các bộ phát hiện \emph{hai giai đoạn} như Faster R-CNN \cite{ren2017fasterrcnn} dùng một mạng con để đề xuất các vùng có khả năng chứa đối tượng, rồi phân loại và tinh chỉnh từng vùng. Các bộ phát hiện \emph{một giai đoạn} như YOLO \cite{redmon2016yolo} dự đoán trực tiếp hộp và lớp từ toàn ảnh trong một lần chạy. RetinaNet \cite{lin2017focal} cũng thuộc nhóm này và dùng hàm mất mát \textit{focal loss} để xử lý việc vùng nền nhiều hơn vùng đối tượng rất nhiều. DETR \cite{carion2020detr} dùng transformer để dự đoán trực tiếp một tập hộp, không cần bước loại hộp trùng. Một hộp dự đoán $B$ thường được coi là đúng khi độ chồng lấp với hộp thật $B^*$, đo bằng $\mathrm{IoU} = |B \cap B^*| / |B \cup B^*|$, vượt một ngưỡng cho trước.
 
-\textbf{Phân vùng} gán nhãn cho từng điểm ảnh. FCN \cite{long2015fcn} thay các tầng kết nối đầy đủ của mạng phân loại bằng tầng tích chập để đầu ra là một bản đồ thay vì một vectơ. U-Net \cite{ronneberger2015unet} có dạng mã hoá - giải mã: nhánh mã hoá giảm độ phân giải để thu ngữ cảnh, nhánh giải mã tăng độ phân giải trở lại, và các kết nối nhảy (\textit{skip connection}) chuyển đặc trưng chi tiết từ nhánh mã hoá sang để giữ ranh giới. Độ khớp giữa mặt nạ dự đoán $P$ và mặt nạ thật $G$ thường được đo bằng hệ số Dice, $2|P \cap G|/(|P| + |G|)$. Nhóm đã huấn luyện U-Net trên DRR với nhãn là mặt nạ chiếu, theo hai biến thể: \emph{đơn nhiệm} chỉ dự đoán mặt nạ, và \emph{đa nhiệm} có thêm một đầu phân loại dùng chung bộ mã hoá.
+\textbf{Phân vùng} gán nhãn cho từng điểm ảnh. FCN \cite{long2015fcn} thay các tầng fully connected của mạng phân loại bằng tầng tích chập để đầu ra là một bản đồ thay vì một vectơ. U-Net \cite{ronneberger2015unet} có dạng mã hoá - giải mã: nhánh mã hoá giảm độ phân giải để thu ngữ cảnh, nhánh giải mã tăng độ phân giải trở lại, và các skip connection chuyển đặc trưng chi tiết từ nhánh mã hoá sang để giữ ranh giới. Độ khớp giữa mặt nạ dự đoán $P$ và mặt nạ thật $G$ thường được đo bằng hệ số Dice, $2|P \cap G|/(|P| + |G|)$. Nhóm đã huấn luyện U-Net trên DRR với nhãn là mặt nạ chiếu, theo hai biến thể: \emph{đơn nhiệm} chỉ dự đoán mặt nạ, và \emph{đa nhiệm} có thêm một đầu phân loại dùng chung bộ mã hoá.
 
 \textbf{Định vị yếu} nằm giữa phân loại và phân vùng: dùng chính bộ phân loại, vốn chỉ học từ nhãn mức ảnh, để chỉ ra vùng ảnh đóng góp vào quyết định. Với mạng kết thúc bằng GAP và một tầng tuyến tính như ResNet-18, bản đồ kích hoạt lớp (CAM) \cite{zhou2016cam} được tính trực tiếp từ trọng số $\mathbf{w}$ của tầng cuối và các bản đồ đặc trưng $A_k$ của layer4:
 \begin{equation}
@@ -384,12 +373,12 @@ trong đó $p_u$ là xác suất dự đoán và $g_u \in \{0, 1\}$ là nhãn ch
 	\theta_t = \theta_{t-1} - \eta_t \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda\, \theta_{t-1} \right).
 	\label{eq:adamw}
 \end{equation}
-Tốc độ học $\eta_t$ giảm theo lịch cosin \cite{loshchilov2017sgdr} trên $T$ epoch, không khởi động lại:
+Tốc độ học $\eta_t$ giảm theo cosine annealing \cite{loshchilov2017sgdr} trên $T$ epoch, không khởi động lại:
 \begin{equation}
 	\eta_t = \eta_{\min} + \tfrac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\frac{\pi t}{T}\right).
 	\label{eq:cosine}
 \end{equation}
-Lịch cosin giữ tốc độ học gần $\eta_{\max}$ ở đầu để thoát nhanh khỏi vùng khởi tạo, rồi giảm mượt về $\eta_{\min}$ để hội tụ, không cần chọn thời điểm giảm bậc thang. Mô hình huấn luyện trên DRR dùng $\eta_{\max} = \lambda = 10^{-4}$, $T = 60$ (mục~\ref{sec:pp-model}). Để tăng tốc và tiết kiệm bộ nhớ, lan truyền thuận chạy ở độ chính xác hỗn hợp: phép nhân ma trận ở fp16, trọng số chính giữ ở fp32, và hàm mất mát được nhân với hệ số tỉ lệ động trước lan truyền ngược để gradient nhỏ không bị làm tròn về 0 \cite{micikevicius2018mixed}.
+Cosine annealing giữ tốc độ học gần $\eta_{\max}$ ở đầu để thoát nhanh khỏi vùng khởi tạo, rồi giảm mượt về $\eta_{\min}$ để hội tụ, không cần chọn thời điểm giảm bậc thang. Mô hình huấn luyện trên DRR dùng $\eta_{\max} = \lambda = 10^{-4}$, $T = 60$ (mục~\ref{sec:pp-model}). Để tăng tốc và tiết kiệm bộ nhớ, lan truyền thuận chạy ở mixed precision: phép nhân ma trận ở fp16, trọng số chính giữ ở fp32, và hàm mất mát được nhân với hệ số tỉ lệ động trước lan truyền ngược để gradient nhỏ không bị làm tròn về 0 \cite{micikevicius2018mixed}.
 
 \subsubsection{Học chuyển giao và mô hình nền}
 \label{sec:lt-transfer}
