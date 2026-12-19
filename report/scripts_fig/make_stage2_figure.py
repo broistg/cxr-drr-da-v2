@@ -45,9 +45,9 @@ def fmt(val: float, signed: bool = False) -> str:
 
 def make_stage2_figure():
     fig, (ax1, ax2) = plt.subplots(
-        1, 2,
-        figsize=(9.2, 3.9),
-        gridspec_kw={"width_ratios": [1.48, 1.0]},
+        2, 1,
+        figsize=(7.4, 6.6),
+        gridspec_kw={"height_ratios": [1.35, 1.0]},
         constrained_layout=True,
     )
 
@@ -136,7 +136,7 @@ def make_stage2_figure():
     ax2.set_yticklabels([f"{v:.2f}".replace(".", ",") for v in [0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90]], fontsize=8.3)
     ax2.set_xlabel("Nhóm tuổi (bệnh nhân dương PA)", fontsize=8.8, labelpad=5)
     ax2.set_ylabel("AUROC tầng PA (NIH)", fontsize=8.8)
-    ax2.set_title("(b) Gradient theo tuổi trên NIH PA (T6)", fontsize=10.0, fontweight="bold", pad=8)
+    ax2.set_title("(b) AUROC theo nhóm tuổi trên NIH PA (T6)", fontsize=10.0, fontweight="bold", pad=8)
 
     out_pdf = OUT / "p1_stage2_diag.pdf"
     fig.savefig(out_pdf)

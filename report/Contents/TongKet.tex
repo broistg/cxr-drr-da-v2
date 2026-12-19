@@ -17,7 +17,13 @@ Các hạng mục đã và chưa triển khai ở mức tổng quan gồm:
 \end{itemize}
 
 \subsection{Hạn chế và khó khăn}
-$\indent$ Như đã phân tích chi tiết tại mục~\ref{sec:kq-khathi}, kết quả giai đoạn 1 còn bốn nhóm hạn chế tổng quan: (1) độ tin cậy và tính đồng nhất của nhãn nguồn CT (tách từ khoá chưa được bác sĩ xác nhận toàn bộ) và nhãn đích (một bác sĩ ở VinDr-PCXR; nhãn rút tự động kèm bệnh đồng mắc và sai lệch metadata ở NIH); (2) thiếu mã bệnh nhân trên VinDr-PCXR, chưa có dữ liệu bệnh viện để kiểm định độc lập và chưa xác minh dữ liệu tiền huấn luyện của hai mô hình nền; (3) kết luận tích cực về khởi tạo DRR ít nhãn mới áp dụng cho đông đặc ở mức $K = 20$ và chưa kiểm chứng lại đặc hiệu dấu hiệu sau tinh chỉnh; và (4) hạn chế tài nguyên lưu trữ khi xử lý CT thô, biến động huấn luyện lớn so với cỡ mẫu đích hữu hạn và ràng buộc bản quyền dữ liệu.
+$\indent$ Như đã phân tích chi tiết tại mục~\ref{sec:kq-khathi}, kết quả giai đoạn 1 còn bốn nhóm hạn chế tổng quan: 
+\begin{enumerate}
+    \item (1) độ tin cậy và tính đồng nhất của nhãn nguồn CT (tách từ khoá chưa được bác sĩ xác nhận toàn bộ) và nhãn đích (một bác sĩ ở VinDr-PCXR; nhãn rút tự động kèm bệnh đồng mắc và sai lệch metadata ở NIH); 
+    \item (2) thiếu mã bệnh nhân trên VinDr-PCXR, chưa có dữ liệu bệnh viện để kiểm định độc lập và chưa xác minh dữ liệu tiền huấn luyện của hai mô hình nền; 
+    \item (3) kết luận tích cực về khởi tạo DRR ít nhãn mới áp dụng cho đông đặc ở mức $K = 20$ và chưa kiểm chứng lại đặc hiệu dấu hiệu sau tinh chỉnh;
+    \item (4) hạn chế tài nguyên lưu trữ khi xử lý CT thô, biến động huấn luyện lớn so với cỡ mẫu đích hữu hạn và ràng buộc bản quyền dữ liệu.
+\end{enumerate}
 
 \subsection{Kế hoạch thực hiện giai đoạn đồ án tốt nghiệp}
 Bảng~\ref{tab:datn-plan} và Bảng~\ref{tab:datn-staff} tóm tắt kế hoạch tổng quát 15 tuần cùng phân công nhân sự dự kiến cho giai đoạn đồ án tốt nghiệp gồm thời gian, nội dung thực hiện và kết quả mong đợi.
@@ -32,7 +38,7 @@ Bảng~\ref{tab:datn-plan} và Bảng~\ref{tab:datn-staff} tóm tắt kế hoạ
 \toprule
 \textbf{Tuần} & \textbf{Nội dung thực hiện} & \textbf{Kết quả mong đợi} \\
 \midrule
-Tuần 1--3 & Hoàn thiện đặc tả kiểm định ngoài, thực hiện kiểm định trên dữ liệu Bệnh viện Nhi đồng 2 và đánh giá lại tính đặc hiệu của mô hình sau tinh chỉnh. & Báo cáo hiệu năng kiểm định ngoài độc lập và kết quả kiểm tra tính đặc hiệu sau tinh chỉnh. \\
+Tuần 1--3 & Hoàn thiện đặc tả kiểm định ngoài, thực hiện kiểm định trên dữ liệu Bệnh viện Nhi đồng 2 và đánh giá lại tính đặc hiệu của mô hình sau tinh chỉnh. Nếu chưa có dữ liệu bệnh viện, chuyển sang một tập X-quang nhi công khai độc lập có mã bệnh nhân. & Báo cáo hiệu năng kiểm định ngoài độc lập và kết quả kiểm tra tính đặc hiệu sau tinh chỉnh. \\
 \addlinespace
 Tuần 4--7 & Thiết lập điều kiện mở và triển khai các phương pháp thích nghi miền không nhãn hướng đích nhi trên tập dữ liệu tách biệt hoàn toàn với tập kiểm định ngoài. & Kết luận thực nghiệm đối với các nhánh thích nghi miền theo tiêu chí khoá trước. \\
 \addlinespace
@@ -49,17 +55,17 @@ Tuần 14--15 & Hoàn thiện chương trình minh hoạ trực quan (DRR, nhãn
 \label{tab:datn-staff}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm} @{}}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm} @{}}
 \toprule
-\textbf{Hạng mục thực hiện dự kiến} & \textbf{Nhân sự dự kiến} \\
+\textbf{Tuần} & \textbf{Hạng mục thực hiện dự kiến} & \textbf{Nhân sự dự kiến} \\
 \midrule
-Kiểm định ngoài, đánh giá tính đặc hiệu sau tinh chỉnh và thiết lập nhánh thích nghi miền hướng đích nhi & Hữu, Đạt \\
+Tuần 1--7 & Kiểm định ngoài, đánh giá tính đặc hiệu sau tinh chỉnh và thiết lập nhánh thích nghi miền hướng đích nhi & Hữu, Đạt \\
 \addlinespace
-Mở rộng tiền huấn luyện DRR ít nhãn sang các dấu hiệu mới và giảm xương từ cặp DRR & Vinh, Hữu \\
+Tuần 8--13 & Mở rộng tiền huấn luyện DRR ít nhãn sang các dấu hiệu mới và giảm xương từ cặp DRR & Vinh, Hữu \\
 \addlinespace
-Khảo sát CT nhi (\texttt{Pediatric-CT-SEG}) và đánh giá lại nhánh định vị tổn thương & Đạt, Vinh \\
+Tuần 8--13 & Khảo sát CT nhi (\texttt{Pediatric-CT-SEG}) và đánh giá lại nhánh định vị tổn thương & Đạt, Vinh \\
 \addlinespace
-Hoàn thiện chương trình minh hoạ trực quan, đối soát số liệu và tổng hợp báo cáo đồ án tốt nghiệp & Ly, phối hợp cả nhóm \\
+Tuần 14--15 & Hoàn thiện chương trình minh hoạ trực quan, đối soát số liệu và tổng hợp báo cáo đồ án tốt nghiệp & Ly, phối hợp cả nhóm \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -80,7 +86,7 @@ Nguyễn Lê Thảo Ly & 2312010 & Khảo sát bối cảnh lâm sàng, cơ sở
 \addlinespace
 Nguyễn Nhật Thiên Hữu & 2311382 & Lập danh mục ca ReX và chuẩn bị dữ liệu CT-RATE; đặc tả phương án thích nghi miền dự kiến (AdaBN); tổng hợp kết quả đánh giá và phụ trách viết phần thống kê, thực nghiệm, tổng kết (Mục~3.5, Mục~7.6--7.8, Chương~8, Phụ lục); đọc độc lập mẫu báo cáo nhánh N. \\
 \addlinespace
-Lê Tiến Đạt & 2310653 & Thiết kế và cài đặt đường ống CT $\to$ DRR, xây dựng giao thức đánh giá và chạy các thí nghiệm chính (bao gồm K1--K3); phụ trách viết phần phương pháp và kiểm chứng đường ống (Chương~6, Mục~7.1--7.5); đọc độc lập mẫu báo cáo nhánh N. \\
+Lê Tiến Đạt & 2310653 & Thiết kế và cài đặt quy trình CT $\to$ DRR, xây dựng giao thức đánh giá và chạy các thí nghiệm chính (bao gồm K1--K3); phụ trách viết phần phương pháp và kiểm chứng quy trình (Chương~6, Mục~7.1--7.5); đọc độc lập mẫu báo cáo nhánh N. \\
 \bottomrule
 \end{tabularx}
 \end{table}

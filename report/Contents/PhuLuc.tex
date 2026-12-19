@@ -46,7 +46,7 @@ D56 & Giữ DRR $256\times256$ làm giao thức chính; độ phân giải 384/5
 D57 & DRR thường là mặc định; DRR có trọng số là thí nghiệm phụ cho đông đặc & Đã áp dụng \\
 D58 & Hỗ trợ thêm lớp (tim, khí ngoài phổi) và mặt nạ phổi tuỳ chọn & Chưa triển khai \\
 D59 & Đánh giá cross-fit 5 fold theo ảnh trên tập gộp VinDr-PCXR & Đã áp dụng \\
-D60 & Nguồn ca âm: ReX train phân mức theo báo cáo; CT-RATE bình thường làm đối chứng & Đã áp dụng \\
+D60 & Nguồn ca âm: CT của ReX (cả ba tập) phân mức theo báo cáo; CT-RATE bình thường làm đối chứng & Đã áp dụng \\
 D61 & Nhánh ca âm ghép cặp Rm làm nguồn chính; định nghĩa \enquote{bình thường} của nhánh N; kiểm định bộ lọc báo cáo & Đã áp dụng \\
 D62 & NIH ChestX-ray14 dưới 18 tuổi làm đích phụ, báo cáo theo tầng tư thế & Đã áp dụng \\
 D63 & Dừng sớm (\texttt{patience} = 20, tối đa 60 epoch, cosine annealing 60 epoch); cho phép ngoại lệ theo đặc tả từng thí nghiệm & Đã áp dụng \\
@@ -56,10 +56,10 @@ D66 & T1 (\textbf{không kết luận} về đường cong $N$, M1 $0{,}615 < 0{
 D67 & R1 (nguồn NIH người lớn thật): AUROC 0,684 trên VinDr-PCXR (cao hơn M1 $+0{,}069$, vẫn dưới B0 $0{,}688$); 0,796 trên tầng PA NIH nhi & Đã ghi nhận kết quả \\
 D68 & K1 (ít nhãn VinDr-PCXR): khởi tạo DRR (P-K) vượt cả năm đối chứng quy định tại $K=20$ (T-K: $+0{,}068$, 0,755 so với 0,687; cùng L-K, N-K, B0-K và S-K); bỏ ngưỡng 0,688 do khác ngân sách nhãn & Đã ghi nhận kết quả \\
 D69 & K2 tại $K=20$: khởi tạo DRR (P-K) đạt tiêu chí không kém hơn một chiều theo biên $0{,}03$ so với khởi tạo từ NIH người lớn thật (A-K), $\Delta = -0{,}012$ $[-0{,}030; +0{,}007]$ & Đã ghi nhận kết quả \\
-D70 & X1 (12 lượt M1 gốc): X1a bổ sung metadata nhưng không vượt rõ \texttt{PROBE} ImageNet; X1b đạt nhãn đăng ký \textbf{đặc hiệu một chiều} (mô tả cùng thứ tự nghiêng về tràn dịch); X1c đạt $9/12$ lượt vượt che hộp hoán đổi từ ảnh khác trên vùng \texttt{airspace} & Đã ghi nhận kết quả \\
+D70 & X1 (12 lượt M1 gốc): X1a bổ sung metadata nhưng không vượt rõ \texttt{PROBE} ImageNet; X1b đạt tiêu chí \textbf{đặc hiệu một chiều} (mô tả cùng thứ tự nghiêng về tràn dịch); X1c đạt $9/12$ lượt vượt che hộp hoán đổi từ ảnh khác trên vùng \texttt{airspace} & Đã ghi nhận kết quả \\
 D72 & K3b ($K=20$, VinDr-PCXR): khởi tạo từ \texttt{Null-R1} (\texttt{AN-20} $0{,}657$) kém \texttt{A-20} ($\Delta = +0{,}086$ [$+0{,}067$; $+0{,}108$], 15/15 ô) và không hơn ImageNet ($\Delta = -0{,}031$); nhãn thật của R1 là phần đóng góp & Đã ghi nhận kết quả \\
 D73 & K3c (nguồn trộn 1:1 NIH thật + DRR zero-shot): \texttt{MX} đạt 0,695 (cao hơn 0,688 ở điểm ước lượng nhưng KTC 95\% [0,663; 0,723] còn chứa 0,688); $\texttt{MX}-\text{R1}=+0{,}011$ [$-0{,}003$; $+0{,}025$] (1/4 fold $\geq +0{,}03$), chưa đủ bằng chứng trộn giúp hơn R1 & Đã ghi nhận kết quả \\
-D74 & K3a / K3a2 ($K=20$): K3a gốc lệch ngân sách nhãn ($\text{E\_PA}-\text{E\_PP}=-0{,}022$); bản thay thế công bằng K3a2 đạt $\text{E\_PA}-\text{E\_PP2}=+0{,}004$ [$-0{,}007$; $+0{,}014$] và $\text{E\_PA}-\text{E\_AA2}=+0{,}012$, kết luận không kết luận & Đã ghi nhận kết quả \\
+D74 & K3a / K3a2 ($K=20$): K3a gốc lệch ngân sách nhãn ($\text{E\_PA}-\text{E\_PP}=-0{,}022$); bản thay thế công bằng K3a2 đạt $\text{E\_PA}-\text{E\_PP2}=+0{,}004$ [$-0{,}007$; $+0{,}014$] và $\text{E\_PA}-\text{E\_AA2}=+0{,}012$, \textbf{không kết luận} & Đã ghi nhận kết quả \\
 D75 & M7 (mốc tham chiếu độc lập trên D59) đạt AUROC 0,729 [0,691; 0,766], AP 0,168; M8 (60 \texttt{R-K} + 15 \texttt{R-null}) đạt \texttt{R-20} 0,835, vượt \texttt{Rnull-20} $+0{,}364$ [$+0{,}327$; $+0{,}399$] & Đã ghi nhận mốc tham chiếu \\
 \bottomrule
 \end{tabularx}
@@ -82,21 +82,21 @@ Mục này lưu trữ toàn bộ bảng phân tầng, các mốc trung gian và 
 \textbf{Cấu hình và mốc $N$} &
 \makecell{\textbf{AUROC VinDr}\\\textbf{[KTC 95\%]}} & \makecell{\textbf{AP}\\\textbf{(chỉ số)}} &
 \makecell{\textbf{$\Delta$ so với $N=10$}\\\textbf{[KTC 95\% theo ảnh]}} &
-\makecell{\textbf{AUROC NIH}\\\textbf{trọng số (PA)}} \\
+\makecell{\textbf{AUROC NIH}\\\textbf{trọng số (PA; AP)}} \\
 \midrule
-M1, 10 & 0,590 [0,564; 0,616] & 0,052 & -- & 0,577 (0,591) \\
-M1, 30 & 0,601 [0,578; 0,625] & 0,054 & $+0{,}011$ [$-0{,}002$; $+0{,}024$] & 0,602 (0,613) \\
-M1, 100 & 0,575 [0,551; 0,599] & 0,049 & $-0{,}015$ [$-0{,}037$; $+0{,}005$] & 0,587 (0,640) \\
-M1, 200 & 0,551 [0,527; 0,576] & 0,045 & $-0{,}039$ [$-0{,}067$; $-0{,}012$] & 0,594 (0,666) \\
-M1, tất cả (391--392) & 0,615 [0,588; 0,642] & 0,068 & $+0{,}025$ [$+0{,}004$; $+0{,}046$] & 0,639 (0,701) \\
+M1, 10 & 0,590 [0,564; 0,616] & 0,052 & -- & 0,577 (0,591; 0,575) \\
+M1, 30 & 0,601 [0,578; 0,625] & 0,054 & $+0{,}011$ [$-0{,}002$; $+0{,}024$] & 0,602 (0,613; 0,602) \\
+M1, 100 & 0,575 [0,551; 0,599] & 0,049 & $-0{,}015$ [$-0{,}037$; $+0{,}005$] & 0,587 (0,640; 0,573) \\
+M1, 200 & 0,551 [0,527; 0,576] & 0,045 & $-0{,}039$ [$-0{,}067$; $-0{,}012$] & 0,594 (0,666; 0,575) \\
+M1, tất cả (391--392) & 0,615 [0,588; 0,642] & 0,068 & $+0{,}025$ [$+0{,}004$; $+0{,}046$] & 0,639 (0,701; 0,625) \\
 \addlinespace
-Xáo nhãn, 10 & 0,504 [0,492; 0,518] & 0,038 & -- & 0,528 (0,491) \\
-Xáo nhãn, 200 & 0,528 [0,515; 0,541] & 0,043 & -- & 0,553 (0,548) \\
-Xáo nhãn, tất cả (hậu nghiệm) & 0,517 [0,502; 0,533] & -- & -- & 0,518 (0,484) \\
+Xáo nhãn, 10 & 0,504 [0,492; 0,518] & 0,038 & -- & 0,528 (0,491; 0,539) \\
+Xáo nhãn, 200 & 0,528 [0,515; 0,541] & 0,043 & -- & 0,553 (0,548; 0,556) \\
+Xáo nhãn, tất cả (hậu nghiệm) & 0,517 [0,502; 0,533] & -- & -- & 0,518 (0,484; 0,527) \\
 \bottomrule
 \end{tabularx}
 \smallskip
-\parbox{\textwidth}{\footnotesize Phân tích hậu nghiệm tại $N = \text{tất cả}$: hiệu \texttt{M1} trừ đối chứng xáo nhãn trên VinDr-PCXR đạt $+0{,}098$ [$+0{,}069$; $+0{,}127$] (11/12 cặp lượt chạy dương). Trên đích xác nhận NIH nhi (đông đặc: 278 ảnh / 115 bệnh nhân dương, gồm 48 bệnh nhân dương PA), tầng AP chưa được trích xuất riêng trong bảng tổng hợp gốc của T1 nên chỉ báo cáo AUROC gộp có trọng số tư thế và tầng PA.}
+\parbox{\textwidth}{\footnotesize Phân tích hậu nghiệm tại $N = \text{tất cả}$: hiệu \texttt{M1} trừ đối chứng xáo nhãn trên VinDr-PCXR đạt $+0{,}098$ [$+0{,}069$; $+0{,}127$] (11/12 cặp lượt chạy dương). Trên đích xác nhận NIH nhi (đông đặc: 278 ảnh / 115 bệnh nhân dương, gồm 48 bệnh nhân dương PA và 85 bệnh nhân dương AP), bảng ghi AUROC gộp có trọng số tư thế, kèm tầng PA và tầng AP trong ngoặc. Một bệnh nhân có thể có ảnh ở cả hai tầng.}
 \end{table}
 
 \begin{table}[htbp]
@@ -212,7 +212,7 @@ M1 (TB logit 12 lượt) & 0,742 [0,701; 0,779] & 0,668 [0,618; 0,712] & TB từ
 \end{tabularx}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize X1b đạt kết luận đăng ký \textbf{đặc hiệu một chiều} (cận dưới $0{,}574 > 0{,}5$), nhưng hai mô hình cùng xếp hạng nghiêng về tràn dịch ($0{,}637$ và $0{,}638$) nên chưa chứng minh đặc hiệu dấu hiệu. Ở X1c (che hộp nhóm \texttt{airspace} trên 72 ảnh kiểm tra VinDr-PCXR, rộng hơn 35 ảnh \texttt{Consolidation}), che hộp thật làm giảm logit mạnh hơn che hộp hoán đổi từ ảnh khác ($+0{,}275$ so với $+0{,}003$ ở null) ở 9/12 lượt M1 (null 1/12), đạt kết luận đăng ký ngay sát ngưỡng tối thiểu nên chỉ diễn giải thận trọng là một phần điểm dựa vào vùng tổn thương liên quan.}
+\parbox{\textwidth}{\footnotesize X1b đạt tiêu chí \textbf{đặc hiệu một chiều} (cận dưới $0{,}574 > 0{,}5$), nhưng hai mô hình cùng xếp hạng nghiêng về tràn dịch ($0{,}637$ và $0{,}638$) nên chưa chứng minh đặc hiệu dấu hiệu. Ở X1c (che hộp nhóm \texttt{airspace} trên 72 ảnh kiểm tra VinDr-PCXR, rộng hơn 35 ảnh \texttt{Consolidation}), che hộp thật làm giảm logit mạnh hơn che hộp hoán đổi từ ảnh khác ($+0{,}275$ so với $+0{,}003$ ở null) ở 9/12 lượt M1 (null 1/12), vừa đạt ngưỡng tối thiểu đặt trước nên chỉ diễn giải thận trọng là một phần điểm dựa vào vùng tổn thương liên quan.}
 \end{table}
 
 \FloatBarrier
