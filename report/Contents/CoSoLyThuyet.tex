@@ -111,15 +111,15 @@ CT cho phép khảo sát phạm vi bất thường qua từng lát cắt. Trên 
 
 Trong các ví dụ trên, vùng phổi đông đặc và dịch màng phổi làm suy giảm tia X mạnh hơn nhu mô phổi chứa khí có cùng bề dày. Ngược lại, lớp khí trong khoang màng phổi làm suy giảm tia X ít hơn. Với tim to, đặc điểm cần xem xét trên phim ngực thẳng là kích thước bóng tim so với lồng ngực, vốn chịu ảnh hưởng của độ phóng đại theo phương trình~\eqref{eq:cxr-mag} \cite{bushberg2020essential,broder2011chest}.
 
-Để khảo sát cách một bất thường đã xác định trên CT biểu hiện trên ảnh chiếu, có thể đặt nguồn tia và đầu thu ảo quanh thể tích CT, sau đó tính tổng mức suy giảm dọc theo từng đường tia. Đây là nguyên lý tạo ảnh X-quang tái tạo kỹ thuật số (\textit{digitally reconstructed radiograph}, DRR) được trình bày ở mục tiếp theo \cite{moore2011drr}.
+Để khảo sát cách một bất thường đã xác định trên CT biểu hiện trên ảnh chiếu, có thể đặt nguồn tia và đầu thu ảo quanh khối ảnh CT, sau đó tính tổng mức suy giảm dọc theo từng đường tia. Đây là nguyên lý tạo ảnh X-quang tái tạo kỹ thuật số (\textit{digitally reconstructed radiograph}, DRR) được trình bày ở mục tiếp theo \cite{moore2011drr}.
 \subsection{Ảnh X-quang tái tạo số (DRR)}
 \label{sec:lt-drr}
 
 \subsubsection{Nguyên lý tạo ảnh DRR}
 
-Ảnh X-quang tái tạo số (\textit{digitally reconstructed radiograph}, DRR) là ảnh hai chiều được tạo bằng cách mô phỏng đường truyền của tia X qua một thể tích CT. Trong quá trình tái tạo CT, dữ liệu chiếu từ nhiều góc được dùng để ước lượng phân bố hệ số suy giảm bên trong cơ thể. Khi tạo DRR, ta sử dụng phân bố đã biết để tính ảnh chiếu theo một hướng xác định. Phép tính này được gọi là phép chiếu thuận (\textit{forward projection}) \cite{taubmann2018ct,moore2011drr}.
+Ảnh X-quang tái tạo số (\textit{digitally reconstructed radiograph}, DRR) là ảnh hai chiều được tạo bằng cách mô phỏng đường truyền của tia X qua một khối ảnh CT. Trong quá trình tái tạo CT, dữ liệu chiếu từ nhiều góc được dùng để ước lượng phân bố hệ số suy giảm bên trong cơ thể. Khi tạo DRR, ta sử dụng phân bố đã biết để tính ảnh chiếu theo một hướng xác định. Phép tính này được gọi là phép chiếu thuận (\textit{forward projection}) \cite{taubmann2018ct,moore2011drr}.
 
-Từ một thể tích CT, có thể tạo nhiều ảnh DRR bằng cách thay đổi vị trí tương đối giữa nguồn phát, người bệnh và đầu thu ảo. Nếu vùng tổn thương đã được khoanh trên CT, việc chiếu mặt nạ ba chiều theo cùng hình học cho phép xác định vùng tương ứng trên từng ảnh DRR. Nhờ đó, mỗi góc chiếu có thể cung cấp một cặp ảnh và nhãn phục vụ huấn luyện mô hình \cite{zhang2020drr4covid}.
+Từ một khối ảnh CT, có thể tạo nhiều ảnh DRR bằng cách thay đổi vị trí tương đối giữa nguồn phát, người bệnh và đầu thu ảo. Nếu vùng tổn thương đã được khoanh trên CT, việc chiếu mặt nạ ba chiều theo cùng hình học cho phép xác định vùng tương ứng trên từng ảnh DRR. Nhờ đó, mỗi góc chiếu có thể cung cấp một cặp ảnh và nhãn phục vụ huấn luyện mô hình \cite{zhang2020drr4covid}.
 
 \begin{figure}[H]
 \centering
@@ -150,7 +150,7 @@ Từ một thể tích CT, có thể tạo nhiều ảnh DRR bằng cách thay �
 \label{fig:geometry}
 \end{figure}
 
-Trong mô hình nguồn điểm ở Hình~\ref{fig:geometry}, mỗi điểm ảnh $u$ tương ứng với một đường tia $L_u$ nối nguồn phát với tâm điểm ảnh. Theo thang Hounsfield ở mục~3.1.3, hệ số suy giảm tương đối được ước lượng bằng $\rho(\mathbf{x})=\mu(\mathbf{x})/\mu_{\text{nước}}=1+\mathrm{HU}(\mathbf{x})/1000$. Tích phân suy giảm tương đối trên phần tia nằm trong thể tích CT được tính theo \cite{moore2011drr,siddon1985fast}
+Trong mô hình nguồn điểm ở Hình~\ref{fig:geometry}, mỗi điểm ảnh $u$ tương ứng với một đường tia $L_u$ nối nguồn phát với tâm điểm ảnh. Theo thang Hounsfield ở mục~3.1.3, hệ số suy giảm tương đối được ước lượng bằng $\rho(\mathbf{x})=\mu(\mathbf{x})/\mu_{\text{nước}}=1+\mathrm{HU}(\mathbf{x})/1000$. Tích phân suy giảm tương đối trên phần tia nằm trong khối ảnh CT được tính theo \cite{moore2011drr,siddon1985fast}
 \begin{equation}
 p(u)=\int_{L_u}\rho(\mathbf{x})\,d\ell
 \ \approx\ \sum_{i\in\Omega_u}\ell_i\rho_i,
@@ -209,7 +209,7 @@ y(u)=\begin{cases}
 \end{cases}
 \]
 
-Ví dụ, một tia đi qua 200\,mm trong thể tích CT, trong đó 10\,mm thuộc vùng tổn thương. Với $w=(1,1,1)$, ta có $\pi^2=10/200=0{,}05$. Khi tăng $w_2$ lên 6 và giữ nguyên hai trọng số còn lại, $\pi^2$ tăng lên $60/(190+60)=0{,}24$. Với $T_2=0{,}10$, chỉ trường hợp thứ hai nhận nhãn tổn thương dù mặt nạ CT và đường tia giữ nguyên.
+Ví dụ, một tia đi qua 200\,mm trong khối ảnh CT, trong đó 10\,mm thuộc vùng tổn thương. Với $w=(1,1,1)$, ta có $\pi^2=10/200=0{,}05$. Khi tăng $w_2$ lên 6 và giữ nguyên hai trọng số còn lại, $\pi^2$ tăng lên $60/(190+60)=0{,}24$. Với $T_2=0{,}10$, chỉ trường hợp thứ hai nhận nhãn tổn thương dù mặt nạ CT và đường tia giữ nguyên.
 
 \textbf{c) Phân rã phép chiếu thành các ảnh thành phần.}
 Trong mô hình của đề tài, một voxel mà tia chỉ lướt qua có ảnh hưởng đến hệ số chuẩn hoá ít hơn một voxel mà tia đi qua trên đoạn dài. Cụ thể, thay cho trung bình cộng theo số voxel trong DRR4Covid, đề tài tính trọng số trung bình theo chiều dài đoạn tia. Với $\rho_i$ được định nghĩa ở mục~3.2.1 và các tổng lấy trên $\Omega_u$, ta có
@@ -305,7 +305,24 @@ Bảng~\ref{tab:resnet18} mô tả ResNet-18 như được dùng trong đề tà
 	\end{tabular}
 \end{table}
 
-Nhóm chọn ResNet-18 thay cho các mạng lớn hơn như DenseNet-121 của CheXNet \cite{rajpurkar2017chexnet} vì hai lý do. Thứ nhất, dữ liệu nguồn chỉ có vài trăm CT mang dấu hiệu, mạng nhỏ ít có nguy cơ khớp quá mức vào đặc điểm riêng của DRR. Thứ hai, mỗi thí nghiệm phải lặp lại trên nhiều fold, nhiều seed và có thêm đối chứng, nên mạng nhỏ giúp giảm đáng kể chi phí tính toán. Lựa chọn này cũng có cơ sở từ nghiên cứu của Ke và cộng sự \cite{ke2021chextransfer}: khi so sánh 16 kiến trúc tích chập trên CheXpert, các tác giả không thấy mối liên hệ giữa độ chính xác trên ImageNet và hiệu năng trên X-quang ngực. DRR4Covid \cite{zhang2020drr4covid} cũng dùng ResNet-18 làm backbone. Tuy nhiên, công trình đó phát hiện COVID-19 ở người lớn, khác cả dấu hiệu lẫn miền đích, nên kết quả của hai bên không được so sánh trực tiếp với nhau. Ảnh xám được lặp thành ba kênh và chuẩn hoá theo trung bình, độ lệch chuẩn của ImageNet để khớp với trọng số khởi tạo.
+% Nhóm chọn ResNet-18 thay cho các mạng lớn hơn như DenseNet-121 của CheXNet \cite{rajpurkar2017chexnet} vì hai lý do. 
+% Thứ nhất, dữ liệu nguồn chỉ có vài trăm CT mang dấu hiệu, mạng nhỏ ít có nguy cơ khớp quá mức vào đặc điểm riêng của DRR. 
+% Thứ hai, mỗi thí nghiệm phải lặp lại trên nhiều fold, nhiều seed và có thêm đối chứng, nên mạng nhỏ giúp giảm đáng kể chi phí tính toán. 
+% Lựa chọn này cũng có cơ sở từ nghiên cứu của Ke và cộng sự \cite{ke2021chextransfer}: khi so sánh 16 kiến trúc tích chập trên CheXpert, 
+% các tác giả không thấy mối liên hệ giữa độ chính xác trên ImageNet và hiệu năng trên X-quang ngực. DRR4Covid \cite{zhang2020drr4covid} 
+% cũng dùng ResNet-18 làm xương sống. Tuy nhiên, công trình đó phát hiện COVID-19 ở người lớn, khác cả dấu hiệu lẫn miền đích, nên kết quả 
+% của hai bên không được so sánh trực tiếp với nhau. Ảnh xám được lặp thành ba kênh và chuẩn hoá theo trung bình, độ lệch chuẩn của ImageNet 
+% để khớp với trọng số khởi tạo.
+
+Trong phạm vi đề tài, nhóm lựa chọn ResNet-18 làm bộ trích đặc trưng cơ sở, 
+kế thừa kiến trúc được sử dụng trong nghiên cứu DRR4Covid \cite{zhang2020drr4covid}. Do mục tiêu 
+chính của nghiên cứu trong giai đoạn này là đánh giá khả năng chuyển giao thông tin tổn thương 
+từ DRR sang ảnh X-quang thực, nhóm cố định kiến trúc mạng trong các thí nghiệm 
+so sánh nhằm hạn chế ảnh hưởng của sự khác biệt về kiến trúc đến kết quả đánh giá. 
+Bên cạnh đó, chi phí tính toán của ResNet-18 phù hợp với việc thực hiện lặp lại các 
+thí nghiệm trên nhiều cách chia dữ liệu và seed khác nhau. Trong các giai đoạn 
+tiếp theo, nhóm dự kiến mở rộng thực nghiệm trên nhiều kiến trúc khác nhau nhằm đánh 
+giá mức độ phụ thuộc của kết quả chuyển giao vào kiến trúc bộ trích đặc trưng.
 
 \subsubsection{Phân loại, phát hiện, phân vùng và định vị yếu}
 \label{sec:lt-tasks}
