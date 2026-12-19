@@ -11,7 +11,7 @@ $\indent$ Đề tài cần hai loại dữ liệu với vai trò khác nhau.
 
 \textbf{Bộ dữ liệu đích} (X-quang) phải: (i) là phim thẳng thật; (ii) có nhãn theo dấu hiệu tương ứng với nguồn, kèm ca âm; (iii) có đủ ca dương để ước lượng AUROC kèm khoảng tin cậy. Dữ liệu trẻ em, hoặc bộ dữ liệu tách được nhóm trẻ em, được ưu tiên vì mục tiêu cuối cùng là ảnh X-quang trẻ em, nhưng không bắt buộc: CT nguồn hiện chỉ gồm người lớn, và nhóm cũng đánh giá trên X-quang người lớn để tách ảnh hưởng của tuổi khỏi các khác biệt khác.
 
-Khi chọn dấu hiệu, nhóm chỉ đánh giá định lượng một dấu hiệu trên một đích nếu đích đó có ít nhất \textbf{30 ca dương}. Theo công thức sai số chuẩn của Hanley và McNeil \cite{hanley1982auc}, với 30 ca dương, khoảng tin cậy 95\% của AUROC đã rộng khoảng $\pm$0,10. Ít ca hơn thì khoảng này còn rộng hơn, quá rộng để so sánh các phương pháp.
+Khi chọn dấu hiệu, nhóm chỉ đánh giá định lượng một dấu hiệu trên một đích nếu đích đó có ít nhất \textbf{30 ca dương}. Theo công thức sai số chuẩn của Hanley và McNeil \cite{hanley1982auc}, với 30 ca dương, ít nhất 500 ca âm và AUROC trong khoảng 0,5--0,75, khoảng tin cậy 95\% của AUROC đã rộng khoảng $\pm$0,10. Ít ca hơn thì khoảng này còn rộng hơn, quá rộng để so sánh các phương pháp.
 
 \subsection{Các bộ dữ liệu đã khảo sát}
 \label{sec:dulieu-khaosat}
@@ -22,7 +22,7 @@ $\indent$ Bảng~\ref{tab:survey-ct} và Bảng~\ref{tab:survey-cxr} liệt kê 
 	\caption{Các bộ dữ liệu CT (nguồn) đã khảo sát}
 	\label{tab:survey-ct}
 	\footnotesize
-	\begin{tabularx}{\textwidth}{L{2.7cm} X L{2.6cm} L{2.9cm}}
+	\begin{tabularx}{\textwidth}{L{2.7cm} X L{2.3cm} L{4.8cm}}
 		\toprule
 		\textbf{Bộ dữ liệu} & \textbf{Nội dung} & \textbf{Truy cập} & \textbf{Quyết định} \\
 		\midrule
@@ -31,8 +31,8 @@ $\indent$ Bảng~\ref{tab:survey-ct} và Bảng~\ref{tab:survey-cxr} liệt kê 
 		DRR-RATE \cite{hou2024drrrate} & 50.188 DRR thẳng sinh sẵn từ CT-RATE, nhãn mức ảnh & CC BY-NC-SA 4.0 & Không: các tham số chiếu đã bị cố định \\
 		COVID-19-CT-Seg \cite{ma2021covidctseg} & 20 CT COVID-19 có mặt nạ phổi và tổn thương & Mở (Zenodo) & Chỉ dùng để dựng và chạy thử quy trình, vì không thuộc các dấu hiệu bác sĩ đề ra \\
 		LIDC-IDRI \cite{armato2011lidc} & 1.018 CT có khoanh vùng nốt phổi bởi bốn bác sĩ & Mở (TCIA) & Không: chỉ có nốt phổi, không thuộc các dấu hiệu đã chọn \\
-		PleThora \cite{kiser2020plethora} & Mặt nạ phổi và tràn dịch màng phổi trên CT bệnh nhân ung thư phổi & CC BY 3.0 (TCIA) & Không: ReXGroundingCT đã có các ca tràn dịch \\
-		Pediatric-CT-SEG \cite{jordan2022pediatricct} & CT trẻ em có phân vùng cơ quan, không có tổn thương & CC BY 4.0 (TCIA) & Không: không có ca dương, có thể làm nguồn DRR nhi bình thường về sau \\
+		PleThora \cite{kiser2020plethora} & 402 CT ngực của bệnh nhân ung thư phổi không tế bào nhỏ, có mặt nạ khoang ngực hai bên (gồm cả nhu mô bệnh lý và dịch màng phổi), trong đó 78 CT có thêm mặt nạ riêng cho tràn dịch màng phổi & CC BY 3.0 (TCIA) & Chưa dùng ở giai đoạn 1 để thống nhất nguồn CT và cách xây dựng nhãn: ReXGroundingCT đã có 154 CT tràn dịch kèm mặt nạ. Có thể bổ sung khi mở rộng dữ liệu tràn dịch \\
+		Pediatric-CT-SEG \cite{jordan2022pediatricct} & 359 CT trẻ em vùng ngực--bụng--chậu hoặc bụng--chậu, có phân vùng tối đa 29 cấu trúc giải phẫu, không có chú giải tổn thương & CC BY 4.0 (TCIA) & Không: không có nhãn cho các dấu hiệu khảo sát, nên cũng không thể coi là ca âm. Có thể xem xét các CT phủ toàn bộ lồng ngực sau khi kiểm chứng tình trạng tổn thương \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
@@ -134,7 +134,7 @@ $\indent$ Nhóm phân tích lại toàn bộ metadata, nhãn và báo cáo của
 	\vspace{2pt}\parbox{0.95\textwidth}{\scriptsize Tỉ lệ hãng máy và ma trận tính theo khối ảnh. Nhãn được tính theo lần chụp vì các bản tái tạo của cùng một lần chụp có nhãn giống hệt nhau.}
 \end{table}
 
-\textbf{Bệnh nhân.} Tuổi trung vị là 46 (p25--p75: 35--62), trải từ 18 đến 102 tuổi, và không có lần chụp nào của bệnh nhân dưới 18 tuổi (Hình~\ref{fig:ctrate}a). Có 14 khối ảnh không ghi tuổi và 7 khối ảnh ghi tuổi tính theo tháng (18 đến 20 tháng). Nhiều khả năng đây là 18 đến 20 tuổi bị ghi nhầm, vì bài báo mô tả bệnh nhân từ 18 tuổi trở lên. Ngày chụp ghi trong metadata kéo dài từ tháng 1/2016 đến tháng 11/2022, hẹp hơn khoảng thời gian bài báo nêu, và 88,2\% lần chụp rơi vào ba năm 2020--2022.
+\textbf{Bệnh nhân.} Theo công bố của tác giả, CT-RATE gồm bệnh nhân từ 18 đến 102 tuổi \cite{hamamci2024ctrate}. Trong metadata, 25.682 trên 25.692 lần chụp có tuổi ghi theo năm, với trung vị 46 (p25--p75: 35--62) và khoảng giá trị cũng từ 18 đến 102 (Hình~\ref{fig:ctrate}a). Mười lần chụp còn lại gồm 14 khối ảnh không ghi tuổi và 7 khối ảnh ghi tuổi từ 18 đến 20 tháng, không phù hợp với khoảng tuổi được công bố. Do metadata không đủ để xác định nguyên nhân, nhóm không quy đổi các giá trị này và không đưa chúng vào thống kê tuổi. Trong 1.216 CT dùng cho thí nghiệm, không có khối ảnh nào ghi tuổi theo tháng và có hai khối ảnh không ghi tuổi, đều là ca âm của đông đặc. Hai ca này được giữ lại, và khi ghép cặp, tuổi của chúng được thay bằng trung vị của nhóm ứng viên (38 tuổi). Ngày chụp ghi trong metadata kéo dài từ tháng 1/2016 đến tháng 11/2022, hẹp hơn khoảng thời gian bài báo nêu, và 88,2\% lần chụp rơi vào ba năm 2020--2022.
 
 \textbf{Hình học ảnh.} 90,5\% lần chụp có đúng hai bản tái tạo, 8,2\% chỉ có một và 1,3\% có từ ba bản trở lên. Khoảng cách điểm ảnh trong mặt phẳng phụ thuộc vào kích thước ma trận: trung vị 0,71 mm với ma trận $512\times512$ nhưng chỉ 0,36 mm với ma trận $1024\times1024$, nên phân bố của CT-RATE có hai đỉnh (Hình~\ref{fig:ctrate}b). Khoảng cách giữa các lát thay đổi từ 0,035 đến 6 mm. Số lát có trung vị 259 nhưng lên tới 2.062, trong khi bài báo ghi từ 100 đến 600 lát (101 khối ảnh, tức 0,2\%, có hơn 600 lát). Vì hình học thay đổi nhiều như vậy, DRR phải được sinh theo khoảng cách điểm ảnh thật của từng khối ảnh thay vì giả định một kích thước chung.
 
@@ -163,7 +163,7 @@ $\indent$ Các tác giả lấy lần lượt từng nhóm khối ảnh theo th�
 Người chú giải sau đó tô mặt nạ cho từng finding. Trong 10.012 finding ban đầu, 1.047 finding bị loại vì nằm ngoài phổi và màng phổi, 449 finding vì không tìm thấy trên ảnh, 367 finding vì trải quá rộng để tô, và 121 finding vì là cấu trúc bình thường, còn lại 8.028 finding trên 3.142 CT. Người tô và cách tô khác nhau giữa các tập. Ở tập huấn luyện, 1.400 CT do người chú giải chuyên nghiệp tô rồi được bác sĩ chẩn đoán hình ảnh duyệt và sửa, còn 1.592 CT do sinh viên y đã qua đào tạo tô dưới sự giám sát của bác sĩ. Để giảm khối lượng công việc, mỗi finding ở tập huấn luyện chỉ được tô \emph{tối đa ba tổn thương đại diện}, ví dụ finding ``nhiều nốt ở hai phổi'' chỉ có ba nốt được tô dù trên ảnh có nhiều hơn. Tập kiểm định và tập kiểm tra do bác sĩ chẩn đoán hình ảnh tô toàn bộ, mọi tổn thương nhìn thấy được đều có mặt nạ. Hệ quả cho đề tài là ở tập huấn luyện, một vùng không có mặt nạ chưa chắc là vùng bình thường (Hình~\ref{fig:rex-cap}).
 
 \subsubsection{Phân tích dữ liệu}
-$\indent$ Bảng~\ref{tab:rex-meta} tóm tắt đặc điểm của 3.142 CT trong ReX, do nhóm đo từ metadata CT-RATE. So với toàn bộ CT-RATE, bệnh nhân của ReX trẻ hơn (tuổi trung bình 42,1 so với 48,7 của CT-RATE), nhưng vẫn không có ca nào dưới 18 tuổi. Mỗi CT của ReX chỉ có một bản tái tạo, và 92,6\% có ma trận $512\times512$ (so với 66,1\% ở CT-RATE), nên khoảng cách điểm ảnh tập trung quanh 0,7 mm thay vì có hai đỉnh như CT-RATE (Hình~\ref{fig:ctrate}b). Về phân bố finding, các nhóm khu trú chiếm đa số: nhiều nhất là nốt hoặc khối (\texttt{2d}, 1.836 finding), kính mờ (\texttt{2c}, 1.563) và xẹp phổi hoặc đông đặc (\texttt{2b}, 1.420). Ngược lại, hai nhóm liên quan tới các dấu hiệu mà đề tài quan tâm ít hơn nhiều: tràn dịch hoặc dày màng phổi (\texttt{2e}) có 248 finding và tràn khí (\texttt{2g}) chỉ có 19 finding.
+$\indent$ Bảng~\ref{tab:rex-meta} tóm tắt đặc điểm của 3.142 CT trong ReX, do nhóm đo từ metadata CT-RATE. So với toàn bộ CT-RATE, bệnh nhân của ReX trẻ hơn (tuổi trung bình 42,1 so với 48,7 của CT-RATE), nhưng cũng không có ca nào ghi tuổi dưới 18 (2 ca không ghi tuổi). Mỗi CT của ReX chỉ có một bản tái tạo, và 92,6\% có ma trận $512\times512$ (so với 66,1\% ở CT-RATE), nên khoảng cách điểm ảnh tập trung quanh 0,7 mm thay vì có hai đỉnh như CT-RATE (Hình~\ref{fig:ctrate}b). Về phân bố finding, các nhóm khu trú chiếm đa số: nhiều nhất là nốt hoặc khối (\texttt{2d}, 1.836 finding), kính mờ (\texttt{2c}, 1.563) và xẹp phổi hoặc đông đặc (\texttt{2b}, 1.420). Ngược lại, hai nhóm liên quan tới các dấu hiệu mà đề tài quan tâm ít hơn nhiều: tràn dịch hoặc dày màng phổi (\texttt{2e}) có 248 finding và tràn khí (\texttt{2g}) chỉ có 19 finding.
 
 \begin{table}[H]
 	\centering
@@ -176,7 +176,7 @@ $\indent$ Bảng~\ref{tab:rex-meta} tóm tắt đặc điểm của 3.142 CT tro
 		\midrule
 		Số CT / bệnh nhân & 3.142 / 2.853 \\
 		Chia tập trong \texttt{dataset.json} (CT) & train 2.992, val 50, test 100 \\
-		Tuổi: trung bình $\pm$ SD, trung vị (p25--p75) & $42{,}08 \pm 14{,}52$ tuổi, 40 (31--51) tuổi, không ca nào dưới 18 tuổi \\
+		Tuổi: trung bình $\pm$ SD, trung vị (p25--p75) & $42{,}08 \pm 14{,}52$ tuổi, 40 (31--51) tuổi, không ca nào ghi tuổi dưới 18 (2 ca không ghi tuổi) \\
 		Nam & 55,9\% \\
 		Khoảng cách điểm ảnh trong mặt phẳng, trung vị (p25--p75) & 0,70 (0,66--0,75) mm \\
 		Khoảng cách giữa các lát, trung vị (p25--p75) & 1,00 (0,75--1,25) mm \\
@@ -197,7 +197,7 @@ Tập test của ReX chỉ công khai câu mô tả và mã nhóm của finding,
 
 Hình~\ref{fig:rex-findings}a cho tỉ lệ CT có ít nhất một finding thuộc từng mã nhóm. Bốn nhóm khu trú \texttt{2a}--\texttt{2d} xuất hiện ở khoảng 27--44\% CT của tập huấn luyện, trong khi các nhóm lan toả đều dưới 15\%. Nhóm \texttt{2b} (xẹp phổi hoặc đông đặc) có mặt ở 30,4\% CT huấn luyện. Nhóm \texttt{2e} chỉ có ở 6,1\% CT huấn luyện, còn \texttt{2g} (tràn khí) và \texttt{2f} (tổ ong) chỉ khoảng 0,5\% và hoàn toàn không có trong tập kiểm định. Thứ tự các nhóm ở tập kiểm định nhìn chung giống tập huấn luyện, nhưng với 50 CT, chênh lệch vài điểm phần trăm (ví dụ nốt hoặc khối 56\% so với 43,6\%) chỉ tương ứng vài CT. Mỗi CT có trung vị 2 finding ở cả hai tập (Hình~\ref{fig:rex-findings}b), nhưng tập huấn luyện có đuôi dài tới 13 finding/CT còn tập kiểm định tối đa 5.
 
-Hình~\ref{fig:rex-cap} cho thấy ảnh hưởng của quy định chỉ tô tối đa ba tổn thương mỗi finding ở tập huấn luyện. Tỉ lệ finding ở tập này tăng lại ở mức đúng ba (29,5\%) rồi gần như hết (2,7\% có trên ba), trong khi ở tập kiểm định 38,3\% finding có trên ba tổn thương, nhiều nhất là 26. Đông đặc chịu ảnh hưởng nhiều hơn tràn dịch: 28,3\% finding đông đặc của tập huấn luyện dừng ở đúng ba, so với 3,5\% của tràn dịch (cách tách dấu hiệu ở Bảng~\ref{tab:rex-cohort}). Đây là cận trên của số finding bị thiếu mặt nạ do quy định này, vì một finding có đúng ba tổn thương cũng có thể đã được tô đủ.
+Hình~\ref{fig:rex-cap} so sánh số tổn thương được tô trong mỗi finding giữa hai tập, đếm theo số thực thể được chú giải mà ReX cung cấp (trường \texttt{entity\_counts}). Ở tập huấn luyện, 42,0\% finding có một tổn thương được tô, 25,7\% có hai, 29,5\% có đúng ba và chỉ 2,7\% có trên ba. Việc rất ít finding vượt quá ba phù hợp với quy định chỉ tô tối đa ba tổn thương đại diện. Ở tập kiểm định, nơi mọi tổn thương nhìn thấy được đều được tô, 38,3\% finding có trên ba tổn thương, nhiều nhất là 26. Tỉ lệ dừng ở đúng ba trong tập huấn luyện khác nhau giữa các dấu hiệu: 28,3\% với đông đặc và 3,5\% với tràn dịch (cách tách dấu hiệu ở Bảng~\ref{tab:rex-cohort}). Dữ liệu không cho biết một finding ở tập huấn luyện đã được tô đủ hay chưa, nên các tỉ lệ này không dùng để ước lượng số tổn thương bị thiếu mặt nạ.
 
 \begin{figure}[H]
 	\centering
@@ -263,7 +263,7 @@ Bài báo mô tả quy trình khá sơ lược và có một số chỗ tự mâ
 \subsubsection{Phân tích dữ liệu}
 $\indent$ Nhóm quét toàn bộ header của 9.125 tệp DICOM và hai cặp tệp nhãn. Bảng~\ref{tab:vindr} tóm tắt kết quả, Hình~\ref{fig:vindr-overview} cho phân bố tuổi, kích thước ảnh và tỉ lệ phim bình thường theo mã người đọc. Hai tập gần như giống nhau ở mọi đặc điểm, phù hợp với việc chia ngẫu nhiên.
 
-\textbf{Bệnh nhân.} Tuổi trung vị là 12 tháng, 37,9\% ảnh có tuổi thuộc trẻ dưới 1 tuổi, 22,3\% trẻ 1 tuổi, 27,5\% trẻ 2--4 tuổi và chỉ 1,5\% từ 10 tuổi trở lên (Hình~\ref{fig:vindr-overview}a). Tuổi được ghi theo ba đơn vị: 58,7\% ảnh ghi theo năm, 31,3\% theo tháng và 6,1\% theo ngày (558 ảnh, trong đó 542 ảnh ghi từ 0 đến 28 ngày). Tuổi ghi theo năm khi quy ra tháng chỉ nhận các giá trị 12, 24, 36, \ldots, nên phân bố theo tháng dồn vào các giá trị này, và trung vị 12 tháng cũng rơi đúng vào một trong số đó. Vì vậy, các thống kê tuổi theo tháng chỉ chính xác tới mức năm với phần lớn ảnh từ 1 tuổi trở lên. Có 86 ảnh ghi tuổi trên 120 tháng (cao nhất 51 tuổi), trái với mô tả ``trẻ dưới 10 tuổi'' của bài báo. Một vài số liệu nhóm đo được cũng lệch với bảng đặc điểm của bài báo: bài báo ghi kích thước trung vị $1.643 \times 1.349$ và tỉ lệ nam 57,63\% (huấn luyện) / 59,14\% (kiểm tra), trong khi nhóm đo được $1.689 \times 1.352$ và 59,3\% / 57,6\%, tức tỉ lệ nam của hai tập gần như bị đổi chỗ.
+\textbf{Bệnh nhân.} Tuổi trung vị là 12 tháng, 37,9\% ảnh có tuổi thuộc trẻ dưới 1 tuổi, 22,3\% trẻ 1 tuổi, 27,5\% trẻ 2--4 tuổi và chỉ 1,5\% từ 10 tuổi trở lên (Hình~\ref{fig:vindr-overview}a). Tuổi được ghi theo ba đơn vị: 58,7\% ảnh ghi theo năm, 31,3\% theo tháng và 6,1\% theo ngày (558 ảnh, trong đó 542 ảnh ghi từ 0 đến 28 ngày). Các tỉ lệ theo nhóm tuổi không tính 150 ảnh ghi 0 ngày (Bảng~\ref{tab:vindr}). Tuổi ghi theo năm khi quy ra tháng chỉ nhận các giá trị 12, 24, 36, \ldots, nên phân bố theo tháng dồn vào các giá trị này, và trung vị 12 tháng cũng rơi đúng vào một trong số đó. Vì vậy, các thống kê tuổi theo tháng chỉ chính xác tới mức năm với phần lớn ảnh từ 1 tuổi trở lên. Có 86 ảnh ghi tuổi trên 120 tháng (cao nhất 51 tuổi), trái với mô tả ``trẻ dưới 10 tuổi'' của bài báo. Một vài số liệu nhóm đo được cũng lệch với bảng đặc điểm của bài báo: bài báo ghi kích thước trung vị $1.643 \times 1.349$ và tỉ lệ nam 57,63\% (huấn luyện) / 59,14\% (kiểm tra), trong khi nhóm đo được $1.689 \times 1.352$ và 59,3\% / 57,6\%, tức tỉ lệ nam của hai tập gần như bị đổi chỗ.
 
 \textbf{Hình học và mã hoá ảnh.} Ảnh có dạng đứng, tỉ lệ hàng/cột trung vị 1,24, kích thước dao động gấp năm lần giữa ảnh nhỏ nhất và lớn nhất (Hình~\ref{fig:vindr-overview}b). Header của tệp DICOM có hai trường cần cho đề tài: \texttt{PixelSpacing} là khoảng cách thật giữa hai điểm ảnh liền kề (mm), dùng để quy đổi số điểm ảnh ra kích thước thật, và \texttt{ViewPosition} là tư thế chụp (PA hoặc AP). Chỉ 3,7\% ảnh có \texttt{PixelSpacing} (0,139--0,168 mm), và không ảnh nào có \texttt{ViewPosition}. Vì vậy không thể quy đổi ảnh đích ra kích thước thật để căn hình học DRR, và không kiểm chứng được từ header rằng mọi phim là phim PA như bài báo mô tả. Về mã hoá, 96,7\% ảnh là MONOCHROME1 (giá trị lớn hiển thị tối), phần còn lại là MONOCHROME2. 98,6\% ảnh lưu 12 bit, số còn lại lưu 8, 10 hoặc 14 bit. Khoảng 26\% tệp được nén JPEG không mất dữ liệu, nên cần thư viện giải nén riêng (\texttt{pylibjpeg}).
 
@@ -284,7 +284,7 @@ $\indent$ Nhóm quét toàn bộ header của 9.125 tệp DICOM và hai cặp t�
 		Tuổi, tháng: trung vị (p25--p75) & 12 (7--36) & 12 (7--36) \\
 		Tuổi trung bình (năm) & 2,03 & 2,09 \\
 		Đơn vị tuổi ghi trong header: năm / tháng / ngày & 4.529 / 2.423 / 483 & 830 / 433 / 75 \\
-		Thiếu tuổi (kể cả ghi 0) / trên 120 tháng & 426 / 72 & 77 / 14 \\
+		Không có tuổi / ghi 0 ngày / trên 120 tháng & 294 / 132 / 72 & 59 / 18 / 14 \\
 		Nam (\% trên số ảnh ghi nam hoặc nữ) & 59,3 & 57,6 \\
 		\midrule
 		Kích thước, trung vị (hàng $\times$ cột) & $1.689 \times 1.352$ & $1.691 \times 1.353$ \\
@@ -309,7 +309,7 @@ $\indent$ Nhóm quét toàn bộ header của 9.125 tệp DICOM và hai cặp t�
 		\bottomrule
 	\end{tabularx}
 	
-	\vspace{2pt}\parbox{0.95\textwidth}{\scriptsize Tuổi ghi theo năm được quy ra tháng (1 năm = 12 tháng); tuổi ghi 0 được coi là thiếu. 46 ảnh huấn luyện và 16 ảnh kiểm tra ghi giới là ``O'' (khác). ``Ảnh có hộp'' không tính dòng ``No finding'' trong tệp hộp.}
+	\vspace{2pt}\parbox{0.95\textwidth}{\scriptsize Tuổi ghi theo năm được quy ra tháng (1 năm = 12 tháng). Có 150 ảnh ghi tuổi 0 ngày (\texttt{000D}). Header không có ngày sinh hay ngày chụp để xác nhận giá trị này, nên các ảnh đó không được tính vào thống kê tuổi, còn trong thí nghiệm giá trị 0 được giữ nguyên. Ảnh ghi trên 120 tháng vẫn được tính. 46 ảnh huấn luyện và 16 ảnh kiểm tra ghi giới là ``O'' (khác). ``Ảnh có hộp'' không tính dòng ``No finding'' trong tệp hộp.}
 \end{table}
 
 \textbf{Mã người đọc.} Mỗi ảnh có một mã người đọc (\texttt{rad\_ID}) trong tệp nhãn. Số ảnh theo mã rất khác nhau, từ 834 (\texttt{R1}) đến 2.359 ảnh (\texttt{R3}), và mã nào cũng có ảnh ở cả hai tập. Tỉ lệ ảnh ``No finding'' cũng khác nhau nhiều giữa các mã: 24--32\% với \texttt{R1} và \texttt{R2} nhưng 89--92\% với \texttt{R6} (Hình~\ref{fig:vindr-overview}c). Tỉ lệ ảnh mang nhãn viêm phổi hoặc viêm phế quản phổi ở tập huấn luyện dao động từ 4,6\% (\texttt{R6}) đến 31,9\% (\texttt{R1}). Ở tập huấn luyện, tuổi trung vị của ảnh ở mọi mã đều là 12 tháng. 
@@ -351,7 +351,7 @@ $\indent$ Đông đặc có 211 ảnh với 236 hộp, nhiều nhất trong các
 	\item \textbf{Đích chủ yếu là trẻ dưới 2 tuổi.} 60,2\% ảnh có tuổi thuộc trẻ dưới 2 tuổi, trong khi mọi CT nguồn là người lớn. Khoảng cách tuổi giữa nguồn và đích vì vậy không chỉ là người lớn so với trẻ em nói chung, mà là người lớn so với trẻ dưới 2 tuổi.
 	\item \textbf{Không căn được hình học theo ảnh đích.} Gần như không ảnh nào có kích thước vật lý của điểm ảnh hay tư thế chụp, nên DRR không thể được sinh khớp hình học với từng phim đích.
 	\item \textbf{Số ca dương ít.} Chỉ đông đặc vượt ngưỡng 30 ca dương (211 ảnh khi gộp hai tập). Tập kiểm tra chính thức chỉ có 35 ảnh đông đặc, cho khoảng tin cậy AUROC rộng khoảng $\pm$0,10 \cite{hanley1982auc}. Đây là lý do nhóm chuyển sang đánh giá cross-fit trên tập gộp (mục~\ref{sec:pp-protocol}).
-	\item \textbf{Có yếu tố ngoài tổn thương tương quan mạnh với nhãn.} Trong tập cross-fit (6.461 ảnh), phần được chấm với đông đặc gồm 211 ảnh dương và 6.050 ảnh ``No finding''. Trong phần này, 74 ảnh MONOCHROME2 có tỉ lệ dương 29,7\% so với 3,1\% ở ảnh MONOCHROME1, và ảnh thiếu tuổi có tỉ lệ dương 7,8\% so với 3,2\%. Tuổi cũng tương quan với nhãn như đã thấy ở trên. 
+	\item \textbf{Có yếu tố ngoài tổn thương tương quan mạnh với nhãn.} Trong tập cross-fit (6.461 ảnh), phần được chấm với đông đặc gồm 211 ảnh dương và 6.050 ảnh ``No finding''. Trong phần này, 74 ảnh MONOCHROME2 có tỉ lệ dương 29,7\% so với 3,1\% ở ảnh MONOCHROME1, và ảnh không có tuổi có tỉ lệ dương 10,8\% so với 3,2\% ở các ảnh còn lại. Tuổi cũng tương quan với nhãn như đã thấy ở trên. 
 \end{enumerate}
 
 \subsection{NIH ChestX-ray14, tập dưới 18 tuổi}
@@ -462,7 +462,7 @@ Ba dấu hiệu đều vượt ngưỡng 30 ca dương về số ảnh, nhưng s
 \label{sec:dulieu-nih-adult}
 $\indent$ Với đích trẻ em, mô hình học từ DRR gặp cùng lúc hai khác biệt: ảnh mô phỏng so với phim thật, và người lớn so với trẻ em. Để có các phép so sánh chỉ còn một trong hai khác biệt này (dù vẫn khác nhau về bệnh viện và cách gán nhãn), nhóm lấy thêm hai mẫu từ ảnh người lớn của NIH, đều cho dấu hiệu đông đặc và theo cùng quy ước ca dương, ca âm ở trên (Bảng~\ref{tab:nih-adult}).
 \begin{itemize}
-	\item \textbf{Mẫu đích} được chia thành bốn nhóm tuổi (18--29, 30--44, 45--59 và từ 60 trở lên). Mỗi nhóm lấy 100 bệnh nhân dương và 300 bệnh nhân âm, mỗi bệnh nhân tối đa 3 ảnh. Mẫu này dùng để so kết quả của cùng một mô hình trên người lớn và trên trẻ em, và làm đích cho thí nghiệm LMMD.
+	\item \textbf{Mẫu đích} được chia thành bốn nhóm tuổi (18--29, 30--44, 45--59 và từ 60 trở lên). Mỗi nhóm lấy 100 bệnh nhân dương và 300 bệnh nhân âm, mỗi bệnh nhân tối đa 3 ảnh. Mẫu này dùng để so kết quả của cùng một mô hình trên người lớn và trên trẻ em.
 	\item \textbf{Mẫu nguồn} gồm mọi bệnh nhân dương đủ điều kiện và số bệnh nhân âm gấp ba, mỗi bệnh nhân một ảnh. Mẫu này dùng để huấn luyện mô hình trên X-quang người lớn thật, làm mốc so sánh với mô hình học trên DRR.
 \end{itemize}
 
@@ -492,7 +492,7 @@ $\indent$ Mục~\ref{sec:lt-da-shift} đã phân loại các khác biệt giữa
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.85\textwidth]{\figdir/age_source_vs_targets.pdf}
-	\caption[Phân bố tuổi của CT nguồn và hai miền đích]{Phân bố tuổi (mật độ) của CT nguồn ReX ($n = 3.140$ CT có tuổi), NIH ChestX-ray14 dưới 18 tuổi ($n = 5.241$) và VinDr-PCXR ($n = 8.622$ ảnh có tuổi)}
+	\caption[Phân bố tuổi của CT nguồn và hai miền đích]{Phân bố tuổi (mật độ) của CT nguồn ReX ($n = 3.140$ CT có tuổi), NIH ChestX-ray14 dưới 18 tuổi ($n = 5.241$) và VinDr-PCXR ($n = 8.622$ ảnh có tuổi lớn hơn 0)}
 	\label{fig:age-gap}
 \end{figure}
 
