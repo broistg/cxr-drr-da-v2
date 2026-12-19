@@ -5,37 +5,43 @@ $\indent$ Hình~\ref{fig:pipeline} mô tả toàn bộ quy trình. Phần nét l
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  box/.style={draw, rounded corners=2pt, fill=blue!6, align=center, font=\footnotesize, minimum height=1.1cm, text width=2.6cm},
-  dbox/.style={draw, rounded corners=2pt, fill=orange!12, align=center, font=\footnotesize, minimum height=1.1cm, text width=2.6cm},
-  gbox/.style={draw, dashed, rounded corners=2pt, fill=gray!8, align=center, font=\footnotesize, minimum height=1.1cm, text width=2.6cm},
-  arr/.style={-{Stealth[length=2mm]}, thick}]
-  % hàng 1: CT
-  \node[dbox] (ct)   at (0,0)    {CT-RATE\\khối ảnh CT,\\metadata, báo cáo};
-  \node[box]  (prep) at (3.3,0)  {Chuẩn hoá CT\\HU, khoảng cách điểm ảnh, hướng trục};
-  \node[box]  (neg)  at (6.6,0)  {Chọn ca âm\\phân mức + ghép cặp (Rm)};
-  \node[box]  (drr)  at (9.9,0)  {Sinh DRR (DiffDRR)\\+ nhãn chiếu 2D};
-  \node[box]  (train) at (13.2,0) {Huấn luyện M1\\ResNet-18,\\chọn bằng \texttt{source\_val}};
-  % hàng 2: nhãn
-  \node[dbox] (rex)  at (0,-2.3)  {ReXGroundingCT\\mặt nạ 3D theo finding};
-  \node[box]  (lab)  at (3.3,-2.3) {Nhãn dấu hiệu\\đông đặc, tràn dịch};
-  \node[box]  (fold) at (6.6,-2.3) {Chia 4 fold\\theo bệnh nhân};
-  % hàng 3: đích
-  \node[dbox] (cxr)  at (0,-4.6)  {X-quang thật\\VinDr-PCXR, NIH $<$ 18};
-  \node[box]  (cprep) at (3.3,-4.6) {Tiền xử lý\\đảo, cửa sổ, $256^2$};
-  \node[box]  (b0)   at (6.6,-4.6) {Mức tham chiếu B0\\và null xáo nhãn};
-  \node[box]  (eval) at (13.2,-4.6) {Đánh giá: AUROC\\cross-fit, tầng PA/AP};
-  \node[gbox] (da)   at (9.9,-2.3) {GĐ2: thích nghi miền, giảm xương, kết hợp thật + tổng hợp};
-  \draw[arr] (ct) -- (prep);   \draw[arr] (prep) -- (neg);  \draw[arr] (neg) -- (drr);  \draw[arr] (drr) -- (train);
-  \draw[arr] (rex) -- (lab);   \draw[arr] (lab) -- (fold);
-  \draw[arr] (lab) -- (prep);  \draw[arr] (fold) -- (drr);
-  \draw[arr] (cxr) -- (cprep); \draw[arr] (cprep) -- (b0);  \draw[arr] (b0) -- (eval);
-  \draw[arr] (train) -- (eval);
-  \draw[arr, dashed] (cprep.north east) -- (da.south west);
-  \draw[arr, dashed] (da.north east) -- (train.south west);
-\end{tikzpicture}}
-\caption{Quy trình của đề tài. Khối cam: dữ liệu; khối xanh: các khâu đã xây dựng ở giai đoạn 1; khối xám nét đứt: giai đoạn đồ án tốt nghiệp}
+  font=\footnotesize, x=1cm, y=1cm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=3.1cm, text width=2.35cm, inner sep=3pt},
+  data/.style={box, draw=orange!70!black, fill=orange!15},
+  stepA/.style={box, draw=blue!60!black, fill=blue!10},
+  stepB/.style={box, draw=green!40!black, fill=green!10},
+  evalb/.style={box, draw=violet!70!black, very thick, fill=violet!10},
+  later/.style={draw=gray!70!black, dashed, thick, rounded corners=2pt, fill=gray!8, align=center, inner sep=4pt, text width=6.2cm},
+  lane/.style={rounded corners=4pt, inner sep=7pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  darr/.style={-{Stealth[length=2.2mm]}, thick, dashed, gray!70!black}]
+  % Làn A
+  \node[data]  (a1) at (0,0)    {\textbf{CT-RATE}\\\textbf{và ReX}\\[2pt]CT, báo cáo, mặt nạ 3D};
+  \node[stepA] (a2) at (3.2,0)  {\textbf{(1) Chuẩn hoá CT}\\[2pt]HU, điểm ảnh, hướng trục\\{\scriptsize mục~\ref{sec:pp-ct}}};
+  \node[stepA] (a3) at (6.4,0)  {\textbf{(2) Nhãn và ca âm}\\[2pt]tách dấu hiệu, ghép cặp theo metadata\\{\scriptsize mục~\ref{sec:pp-neg}}};
+  \node[stepA] (a4) at (9.6,0)  {\textbf{(3) Sinh DRR}\\[2pt]kèm nhãn chiếu 2D\\{\scriptsize mục~\ref{sec:pp-drr}}};
+  \node[stepA] (a5) at (12.8,0) {\textbf{(5) Huấn luyện M1}\\[2pt]ResNet-18, chọn bằng \texttt{source\_val}\\{\scriptsize mục~\ref{sec:pp-model}}};
+  % Làn B
+  \node[data]  (b1) at (0,-5.3)    {\textbf{VinDr-PCXR},\\\textbf{NIH} $<$ 18 tuổi\\[2pt]X-quang thật};
+  \node[stepB] (b2) at (3.2,-5.3)  {\textbf{(4) Tiền xử lý}\\[2pt]đảo ảnh, cắt phân vị, $256^2$};
+  \node[stepB] (b3) at (6.4,-5.3)  {\textbf{Chia fold}\\[2pt]theo bệnh nhân (cross-fit)};
+  \node[stepB] (b4) at (9.6,-5.3)  {\textbf{Mức tham chiếu B0}\\[2pt]và đối chứng xáo nhãn\\{\scriptsize mục~\ref{sec:pp-protocol}}};
+  \node[evalb] (b5) at (12.8,-5.3) {\textbf{(6) Đánh giá}\\[2pt]AUROC trên đích, tầng PA/AP};
+  % Giai đoạn 2
+  \node[later] (g2) at (11.2,3.5) {\textbf{Giai đoạn đồ án tốt nghiệp}\\thích nghi miền, giảm xương, nguồn trộn thật + DRR};
+  \begin{scope}[on background layer]
+    \node[lane, fill=blue!4, draw=blue!30, fit=(a1)(a5)] (la) {};
+    \node[lane, fill=green!4, draw=green!30, fit=(b1)(b5)] (lb) {};
+  \end{scope}
+  \node[font=\footnotesize\bfseries, text=blue!60!black, anchor=south west] at (la.north west) {A. Nguồn: CT $\to$ DRR (dữ liệu tổng hợp)};
+  \node[font=\footnotesize\bfseries, text=green!40!black, anchor=south west] at (lb.north west) {B. Đích: X-quang thật (chỉ để chấm và so sánh)};
+  \draw[arr] (a1) -- (a2); \draw[arr] (a2) -- (a3); \draw[arr] (a3) -- (a4); \draw[arr] (a4) -- (a5);
+  \draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3); \draw[arr] (b3) -- (b4); \draw[arr] (b4) -- (b5);
+  \draw[arr, violet!70!black] (a5) -- node[left, font=\scriptsize, text=violet!70!black, align=right, xshift=-2pt]{mô hình\\đã huấn luyện} (b5);
+  \draw[darr] (g2.south -| a5) -- (la.north -| a5);
+\end{tikzpicture}
+\caption{Quy trình của đề tài. Khối cam: dữ liệu (ReX: ReXGroundingCT); xanh dương: xử lý nguồn CT $\to$ DRR; xanh lục: xử lý X-quang đích; tím: đánh giá. Số (1)--(6) là thứ tự thực hiện, bước (4) có thể chạy song song với (1)--(3). Nét liền: đã xây dựng ở giai đoạn 1; nét đứt xám: dự kiến cho giai đoạn đồ án tốt nghiệp. M1: mô hình phân loại cơ sở huấn luyện trên DRR; B0: mức tham chiếu chỉ dùng yếu tố ngoài tổn thương}
 \label{fig:pipeline}
 \end{figure}
 
