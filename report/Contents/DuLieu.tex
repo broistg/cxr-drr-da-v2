@@ -15,7 +15,7 @@ Khi chọn dấu hiệu, nhóm chỉ đánh giá định lượng một dấu hi
 
 \subsection{Các bộ dữ liệu đã khảo sát}
 \label{sec:dulieu-khaosat}
-$\indent$ Bảng~\ref{tab:survey-ct} và Bảng~\ref{tab:survey-cxr} liệt kê các bộ dữ liệu nhóm đã xem xét, gồm bộ được dùng, bộ dự kiến dùng ở giai đoạn sau và bộ bị loại, kèm lý do đối chiếu với các tiêu chí ở mục~\ref{sec:dulieu-tieuchi}. Ở phía CT, bộ bị loại đáng chú ý nhất là DRR-RATE, vì bộ này chỉ cung cấp DRR sinh sẵn. Với DRR sinh sẵn, các tham số chiếu (vị trí nguồn tia, khoảng cách từ nguồn tới mặt phẳng ảnh, hướng và tư thế chiếu) đã bị cố định bởi tác giả, nhóm không thể sinh lại ảnh với tham số khác, cũng không thể chiếu mặt nạ tổn thương theo đúng các tham số đó để có nhãn hai chiều. Ở phía X-quang, Kermany là bộ phim nhi công khai được dùng rộng rãi (mục~\ref{sec:lq-peds}), nhưng bị loại vì chỉ có nhãn viêm phổi hoặc bình thường ở mức ảnh. Viêm phổi là một chẩn đoán, có thể biểu hiện bằng nhiều dấu hiệu hình ảnh khác nhau, trong khi nhóm chỉ thực hiện thí nghiệm trên các dấu hiệu do bác sĩ đề ra. Nhãn của Kermany không cho biết phim có dấu hiệu nào trong số đó.
+$\indent$ Bảng~\ref{tab:survey-ct} và Bảng~\ref{tab:survey-cxr} liệt kê các bộ dữ liệu nhóm đã xem xét, gồm bộ được dùng, bộ dự kiến dùng ở giai đoạn sau và bộ bị loại, kèm lý do đối chiếu với các tiêu chí ở mục~\ref{sec:dulieu-tieuchi}. Các bộ bị loại thuộc hai nhóm lý do. Nhóm thứ nhất là không sinh lại được ảnh: DRR-RATE chỉ cung cấp DRR sinh sẵn, các tham số chiếu (vị trí nguồn tia, khoảng cách từ nguồn tới mặt phẳng ảnh, hướng và tư thế chiếu) đã bị tác giả cố định, nên nhóm không thể sinh lại ảnh với tham số khác, cũng không thể chiếu mặt nạ tổn thương theo đúng các tham số đó để có nhãn hai chiều. Nhóm thứ hai là không có nhãn cho các dấu hiệu do bác sĩ đề ra: LIDC-IDRI chỉ có nốt phổi, Pediatric-CT-SEG chỉ có phân vùng giải phẫu, còn Kermany (bộ phim nhi công khai được dùng rộng rãi, mục~\ref{sec:lq-peds}) chỉ có nhãn viêm phổi hoặc bình thường ở mức ảnh. Viêm phổi là một chẩn đoán, có thể biểu hiện bằng nhiều dấu hiệu hình ảnh khác nhau, nên nhãn này không cho biết phim có dấu hiệu nào trong số đã chọn. CheXpert bị loại vì lý do khác, ghi ở Bảng~\ref{tab:survey-cxr}.
 
 \begin{table}[H]
 	\centering
@@ -278,7 +278,7 @@ $\indent$ Nhóm quét toàn bộ header của 9.125 tệp DICOM và hai cặp t�
 		\toprule
 		\textbf{Đặc điểm} & \textbf{Huấn luyện} & \textbf{Kiểm tra} \\
 		\midrule
-		Số ảnh/Số bệnh nhân & 7.728 & 1.397 \\
+		Số ảnh & 7.728 & 1.397 \\
 		Số giá trị \texttt{rad\_ID} & 6 & 6 \\
 		\midrule
 		Tuổi, tháng: trung vị (p25--p75) & 12 (7--36) & 12 (7--36) \\
@@ -351,7 +351,7 @@ $\indent$ Đông đặc có 211 ảnh với 236 hộp, nhiều nhất trong các
 	\item \textbf{Đích chủ yếu là trẻ dưới 2 tuổi.} 60,2\% ảnh có tuổi thuộc trẻ dưới 2 tuổi, trong khi mọi CT nguồn là người lớn. Khoảng cách tuổi giữa nguồn và đích vì vậy không chỉ là người lớn so với trẻ em nói chung, mà là người lớn so với trẻ dưới 2 tuổi.
 	\item \textbf{Không căn được hình học theo ảnh đích.} Gần như không ảnh nào có kích thước vật lý của điểm ảnh hay tư thế chụp, nên DRR không thể được sinh khớp hình học với từng phim đích.
 	\item \textbf{Số ca dương ít.} Chỉ đông đặc vượt ngưỡng 30 ca dương (211 ảnh khi gộp hai tập). Tập kiểm tra chính thức chỉ có 35 ảnh đông đặc, cho khoảng tin cậy AUROC rộng khoảng $\pm$0,10 \cite{hanley1982auc}. Đây là lý do nhóm chuyển sang đánh giá cross-fit trên tập gộp (mục~\ref{sec:pp-protocol}).
-	\item \textbf{Có yếu tố ngoài tổn thương tương quan mạnh với nhãn.} Trong tập cross-fit (6.461 ảnh), phần được chấm với đông đặc gồm 211 ảnh dương và 6.050 ảnh ``No finding''. Trong phần này, 74 ảnh MONOCHROME2 có tỉ lệ dương 29,7\% so với 3,1\% ở ảnh MONOCHROME1, và ảnh không có tuổi có tỉ lệ dương 10,8\% so với 3,2\% ở các ảnh còn lại. Tuổi cũng tương quan với nhãn như đã thấy ở trên. 
+	\item \textbf{Có yếu tố ngoài tổn thương tương quan mạnh với nhãn.} Phép chấm đông đặc dùng 6.261 ảnh, gồm 211 ảnh có hộp đông đặc và 6.050 ảnh ``No finding'' (mục~\ref{sec:pp-protocol}). Trong số này, 74 ảnh MONOCHROME2 có tỉ lệ dương 29,7\% so với 3,1\% ở ảnh MONOCHROME1, và ảnh không có tuổi có tỉ lệ dương 10,8\% so với 3,2\% ở các ảnh còn lại. Tuổi cũng tương quan với nhãn như đã thấy ở trên. 
 \end{enumerate}
 
 \subsection{NIH ChestX-ray14, tập dưới 18 tuổi}
