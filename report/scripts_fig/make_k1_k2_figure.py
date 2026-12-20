@@ -117,7 +117,8 @@ def make_k1_k2_figure():
     ax2.axhline(1.68, color="#cbd5e1", linewidth=0.9, zorder=1)
     ax2.axhline(4.82, color="#cbd5e1", linewidth=0.9, zorder=1)
 
-    ax2.text(0.033, 9.58, "Ngưỡng +0,03", color=RED, fontsize=8.2, fontweight="bold", va="bottom")
+    ax2.text(0.006, 9.58, "+0,01", color=GRAY, fontsize=8.1, fontweight="bold", ha="right", va="bottom")
+    ax2.text(0.033, 9.58, "+0,03", color=RED, fontsize=8.2, fontweight="bold", va="bottom")
 
     for yi, (label, est, lo, hi, color, marker) in zip(y_pos, items):
         ax2.errorbar(

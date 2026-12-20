@@ -136,7 +136,7 @@ Chỉ AP & 0,661 [0,621; 0,699] & 0,065 & 87 \\
 \toprule
 \textbf{Phép so sánh} & \textbf{Chỉ số và hiệu ghép cặp [KTC 95\%]} & \textbf{Diễn giải} \\
 \midrule
-S và \texttt{Null-S} & Pointing game 0,131 và 0,139. $\Delta=-0{,}008$ [$-0{,}040$; $+0{,}024$] & Q1 không đạt (KTC theo ảnh) \\
+S và \texttt{Null-S} & Pointing game 0,131 và 0,139. $\Delta=-0{,}008$ [$-0{,}040$; $+0{,}024$] & Không vượt đối chứng (KTC theo ảnh) \\
 S và C-CAM & Pointing game 0,131 và 0,041. $\Delta=+0{,}091$ [$+0{,}066$; $+0{,}117$] & Mô tả (KTC theo ảnh) \\
 J và S & Pointing game 0,165 và 0,131. $\Delta=+0{,}034$ [$+0{,}017$; $+0{,}052$] & Mô tả (KTC theo ảnh) \\
 J và \texttt{Null-S} & Pointing game chênh $+0{,}026$ [$-0{,}013$; $+0{,}058$] & Mô tả (KTC mức lượt chạy) \\
@@ -146,7 +146,7 @@ J và M1 phân loại & AUROC 0,605 và 0,615. $\Delta=-0{,}011$ [$-0{,}030$; $+
 \end{tabularx}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize Đường cơ sở định vị không huấn luyện trên 211 ảnh: \texttt{B-rand} 0,021 (tỉ lệ diện tích hộp trung vị 1,6\%), \texttt{B-center} 0,000. Chỉ số mô tả bổ sung: \textit{enrichment} trung vị (tỉ lệ ảnh $>1$) của \texttt{S} 2,91 (83\%), \texttt{J} 4,11 (83\%), \texttt{Null-S} 3,48 (82\%), \texttt{S-dense} 3,53 (91\%), \texttt{C-CAM} 1,06 và \texttt{B-center} 1,84; IoU trung bình của \texttt{S} 0,049, \texttt{J} 0,067, \texttt{Null-S} 0,050, \texttt{S-dense} 0,034. Do Q1 không đạt, mọi số liệu của nhánh đa nhiệm \texttt{J} chỉ báo cáo mô tả, không dùng kết luận Q2; \texttt{C-CAM} là bản đồ CAM (công thức~\eqref{eq:cam}, tương đương Grad-CAM trên ResNet-18 có GAP).}
+\parbox{\textwidth}{\footnotesize Đường cơ sở định vị không huấn luyện trên 211 ảnh: \texttt{B-rand} 0,021 (tỉ lệ diện tích hộp trung vị 1,6\%), \texttt{B-center} 0,000. Chỉ số mô tả bổ sung: \textit{enrichment} trung vị (tỉ lệ ảnh $>1$) của \texttt{S} 2,91 (83\%), \texttt{J} 4,11 (83\%), \texttt{Null-S} 3,48 (82\%), \texttt{S-dense} 3,53 (91\%), \texttt{C-CAM} 1,06 và \texttt{B-center} 1,84; IoU trung bình của \texttt{S} 0,049, \texttt{J} 0,067, \texttt{Null-S} 0,050, \texttt{S-dense} 0,034. Do nhánh phân vùng \texttt{S} không vượt đối chứng \texttt{Null-S}, mọi số liệu của nhánh đa nhiệm \texttt{J} chỉ nêu tham khảo và không dùng để kết luận lợi ích đa nhiệm; \texttt{C-CAM} là bản đồ CAM (công thức~\eqref{eq:cam}, tương đương Grad-CAM trên ResNet-18 có GAP).}
 \end{table}
 
 \noindent Ba giai đoạn kiểm tra mặt nạ trong T5:

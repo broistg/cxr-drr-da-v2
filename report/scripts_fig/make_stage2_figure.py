@@ -72,7 +72,7 @@ def make_stage2_figure():
 
     ax1.axvline(0.0, color=GRAY, linestyle=":", linewidth=1.1, zorder=1)
     ax1.axvline(0.03, color=RED, linestyle="--", linewidth=1.2, alpha=0.85, zorder=2)
-    ax1.text(0.032, 8.15, "Ngưỡng +0,03", color=RED, fontsize=8.2, fontweight="bold", va="bottom")
+    ax1.text(0.032, 8.15, "+0,03", color=RED, fontsize=8.2, fontweight="bold", va="bottom")
 
     # Group separators
     ax1.axhline(2.68, color="#cbd5e1", linewidth=0.9, zorder=1)
