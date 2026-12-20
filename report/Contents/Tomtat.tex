@@ -26,11 +26,17 @@ ghép cặp.
 
 \medskip
 \textbf{Kết quả.}
-Khi chuyển giao trực tiếp, AUROC đạt 0,615 với đông đặc phổi và 0,684 
-với tràn dịch màng phổi sau khi tính trọng số theo tư thế chụp. Hai 
-giá trị này đều thấp hơn ngưỡng tham chiếu tương ứng (0,688 và 0,697) 
-xác định từ mô hình sử dụng siêu dữ liệu và thống kê ảnh. Sau tinh 
-chỉnh, AUROC đối với đông đặc phổi đạt 0,755 khi tiền huấn luyện trên 
+Khi chuyển giao trực tiếp, AUROC đạt 0,615 với đông đặc phổi trên
+VinDr-PCXR và 0,684 với tràn dịch màng phổi trên NIH sau khi cân bằng
+tư thế chụp. Cả hai kết quả đều chưa vượt ngưỡng tham chiếu đặt trước
+tương ứng là 0,688 và 0,697. Các ngưỡng này được lấy từ cận trên của
+khoảng tin cậy 95\% cho AUROC của B0. B0 dùng siêu dữ liệu, riêng
+VinDr-PCXR có thêm thống kê ảnh. Riêng trên NIH, AUROC của mô hình
+được tính có trọng số cân bằng tư thế, còn ngưỡng B0 được tính không
+trọng số. Vì vậy, phép đối chiếu trên NIH chỉ cho biết mô hình chưa
+đạt tiêu chí đặt trước; chưa thể kết luận mô hình kém hơn B0 khi dùng
+cùng cách tính AUROC. Sau tinh chỉnh,
+AUROC đối với đông đặc phổi đạt 0,755 khi tiền huấn luyện trên
 DRR và 0,687 khi tiền huấn luyện trên ImageNet. Chênh lệch là 0,068 
 (khoảng tin cậy 95\% từ 0,048 đến 0,088). Tiền huấn luyện trên DRR đạt 
 tiêu chí không kém hơn so với tiền huấn luyện trên ảnh X-quang thực 
@@ -42,8 +48,8 @@ Khi chỉ có 80 ảnh nhi có nhãn để tinh chỉnh, tiền huấn luyện t
 giúp cải thiện khả năng nhận diện đông đặc phổi trên VinDr-PCXR so với 
 tiền huấn luyện trên ImageNet. Kết quả chưa đủ để khẳng định hiệu quả 
 chuyển giao trực tiếp đối với hai dấu hiệu khảo sát. Các phương pháp 
-thích nghi miền không giám sát trên dữ liệu nhi chưa được đánh giá 
-trong giai đoạn này.
+thích nghi miền không giám sát trên dữ liệu nhi chưa được đánh giá
+chính thức trong giai đoạn này.
 
 \medskip
 \textbf{Từ khoá:} X-quang ngực trẻ em, ảnh X-quang tái tạo số, học chuyển giao, đông đặc phổi, tràn dịch màng phổi.
@@ -78,10 +84,16 @@ confidence intervals for AUROC differences by paired bootstrapping.
 
 \medskip
 \textbf{Results.}
-Direct transfer yielded an AUROC of 0.615 for consolidation and a 
-view-weighted AUROC of 0.684 for pleural effusion. Both fell below the 
-respective thresholds of 0.688 and 0.697 derived from a reference model 
-using metadata and image statistics. After fine-tuning, DRR pretraining 
+Direct transfer yielded an AUROC of 0.615 for consolidation on
+VinDr-PCXR and a view-weighted AUROC of 0.684 for pleural effusion
+on NIH. Neither exceeded its prespecified reference threshold
+(0.688 and 0.697, respectively). These thresholds were the upper
+95\% confidence limits for B0 AUROC. B0 uses metadata, with additional
+image statistics for VinDr-PCXR. On NIH, however, model AUROC was
+view-weighted whereas the B0 threshold was unweighted. This comparison
+therefore indicates that the prespecified criterion was not met;
+it does not establish that the model performs worse than B0 under
+the same AUROC weighting scheme. After fine-tuning, DRR pretraining
 yielded a higher AUROC than ImageNet pretraining for consolidation 
 (0.755 vs 0.687). The difference was 0.068 (95\% confidence interval, 
 0.048--0.088). DRR pretraining met the one-sided non-inferiority 
@@ -93,8 +105,8 @@ at a margin of 0.03.
 With 80 labelled paediatric radiographs for fine-tuning, DRR pretraining 
 improved consolidation detection on VinDr-PCXR compared with ImageNet 
 pretraining. Direct transfer did not meet the reference criteria for 
-either finding. Unsupervised domain adaptation on paediatric data 
-remains to be evaluated.
+either finding. Formal evaluation of unsupervised domain adaptation
+on paediatric data remains to be conducted.
 
 \medskip
 \textbf{Keywords:} paediatric chest radiography, digitally reconstructed radiographs, transfer learning, pulmonary consolidation, pleural effusion.
