@@ -111,40 +111,41 @@ def make_k1_k2_figure():
     y_pos = np.array([0.0, 0.9, 2.35, 3.25, 4.15, 5.5, 6.4, 7.3, 8.2, 9.1])
 
     ax2.axvline(0.0, color=GRAY, linestyle=":", linewidth=1.2, zorder=1)
-    ax2.axvline(0.01, color=GRAY, linestyle="--", linewidth=1.1, alpha=0.8, zorder=1, label="Ngưỡng K3a2 (+0,01)")
-    ax2.axvline(0.03, color=RED, linestyle="--", linewidth=1.2, alpha=0.85, zorder=2, label="Ngưỡng K1, K3b / biên K2 (+0,03)")
+    ax2.axvline(0.01, color=GRAY, linestyle="--", linewidth=1.1, alpha=0.75, zorder=1)
+    ax2.axvline(0.03, color=RED, linestyle="--", linewidth=1.2, alpha=0.85, zorder=2)
 
     ax2.axhline(1.68, color="#cbd5e1", linewidth=0.9, zorder=1)
     ax2.axhline(4.82, color="#cbd5e1", linewidth=0.9, zorder=1)
+
+    ax2.text(0.033, 9.58, "Ngưỡng +0,03", color=RED, fontsize=8.2, fontweight="bold", va="bottom")
 
     for yi, (label, est, lo, hi, color, marker) in zip(y_pos, items):
         ax2.errorbar(
             est, yi,
             xerr=[[est - lo], [hi - est]],
             fmt=marker, color=color, ecolor=color,
-            elinewidth=1.9, capsize=3.8, capthick=1.4, markersize=5.6, zorder=4,
+            elinewidth=1.8, capsize=3.6, capthick=1.35, markersize=5.4, zorder=4,
+        )
+        txt_str = f"{fmt(est, True)} [{fmt(lo, True)}; {fmt(hi, True)}]"
+        bold = label.startswith("P − T") or label.startswith("A − AN") or label.startswith("A − P")
+        ax2.text(
+            hi + 0.008, yi, txt_str,
+            va="center", ha="left", fontsize=8.0, color=color,
+            fontweight="bold" if bold else "normal",
+            bbox=dict(boxstyle="square,pad=0.12", facecolor="white", edgecolor="none", alpha=0.88) if hi < 0.03 else None,
+            zorder=5,
         )
 
     ax2.set_yticks(y_pos)
-    ax2.set_yticklabels([it[0] for it in items], fontsize=8.4)
-    ax2.set_ylim(-0.65, 9.85)
-    ax2.set_xlim(-0.070, 0.210)
-    xticks = [-0.05, 0.00, 0.05, 0.10, 0.15, 0.20]
+    ax2.set_yticklabels([it[0] for it in items], fontsize=8.3)
+    ax2.set_ylim(-0.65, 10.1)
+    ax2.set_xlim(-0.075, 0.305)
+    xticks = [-0.05, 0.00, 0.05, 0.10, 0.15, 0.20, 0.25]
     ax2.set_xticks(xticks)
-    ax2.set_xticklabels([fmt(v, v > 0, decimals=2) if v != 0 else "0,00" for v in xticks], fontsize=8.3)
+    ax2.set_xticklabels([fmt(v, v > 0, decimals=2) if v != 0 else "0,00" for v in xticks], fontsize=8.2)
     ax2.set_xlabel("Hiệu AUROC ghép cặp Δ và KTC 95%", fontsize=8.8, labelpad=5)
     ax2.set_title("(b) So sánh ghép cặp tại mốc chính K = 20", fontsize=10.0, fontweight="bold", pad=8)
     ax2.grid(axis="y", visible=False)
-    ax2.legend(
-        loc="lower right",
-        fontsize=8.0,
-        frameon=True,
-        facecolor="white",
-        edgecolor="#d0d7de",
-        framealpha=0.96,
-        borderpad=0.5,
-        handlelength=2.2,
-    )
 
     out_pdf = OUT / "p1_k1_k2_curve.pdf"
     fig.savefig(out_pdf)

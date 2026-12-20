@@ -2,9 +2,9 @@
 \subsection{Kết quả đạt được}
 Trong giai đoạn đồ án chuyên ngành, nhóm đã hoàn thành quy trình sinh ảnh X-quang tái tạo số (DRR) từ CT ngực người lớn có chú thích tổn thương, đồng thời thiết lập chuỗi thí nghiệm đánh giá khả năng chuyển giao sang X-quang ngực trẻ em theo các yêu cầu ở Bảng~\ref{tab:yeucau}.
 
-Với câu hỏi \textbf{RQ1}, mô hình huấn luyện trên DRR đạt AUROC 0,615 cho đông đặc trên VinDr-PCXR và 0,684 cho tràn dịch màng phổi trên NIH nhi sau khi cân bằng tư thế chụp. Cả hai đều chưa vượt ngưỡng tham chiếu đặt trước tương ứng. Khi đối chiếu hậu nghiệm trên NIH nhi bằng mức tham chiếu có cùng trọng số tư thế, mô hình cho thấy tín hiệu chuyển giao rõ hơn, nhưng vẫn chưa đủ căn cứ để kết luận về tính đặc hiệu theo dấu hiệu.
+Với câu hỏi \textbf{RQ1}, mô hình huấn luyện trên DRR đạt AUROC 0,615 cho đông đặc trên VinDr-PCXR và 0,684 cho tràn dịch màng phổi trên NIH nhi sau khi cân bằng tư thế chụp. Cả hai đều chưa vượt ngưỡng tham chiếu đặt trước tương ứng. Khi đối chiếu hậu nghiệm trên NIH nhi bằng mức tham chiếu có cùng trọng số cân bằng tư thế, mô hình cho thấy tín hiệu chuyển giao rõ hơn, nhưng vẫn chưa đủ căn cứ để kết luận về tính đặc hiệu theo dấu hiệu.
 
-Với câu hỏi \textbf{RQ2}, mô hình học từ ảnh X-quang người lớn thật đạt AUROC cao hơn mô hình học từ DRR khi chuyển giao trực tiếp. Tuy vậy, hai nguồn khác nhau về quy mô, cách gán nhãn và tỉ lệ bệnh đồng mắc, nên chưa thể quy riêng phần chênh lệch này cho độ chân thực của DRR. Ở chiều tuổi, hiệu năng trên năm nhóm tuổi không tăng đơn điệu. Các phép kiểm che vùng ảnh gợi ý mô hình có khai thác một phần thông tin gắn với vùng tổn thương, song khả năng định vị và tính đặc hiệu của từng dấu hiệu vẫn cần kiểm chứng tiếp.
+Với câu hỏi \textbf{RQ2}, mô hình học từ ảnh X-quang người lớn thật đạt AUROC cao hơn mô hình học từ DRR khi chuyển giao trực tiếp. Tuy vậy, hai nguồn khác nhau về quy mô, cách gán nhãn và tỉ lệ bệnh đồng mắc, nên chưa thể quy riêng phần chênh lệch này cho độ chân thực của DRR. Về giả thuyết khoảng cách tuổi, hiệu năng qua năm nhóm tuổi không tăng đơn điệu và chênh lệch giữa người lớn với trẻ em chưa đủ căn cứ để kết luận. Các phép kiểm che vùng ảnh gợi ý mô hình có khai thác một phần thông tin gắn với vùng tổn thương, song khả năng định vị và tính đặc hiệu của từng dấu hiệu vẫn cần kiểm chứng tiếp.
 
 Với câu hỏi \textbf{RQ3}, khi tinh chỉnh trên cùng 20 ảnh dương và 60 ảnh âm của VinDr-PCXR, mô hình khởi tạo từ DRR đạt AUROC 0,755, cao hơn khởi tạo từ ImageNet 0,068 (KTC 95\% từ 0,048 đến 0,088). Nhánh này đạt trọn năm tiêu chí của K1 và thoả điều kiện không kém khởi tạo từ ảnh X-quang người lớn thật theo biên thực nghiệm một chiều 0,03. Các đối chứng xáo nhãn cũng cho thấy thông tin nhãn bệnh ở tập nguồn có đóng góp vào lợi ích khởi tạo.
 
@@ -71,6 +71,7 @@ Tuần 14--15 & Hoàn thiện chương trình minh hoạ trực quan, đối so�
 \end{table}
 
 \subsection{Phân công nhiệm vụ}
+Bảng~\ref{tab:phancong} tóm tắt phân công nhiệm vụ chính của các thành viên trong giai đoạn đồ án chuyên ngành.
 \begin{table}[H]
 \centering
 \caption{Phân công nhiệm vụ trong giai đoạn đồ án chuyên ngành}
@@ -84,9 +85,9 @@ Nguyễn Lê Thảo Ly & 2312010 & Khảo sát bối cảnh lâm sàng, cơ sở
 \addlinespace
 Đoàn Công Vinh & 2313906 & Khảo sát tài liệu, nghiên cứu liên quan và các bộ dữ liệu (Mục~3.3--3.4, Chương~4--5, danh mục tài liệu tham khảo); hỗ trợ chẩn đoán mô hình M1 và triển khai thí nghiệm M1b. \\
 \addlinespace
-Nguyễn Nhật Thiên Hữu & 2311382 & Lập danh mục ca ReX và chuẩn bị dữ liệu CT-RATE; đặc tả phương án thích nghi miền dự kiến (AdaBN); tổng hợp kết quả đánh giá và phụ trách viết phần thống kê, thực nghiệm, tổng kết (Mục~3.5, Mục~7.6--7.8, Chương~8, Phụ lục); đọc độc lập mẫu báo cáo nhánh N. \\
+Nguyễn Nhật Thiên Hữu & 2311382 & Lập danh mục các ca ReX và chuẩn bị dữ liệu CT-RATE tương ứng; tổng hợp kết quả đánh giá và phụ trách viết phần thống kê, thực nghiệm, tổng kết (Mục~3.5, Mục~7.6--7.8, Chương~8, Phụ lục). \\
 \addlinespace
-Lê Tiến Đạt & 2310653 & Thiết kế và cài đặt quy trình CT $\to$ DRR, xây dựng giao thức đánh giá và chạy các thí nghiệm chính (bao gồm K1--K3); phụ trách viết phần phương pháp và kiểm chứng quy trình (Chương~6, Mục~7.1--7.5); đọc độc lập mẫu báo cáo nhánh N. \\
+Lê Tiến Đạt & 2310653 & Thiết kế và cài đặt quy trình CT $\to$ DRR, xây dựng giao thức đánh giá và chạy các thí nghiệm chính (bao gồm K1--K3); phụ trách viết phần phương pháp và kiểm chứng quy trình (Chương~6, Mục~7.1--7.5). \\
 \bottomrule
 \end{tabularx}
 \end{table}

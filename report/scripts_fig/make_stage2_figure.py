@@ -100,11 +100,11 @@ def make_stage2_figure():
     ax1.set_xticks(xticks)
     ax1.set_xticklabels([f"{v:+.2f}".replace(".", ",") if v > 0 else "0,00" for v in xticks], fontsize=8.3)
     ax1.set_xlabel("Hiệu Δ AUROC và khoảng tin cậy", fontsize=8.8, labelpad=5)
-    ax1.set_title("(a) Hiệu chênh lệch chính Chặng 2", fontsize=10.0, fontweight="bold", pad=8)
+    ax1.set_title("(a) Hiệu các chênh lệch chính", fontsize=10.0, fontweight="bold", pad=8)
     ax1.grid(axis="y", visible=False)
 
     # ---------------- Panel (b): T6 age gradient on NIH PA ----------------
-    strata = ["<18\n(48 bn)", "18–29\n(50 bn)", "30–44\n(48 bn)", "45–59\n(46 bn)", "≥60\n(46 bn)"]
+    strata = ["<18\n(48 bệnh nhân)", "18–29\n(50 bệnh nhân)", "30–44\n(48 bệnh nhân)", "45–59\n(46 bệnh nhân)", "≥60\n(46 bệnh nhân)"]
     x = np.arange(len(strata))
     auroc_t6 = [0.746, 0.822, 0.868, 0.779, 0.799]
 

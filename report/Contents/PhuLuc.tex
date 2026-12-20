@@ -33,6 +33,7 @@ Bảng~\ref{tab:sign-config} trình bày các trường của tệp \texttt{conf
 \FloatBarrier
 \subsection{Tóm tắt nhật ký quyết định của giai đoạn 1}
 \label{sec:pl-decisions}
+Bảng~\ref{tab:decisions} tóm tắt các quyết định chính và kết luận thực nghiệm của giai đoạn 1.
 \begin{table}[H]
 \centering
 \caption{Các quyết định chính của giai đoạn 1 (đánh số theo nhật ký kho mã)}
@@ -96,7 +97,7 @@ Xáo nhãn, tất cả (hậu nghiệm) & 0,517 [0,502; 0,533] & -- & -- & 0,518
 \bottomrule
 \end{tabularx}
 \smallskip
-\parbox{\textwidth}{\footnotesize Phân tích hậu nghiệm tại $N = \text{tất cả}$: hiệu \texttt{M1} trừ đối chứng xáo nhãn trên VinDr-PCXR đạt $+0{,}098$ [$+0{,}069$; $+0{,}127$] (11/12 cặp lượt chạy dương). Trên đích xác nhận NIH nhi (đông đặc: 278 ảnh / 115 bệnh nhân dương, gồm 48 bệnh nhân dương PA và 85 bệnh nhân dương AP), bảng ghi AUROC gộp có trọng số tư thế, kèm tầng PA và tầng AP trong ngoặc. Một bệnh nhân có thể có ảnh ở cả hai tầng.}
+\parbox{\textwidth}{\footnotesize Phân tích hậu nghiệm tại $N = \text{tất cả}$: hiệu \texttt{M1} trừ đối chứng xáo nhãn trên VinDr-PCXR đạt $+0{,}098$ [$+0{,}069$; $+0{,}127$] (11/12 cặp lượt chạy dương). Trên đích xác nhận NIH nhi (đông đặc: 278 ảnh / 115 bệnh nhân dương, gồm 48 bệnh nhân dương PA và 85 bệnh nhân dương AP), bảng ghi AUROC gộp có trọng số cân bằng tư thế, kèm tầng PA và tầng AP trong ngoặc. Một bệnh nhân có thể có ảnh ở cả hai tầng.}
 \end{table}
 
 \begin{table}[htbp]
@@ -109,7 +110,7 @@ Xáo nhãn, tất cả (hậu nghiệm) & 0,517 [0,502; 0,533] & -- & -- & 0,518
 \textbf{Cách tính} & \textbf{AUROC M1 [KTC 95\%]} & \makecell{\textbf{SD giữa}\\\textbf{các lượt}} & \makecell{\textbf{Bệnh nhân}\\\textbf{dương}} \\
 \midrule
 Gộp chưa trọng số & 0,701 [0,674; 0,728] & 0,077 & 139 \\
-Gộp có trọng số tư thế (chính) & \textbf{0,684 [0,652; 0,715]} & 0,067 & 139 \\
+Gộp có trọng số cân bằng tư thế (chính) & \textbf{0,684 [0,652; 0,715]} & 0,067 & 139 \\
 Chỉ PA & 0,736 [0,692; 0,778] & 0,078 & 85 \\
 Chỉ AP & 0,661 [0,621; 0,699] & 0,065 & 87 \\
 \bottomrule
@@ -122,7 +123,7 @@ Chỉ AP & 0,661 [0,621; 0,699] & 0,065 & 87 \\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{\figdir/p1_t3_effusion.pdf}
-\caption[Kết quả T3 phát hiện tràn dịch màng phổi]{Kết quả T3 trên NIH nhi (KTC 95\% theo bệnh nhân), đối chiếu hai mốc B0 cạnh chỉ số chính có trọng số tư thế}
+\caption[Kết quả T3 phát hiện tràn dịch màng phổi]{Kết quả T3 trên NIH nhi (KTC 95\% theo bệnh nhân), đối chiếu hai mốc B0 cạnh chỉ số chính có trọng số cân bằng tư thế}
 \label{fig:p1-t3}
 \end{figure}
 
@@ -148,11 +149,21 @@ J và M1 phân loại & AUROC 0,605 và 0,615. $\Delta=-0{,}011$ [$-0{,}030$; $+
 \parbox{\textwidth}{\footnotesize Đường cơ sở định vị không huấn luyện trên 211 ảnh: \texttt{B-rand} 0,021 (tỉ lệ diện tích hộp trung vị 1,6\%), \texttt{B-center} 0,000. Chỉ số mô tả bổ sung: \textit{enrichment} trung vị (tỉ lệ ảnh $>1$) của \texttt{S} 2,91 (83\%), \texttt{J} 4,11 (83\%), \texttt{Null-S} 3,48 (82\%), \texttt{S-dense} 3,53 (91\%), \texttt{C-CAM} 1,06 và \texttt{B-center} 1,84; IoU trung bình của \texttt{S} 0,049, \texttt{J} 0,067, \texttt{Null-S} 0,050, \texttt{S-dense} 0,034. Do Q1 không đạt, mọi số liệu của nhánh đa nhiệm \texttt{J} chỉ báo cáo mô tả, không dùng kết luận Q2; \texttt{C-CAM} là bản đồ CAM (công thức~\eqref{eq:cam}, tương đương Grad-CAM trên ResNet-18 có GAP).}
 \end{table}
 
-Ba giai đoạn kiểm tra mặt nạ trong T5 gồm: (1) khảo sát trước khi chạy trên 80 CT dương (158 tư thế) cho trung vị 76\% điểm ảnh mặt nạ có $\pi^2 < 0{,}05$, HU dọc tia trung vị $-350$ và thay tổn thương bằng khí $-800$ HU chỉ đổi mức xám trung vị 5/255 (trên 5 ca đối chiếu CT gốc và DRR, sai lệch là 4--62 HU, cho thấy nội dung mặt nạ là một nguyên nhân khả dĩ của tín hiệu yếu nhưng cỡ mẫu 5 ca chưa loại trừ hoàn toàn ảnh hưởng của quá trình sinh DRR); (2) kiểm tra hậu nghiệm trên 40 CT dương (79 tư thế giữ) cho trung vị 66\% điểm ảnh mặt nạ có $\pi^2 < 0{,}05$ và 99,7\% dưới 0,10, độ nhìn thấy trung vị 0,16 độ lệch chuẩn nền; (3) phép thử hậu nghiệm nâng ngưỡng nhãn $T_2 = 0{,}05$ giữ 62/80 tư thế nhưng độ nhìn thấy trung vị hầu như không đổi (0,163 so với 0,161) nên không huấn luyện mô hình mới.
+\noindent Ba giai đoạn kiểm tra mặt nạ trong T5:
+\begin{itemize}[topsep=3pt,itemsep=2pt]
+    \item \textbf{Trước khi chạy (80 CT dương, 158 tư thế):} trung vị 76\% điểm ảnh mặt nạ có $\pi^2 < 0{,}05$, HU dọc tia trung vị $-350$ và thay tổn thương bằng khí ($-800$ HU) chỉ đổi mức xám trung vị 5/255.
+    \item \textbf{Hậu nghiệm (40 CT dương, 79 tư thế giữ):} trung vị 66\% điểm ảnh có $\pi^2 < 0{,}05$ (99,7\% dưới 0,10); độ nhìn thấy trung vị 0,16 độ lệch chuẩn nền.
+    \item \textbf{Thử nâng ngưỡng nhãn $T_2 = 0{,}05$:} giữ 62/80 tư thế nhưng độ nhìn thấy trung vị hầu như không đổi (0,163 so với 0,161), nên không huấn luyện mô hình mới.
+\end{itemize}
 
 \FloatBarrier
-\subsubsection*{A.3.2 Chi tiết Chặng 2: M1b, X1, chẩn đoán 20 lượt và phân tầng tuổi T6}
-Trong chẩn đoán hậu nghiệm 20 lượt M1/M1b trên VinDr-PCXR: ghép logit M1 với metadata tăng AUROC từ 0,643 lên 0,688 ($\Delta = +0{,}045$ [$+0{,}023$; $+0{,}070$], 20/20 lượt dương; ghép với B0 đầy đủ tăng từ 0,647 lên 0,683); khi ghép B0 đầy đủ với điểm ensemble của \texttt{m1\_vis} đạt 0,739 ($\Delta$ so với B0 $+0{,}092$ [$+0{,}060$; $+0{,}125$], đối chứng xáo nhãn 0,650), còn ensemble \texttt{m1\_vis} đứng riêng chưa vượt B0 có kiểm định (KTC Bonferroni $[-0{,}006; +0{,}109]$). Ở T6, AUROC M1 ensemble qua năm tầng tuổi ($<18$; 18--29; 30--44; 45--59; $\geq 60$) lần lượt là 0,746; 0,822; 0,868; 0,779; 0,799 ($\rho = 0{,}200$). Bảng~\ref{tab:m1b} tổng hợp kết quả mở rộng M1b phía nguồn DRR, còn Bảng~\ref{tab:x1} tóm tắt X1a và X1b trên 12 lượt M1 gốc.
+\subsubsection*{A.3.2 Chi tiết Chặng 2: M1b, X1, chẩn đoán 20 lượt và phân nhóm tuổi T6}
+\begin{itemize}[topsep=3pt,itemsep=2pt]
+    \item \textbf{Chẩn đoán hậu nghiệm 20 lượt M1 trên VinDr-PCXR:} ghép logit M1 với metadata tăng AUROC từ 0,643 lên 0,688 ($\Delta = +0{,}045$ [$+0{,}023$; $+0{,}070$], 20/20 lượt dương); ghép với B0 đầy đủ tăng từ 0,647 lên 0,683.
+    \item \textbf{Ensemble \texttt{m1\_vis} (20 lượt):} ghép B0 đầy đủ với điểm ensemble đạt 0,739 ($\Delta$ so với B0 $+0{,}092$ [$+0{,}060$; $+0{,}125$]; đối chứng xáo nhãn 0,650), còn ensemble đứng riêng chưa vượt B0 có kiểm định (KTC Bonferroni $[-0{,}006; +0{,}109]$).
+    \item \textbf{Phân nhóm tuổi T6 (NIH PA):} AUROC của M1 ensemble qua năm nhóm tuổi ($<18$; 18--29; 30--44; 45--59; $\geq 60$) lần lượt là 0,746; 0,822; 0,868; 0,779; 0,799 ($\rho = 0{,}200$).
+\end{itemize}
+Bảng~\ref{tab:m1b} tổng hợp kết quả mở rộng M1b phía nguồn DRR, Bảng~\ref{tab:t6-criteria} kiểm tra sáu tiêu chí của T6, còn Bảng~\ref{tab:x1} tóm tắt X1a và X1b trên 12 lượt M1 gốc.
 
 \begin{table}[htbp]
 \centering
@@ -161,10 +172,10 @@ Trong chẩn đoán hậu nghiệm 20 lượt M1/M1b trên VinDr-PCXR: ghép log
 \small
 \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X c>{\centering\arraybackslash}X l@{}}
 \toprule
-\textbf{Biến thể} & \textbf{AUROC (nền M1)} & \textbf{Số lượt} & \textbf{$\Delta$ AUROC [KTC 97,5\%]} & \textbf{Kết luận} \\
+\textbf{Biến thể} & \textbf{AUROC (nền M1)} & \textbf{Số lượt} & \textbf{$\Delta$ AUROC}\newline\textbf{[KTC 97,5\%]} & \textbf{Kết luận} \\
 \midrule
-\texttt{m1\_vis} & 0,637 (so với 0,602) & 20 & $+0{,}035$ [$+0{,}017$; $+0{,}053$] & Không kết luận (2/4 fold) \\
-\texttt{m1\_vis\_onepose} & 0,621 (so với 0,615) & 12 & $+0{,}006$ (chưa hoàn tất KTC) & Chưa đạt mức $+0{,}03$ \\
+\texttt{m1\_vis} & 0,637 (so với 0,602) & 20 & $+0{,}035$\newline\mbox{[$+0{,}017$; $+0{,}053$]} & Không kết luận (2/4 fold) \\
+\texttt{m1\_vis\_onepose} & 0,621 (so với 0,615) & 12 & $+0{,}006$\newline\mbox{[$-0{,}017$; $+0{,}028$]} & Không cải thiện (1/4 fold) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -179,11 +190,11 @@ Trong chẩn đoán hậu nghiệm 20 lượt M1/M1b trên VinDr-PCXR: ghép log
 \toprule
 \textbf{Tiêu chí đặt trước (chỉ số chính: ensemble 12 lượt)} & \textbf{Giá trị đo được} & \textbf{Trạng thái} \\
 \midrule
-(a) $\geq 30$ bệnh nhân dương PA mỗi nhóm & Người lớn 190 bn; nhi 48 bn & Đạt \\
+(a) $\geq 30$ bệnh nhân dương PA mỗi nhóm & Người lớn 190 bệnh nhân; nhi 48 bệnh nhân & Đạt \\
 (b) $\Delta = \text{Người lớn} - \text{Nhi} \geq +0{,}05$ & $\Delta = +0{,}070$ ($0{,}815 - 0{,}746$) & Đạt \\
 (c) Cận dưới KTC 95\% của $\Delta > 0$ & Cận dưới $-0{,}013$ (KTC [$-0{,}013$; $+0{,}157$]) & Chưa đạt \\
 (d) Đối chứng xáo nhãn người lớn PA $\leq 0{,}60$ & 0,571 & Đạt \\
-(e) Spearman $\rho \geq +0{,}60$ qua 5 tầng tuổi & $\rho = 0{,}200$ (0,746; 0,822; 0,868; 0,779; 0,799) & Chưa đạt \\
+(e) Spearman $\rho \geq +0{,}60$ qua 5 nhóm tuổi & $\rho = 0{,}200$ (0,746; 0,822; 0,868; 0,779; 0,799) & Chưa đạt \\
 (f) $\Delta_{\text{M1}} - \Delta_{\text{probe}} > 0$ (ước lượng điểm) & $+0{,}057$ ($+0{,}070$ so với $+0{,}013$) & Đạt \\
 \bottomrule
 \end{tabularx}
@@ -191,7 +202,7 @@ Trong chẩn đoán hậu nghiệm 20 lượt M1/M1b trên VinDr-PCXR: ghép log
 
 \begin{table}[htbp]
 \centering
-\caption{X1a và X1b. Đối chứng trên NIH nhi (AUROC trọng số tư thế [KTC 95\%], 12 lượt M1)}
+\caption{X1a và X1b. Đối chứng trên NIH nhi (AUROC trọng số cân bằng tư thế [KTC 95\%], 12 lượt M1)}
 \label{tab:x1}
 \small
 \begin{tabularx}{\textwidth}{@{}Xlcc@{}}
@@ -200,11 +211,11 @@ Trong chẩn đoán hậu nghiệm 20 lượt M1/M1b trên VinDr-PCXR: ghép log
 \midrule
 \multicolumn{4}{@{}l}{\textit{X1a: Đối chứng metadata và probe ImageNet (dương so với bình thường)}} \\
 M1 (TB logit 12 lượt) & 0,742 [0,701; 0,779] & 0,668 [0,618; 0,712] & TB từng lượt: 0,684 / 0,639 \\
-\texttt{META} (tuổi, giới, tư thế) & 0,514 [0,480; 0,547] & 0,468 [0,428; 0,509] & $\approx 0{,}5$ khi trọng số tư thế \\
+\texttt{META} (tuổi, giới, tư thế) & 0,514 [0,480; 0,547] & 0,468 [0,428; 0,509] & $\approx 0{,}5$ khi trọng số cân bằng tư thế \\
 \texttt{STACK} (\texttt{META} + M1) & 0,719 [0,680; 0,761] & 0,609 [0,564; 0,650] & $\Delta_{\text{META}}$: $+0{,}204$ / $+0{,}141$ \\
 \texttt{PROBE} (ImageNet + nhãn NIH) & 0,711 [0,675; 0,745] & 0,636 [0,600; 0,672] & $\Delta_{\text{M1}-\text{PROBE}}$: $+0{,}031$ / $+0{,}032$ \\
 \addlinespace
-\multicolumn{4}{@{}l}{\textit{X1b: Đặc hiệu giữa \texttt{A-only} (135 bn, lớp dương) và \texttt{B-only} (108 bn)}} \\
+\multicolumn{4}{@{}l}{\textit{X1b: Đặc hiệu giữa \texttt{A-only} (135 bệnh nhân, lớp dương) và \texttt{B-only} (108 bệnh nhân)}} \\
 \texttt{A-only} so với \texttt{B-only} & 0,637 [0,574; 0,700] & 0,638 [0,571; 0,702] & Cùng thứ tự xếp hạng \\
 \texttt{A-only} so với bình thường & 0,745 [0,707; 0,779] & 0,784 [0,748; 0,818] & Cả hai nghiêng về tràn dịch \\
 \texttt{B-only} so với bình thường & 0,606 [0,553; 0,656] & 0,663 [0,616; 0,707] & \\
@@ -243,8 +254,16 @@ M1 (TB logit 12 lượt) & 0,742 [0,701; 0,779] & 0,668 [0,618; 0,712] & TB từ
 \end{tabular}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize Mốc chưa tinh chỉnh: \texttt{M1\_init} $0{,}629 \pm 0{,}081$, \texttt{NULL\_init} $0{,}515 \pm 0{,}076$ (\texttt{M1\_init} là trung bình AUROC của 15 ô khi mỗi ô dùng checkpoint fold nguồn $k \bmod 4$, seed $s$ chấm riêng trên 1/5 tập ảnh thuộc fold đích $k$, fold nguồn 0 được dùng cho cả $k=0$ và $k=4$, nên khác với \texttt{M1} ở T1 vốn trung bình 12 lượt chấm toàn bộ 6.261 ảnh với SD 0,059). Tại $K=20$: K3a2 (\texttt{P2} 0,743; \texttt{A2} 0,742; \texttt{E\_PA} 0,764; \texttt{E\_PP2} 0,760; \texttt{E\_AA2} 0,752); tầng \texttt{MONOCHROME1} (\texttt{P} 0,738; \texttt{T} 0,665; \texttt{N} 0,649; \texttt{B0} 0,584; \texttt{S} 0,634). Với M8: AP của \texttt{R} qua 4 mức $K$ là 0,253; 0,332; 0,369; 0,404 (\texttt{Rnull}: 0,046). Với M7 trên D59: AUROC 5 fold 0,767; 0,680; 0,747; 0,718; 0,735; AP (chỉ số) gộp 0,168 [0,122; 0,218].}
+\parbox{\textwidth}{\footnotesize Dấu ``--'': hai nhánh đối chứng \texttt{AN} và \texttt{Rnull} chỉ chạy tại mốc chính $K = 20$.}
 \end{table}
+
+\noindent Các thông tin chi tiết đi kèm Bảng~\ref{tab:k1}:
+\begin{itemize}[topsep=3pt,itemsep=2pt]
+    \item \textbf{Mốc chưa tinh chỉnh:} \texttt{M1\_init} đạt $0{,}629 \pm 0{,}081$ và \texttt{NULL\_init} đạt $0{,}515 \pm 0{,}076$. Khác với \texttt{M1} ở T1 (trung bình 12 lượt chấm toàn bộ 6.261 ảnh, SD 0,059), \texttt{M1\_init} là trung bình AUROC của 15 ô khi mỗi ô dùng checkpoint fold nguồn $k \bmod 4$, seed $s$ chấm riêng trên $1/5$ tập ảnh thuộc fold đích $k$ (fold nguồn 0 được dùng cho cả $k=0$ và $k=4$).
+    \item \textbf{Các nhánh thành phần của K3a2 ($K = 20$):} \texttt{P2} 0,743; \texttt{A2} 0,742; \texttt{E\_PA} 0,764; \texttt{E\_PP2} 0,760; \texttt{E\_AA2} 0,752.
+    \item \textbf{Độ nhạy trên tầng \texttt{MONOCHROME1} ($K = 20$):} \texttt{P} 0,738; \texttt{T} 0,665; \texttt{N} 0,649; \texttt{B0} 0,584; \texttt{S} 0,634.
+    \item \textbf{Chỉ số phụ của hai mô hình nền:} với M8, AP của \texttt{R} qua bốn mức $K$ lần lượt là 0,253; 0,332; 0,369; 0,404 (\texttt{Rnull}: 0,046). Với M7 trên D59, AUROC 5 fold là 0,767; 0,680; 0,747; 0,718; 0,735 và AP (chỉ số) gộp đạt 0,168 [0,122; 0,218].
+\end{itemize}
 
 % Tạm ẩn Phụ lục A.4 và A.5
 % \FloatBarrier
