@@ -38,7 +38,7 @@ $\indent$ Bảng~\ref{tab:sign-config} trình bày các trường của tệp \t
 \caption{Các quyết định chính của giai đoạn 1 (đánh số theo nhật ký kho mã)}
 \label{tab:decisions}
 \scriptsize
-\begin{tabularx}{\textwidth}{p{0.85cm} X p{3.0cm}}
+\begin{tabularx}{\textwidth}{p{0.85cm} X l}
 \toprule
 \textbf{Mã} & \textbf{Nội dung} & \textbf{Trạng thái} \\
 \midrule
@@ -50,17 +50,17 @@ D60 & Nguồn ca âm: CT của ReX (cả ba tập) phân mức theo báo cáo; C
 D61 & Nhánh ca âm ghép cặp Rm làm nguồn chính; định nghĩa \enquote{bình thường} của nhánh N; kiểm định bộ lọc báo cáo & Đã áp dụng \\
 D62 & NIH ChestX-ray14 dưới 18 tuổi làm đích phụ, báo cáo theo tầng tư thế & Đã áp dụng \\
 D63 & Dừng sớm (\texttt{patience} = 20, tối đa 60 epoch, cosine annealing 60 epoch); cho phép ngoại lệ theo đặc tả từng thí nghiệm & Đã áp dụng \\
-D64 & T5: thêm nhánh \texttt{S-dense} (ngưỡng $-300$ HU), chỉ số \texttt{enrichment} và kiểm tra mặt nạ ReX / hộp VinDr & Đã ghi nhận kết quả \\
+D64 & T5: thêm nhánh \texttt{S-dense} (ngưỡng $-300$ HU), chỉ số \texttt{enrichment} và kiểm tra mặt nạ ReX / hộp VinDr & Đã hoàn thành thí nghiệm \\
 D65 & Chuẩn hoá quy trình đóng gói và tổng hợp đầu ra giữa các gói chạy độc lập & Đã áp dụng \\
-D66 & T1 (\textbf{không kết luận} về đường cong $N$, M1 $0{,}615 < 0{,}688$) và T3 (\textbf{chưa chứng minh} theo luật gốc $0{,}684 < 0{,}697$; đối chiếu hậu nghiệm với B0 trọng số $0{,}547$) & Đã ghi nhận kết quả \\
-D67 & R1 (nguồn NIH người lớn thật): AUROC 0,684 trên VinDr-PCXR (cao hơn M1 $+0{,}069$, vẫn dưới B0 $0{,}688$); 0,796 trên tầng PA NIH nhi & Đã ghi nhận kết quả \\
-D68 & K1 (ít nhãn VinDr-PCXR): khởi tạo DRR (P-K) vượt cả năm đối chứng quy định tại $K=20$ (T-K: $+0{,}068$, 0,755 so với 0,687; cùng L-K, N-K, B0-K và S-K); bỏ ngưỡng 0,688 do khác ngân sách nhãn & Đã ghi nhận kết quả \\
-D69 & K2 tại $K=20$: khởi tạo DRR (P-K) đạt tiêu chí không kém hơn một chiều theo biên $0{,}03$ so với khởi tạo từ NIH người lớn thật (A-K), $\Delta = -0{,}012$ $[-0{,}030; +0{,}007]$ & Đã ghi nhận kết quả \\
-D70 & X1 (12 lượt M1 gốc): X1a bổ sung metadata nhưng không vượt rõ \texttt{PROBE} ImageNet; X1b đạt tiêu chí \textbf{đặc hiệu một chiều} (mô tả cùng thứ tự nghiêng về tràn dịch); X1c đạt $9/12$ lượt vượt che hộp hoán đổi từ ảnh khác trên vùng \texttt{airspace} & Đã ghi nhận kết quả \\
-D72 & K3b ($K=20$, VinDr-PCXR): khởi tạo từ \texttt{Null-R1} (\texttt{AN-20} $0{,}657$) kém \texttt{A-20} ($\Delta = +0{,}086$ [$+0{,}067$; $+0{,}108$], 15/15 ô) và không hơn ImageNet ($\Delta = -0{,}031$); nhãn thật của R1 là phần đóng góp & Đã ghi nhận kết quả \\
-D73 & K3c (nguồn trộn 1:1 NIH thật + DRR zero-shot): \texttt{MX} đạt 0,695 (cao hơn 0,688 ở điểm ước lượng nhưng KTC 95\% [0,663; 0,723] còn chứa 0,688); $\texttt{MX}-\text{R1}=+0{,}011$ [$-0{,}003$; $+0{,}025$] (1/4 fold $\geq +0{,}03$), chưa đủ bằng chứng trộn giúp hơn R1 & Đã ghi nhận kết quả \\
-D74 & K3a / K3a2 ($K=20$): K3a gốc lệch ngân sách nhãn ($\text{E\_PA}-\text{E\_PP}=-0{,}022$); bản thay thế công bằng K3a2 đạt $\text{E\_PA}-\text{E\_PP2}=+0{,}004$ [$-0{,}007$; $+0{,}014$] và $\text{E\_PA}-\text{E\_AA2}=+0{,}012$, \textbf{không kết luận} & Đã ghi nhận kết quả \\
-D75 & M7 (mốc tham chiếu độc lập trên D59) đạt AUROC 0,729 [0,691; 0,766], AP 0,168; M8 (60 \texttt{R-K} + 15 \texttt{R-null}) đạt \texttt{R-20} 0,835, vượt \texttt{Rnull-20} $+0{,}364$ [$+0{,}327$; $+0{,}399$] & Đã ghi nhận mốc tham chiếu \\
+D66 & T1 (\textbf{không kết luận} về đường cong $N$, M1 $0{,}615 < 0{,}688$) và T3 (\textbf{chưa chứng minh} theo luật gốc $0{,}684 < 0{,}697$; đối chiếu hậu nghiệm với B0 trọng số $0{,}547$) & Đã hoàn thành thí nghiệm \\
+D67 & R1 (nguồn NIH người lớn thật): AUROC 0,684 trên VinDr-PCXR (cao hơn M1 $+0{,}069$, vẫn dưới B0 $0{,}688$); 0,796 trên tầng PA NIH nhi & Đã hoàn thành thí nghiệm \\
+D68 & K1 (ít nhãn VinDr-PCXR): khởi tạo DRR (P-K) vượt cả năm đối chứng quy định tại $K=20$ (T-K: $+0{,}068$, 0,755 so với 0,687; cùng L-K, N-K, B0-K và S-K); bỏ ngưỡng 0,688 do khác ngân sách nhãn & Đã hoàn thành thí nghiệm \\
+D69 & K2 tại $K=20$: khởi tạo DRR (P-K) đạt tiêu chí không kém hơn một chiều theo biên $0{,}03$ so với khởi tạo từ NIH người lớn thật (A-K), $\Delta = -0{,}012$ $[-0{,}030; +0{,}007]$ & Đã hoàn thành thí nghiệm \\
+D70 & X1 (12 lượt M1 gốc): X1a bổ sung metadata nhưng không vượt rõ \texttt{PROBE} ImageNet; X1b đạt tiêu chí \textbf{đặc hiệu một chiều} (mô tả cùng thứ tự nghiêng về tràn dịch); X1c đạt $9/12$ lượt vượt che hộp hoán đổi từ ảnh khác trên vùng \texttt{airspace} & Đã hoàn thành thí nghiệm \\
+D72 & K3b ($K=20$, VinDr-PCXR): khởi tạo từ \texttt{Null-R1} (\texttt{AN-20} $0{,}657$) kém \texttt{A-20} ($\Delta = +0{,}086$ [$+0{,}067$; $+0{,}108$], 15/15 ô) và không hơn ImageNet ($\Delta = -0{,}031$); nhãn thật của R1 là phần đóng góp & Đã hoàn thành thí nghiệm \\
+D73 & K3c (nguồn trộn 1:1 NIH thật + DRR zero-shot): \texttt{MX} đạt 0,695 (cao hơn 0,688 ở điểm ước lượng nhưng KTC 95\% [0,663; 0,723] còn chứa 0,688); $\texttt{MX}-\text{R1}=+0{,}011$ [$-0{,}003$; $+0{,}025$] (1/4 fold $\geq +0{,}03$), chưa đủ bằng chứng trộn giúp hơn R1 & Đã hoàn thành thí nghiệm \\
+D74 & K3a / K3a2 ($K=20$): K3a gốc lệch ngân sách nhãn ($\text{E\_PA}-\text{E\_PP}=-0{,}022$); bản thay thế công bằng K3a2 đạt $\text{E\_PA}-\text{E\_PP2}=+0{,}004$ [$-0{,}007$; $+0{,}014$] và $\text{E\_PA}-\text{E\_AA2}=+0{,}012$, \textbf{không kết luận} & Đã hoàn thành thí nghiệm \\
+D75 & M7 (mốc tham chiếu độc lập trên D59) đạt AUROC 0,729 [0,691; 0,766], AP 0,168; M8 (60 \texttt{R-K} + 15 \texttt{R-null}) đạt \texttt{R-20} 0,835, vượt \texttt{Rnull-20} $+0{,}364$ [$+0{,}327$; $+0{,}399$] & Đã đánh giá mốc tham chiếu \\
 \bottomrule
 \end{tabularx}
 \end{table}
