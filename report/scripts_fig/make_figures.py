@@ -125,9 +125,9 @@ def balance():
     ax.text(0.702, len(arms) - 0.55, "cảnh báo 0,70", fontsize=7, color=TXT2)
     ax.set_yticks(y); ax.set_yticklabels(arms)
     ax.set_xlim(0.35, 0.95); ax.set_ylim(-0.6, len(arms) - 0.25)
-    ax.set_xlabel("AUROC đường tắt (hồi quy logistic chỉ trên metadata: tuổi, giới, đường kính tái tạo,\nkhoảng cách điểm ảnh, khoảng cách giữa các lát, số lát, hãng máy)")
+    ax.set_xlabel("AUROC đường tắt (hồi quy logistic chỉ trên metadata: tuổi, giới,\nđường kính tái tạo, khoảng cách điểm ảnh,\nkhoảng cách giữa các lát, số lát, hãng máy)")
     ax.grid(axis="y", visible=False)
-    ax.legend(loc="upper center", ncol=2, bbox_to_anchor=(0.5, -0.30))
+    ax.legend(loc="upper center", ncol=2, bbox_to_anchor=(0.5, -0.50))
     save(fig, "cohort_balance")
 
 

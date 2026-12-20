@@ -25,11 +25,11 @@ Hình~\ref{fig:pipeline} mô tả toàn bộ quy trình. Phần nét liền là 
   % Làn B
   \node[data]  (b1) at (0,-5.3)    {\textbf{VinDr-PCXR},\\\textbf{NIH} $<$ 18 tuổi\\[2pt]X-quang thật};
   \node[stepB] (b2) at (3.2,-5.3)  {\textbf{(4) Tiền xử lý}\\[2pt]đảo ảnh, cắt phân vị, $256^2$};
-  \node[stepB] (b3) at (6.4,-5.3)  {\textbf{Chia fold}\\[2pt]theo bệnh nhân (cross-fit)};
+  \node[stepB] (b3) at (6.4,-5.3)  {\textbf{Chia fold}\\[2pt]VinDr theo ảnh, NIH theo bệnh nhân};
   \node[stepB] (b4) at (9.6,-5.3)  {\textbf{Mức tham chiếu B0}\\[2pt]và đối chứng xáo nhãn\\{\scriptsize mục~\ref{sec:pp-protocol}}};
   \node[evalb] (b5) at (12.8,-5.3) {\textbf{(6) Đánh giá}\\[2pt]AUROC trên đích, tầng PA/AP};
   % Giai đoạn 2
-  \node[later] (g2) at (11.2,3.5) {\textbf{Giai đoạn đồ án tốt nghiệp}\\thích nghi miền, giảm xương, nguồn trộn thật + DRR};
+  \node[later] (g2) at (11.2,3.5) {\textbf{Giai đoạn đồ án tốt nghiệp}\\thích nghi miền, giảm xương};
   \begin{scope}[on background layer]
     \node[lane, fill=blue!4, draw=blue!30, fit=(a1)(a5)] (la) {};
     \node[lane, fill=green!4, draw=green!30, fit=(b1)(b5)] (lb) {};
@@ -127,7 +127,7 @@ Bảng~\ref{tab:drr-params} liệt kê các tham số. Tư thế của khối �
 \caption{Tham số sinh DRR (\texttt{configs/drr.yaml}, \texttt{configs/signs/*.yaml})}
 \label{tab:drr-params}
 \small
-\begin{tabularx}{\textwidth}{p{4.6cm} p{3.6cm} X}
+\begin{tabularx}{\textwidth}{p{4.2cm} p{4.4cm} X}
 \toprule
 \textbf{Tham số} & \textbf{Giá trị} & \textbf{Ghi chú} \\
 \midrule
@@ -219,7 +219,7 @@ Giao thức tinh chỉnh với $K$ nhãn đích (mục~\ref{sec:pp-k}) là học
 \label{sec:pp-m1-ext}
 Ngoài đánh giá chính (T1 với đông đặc, T3 với tràn dịch), nhóm thực hiện bốn thí nghiệm để tìm hiểu kết quả của M1. Mỗi cấu hình M1 được huấn luyện 12 lượt, gồm 4 fold nguồn $\times$ 3 seed. Riêng phép so sánh M1 với \texttt{m1\_vis} được bổ sung hai seed, thành 20 lượt mỗi bên.
 
-\textbf{M1b: thay đổi phía nguồn.} Ở nhiều CT dương, tổn thương gần như không thấy được trên DRR (mục~\ref{sec:dulieu-gap}). Biến thể \texttt{m1\_vis} vì vậy chỉ giữ ảnh dương có ít nhất 500 điểm ảnh mà tổn thương chiếm trên 3\% độ dài tia ($\pi^2 > 0{,}03$). Còn 237 trong 522 CT dương thoả điều kiện này. Biến thể \texttt{m1\_vis\_onepose} dùng cùng bộ lọc, nhưng mỗi epoch chỉ lấy một tư thế ngẫu nhiên cho mỗi CT và dùng các phép tăng cường mạnh hơn: co giãn riêng chiều rộng ($\pm$15\%) và chiều cao ($\pm$10\%), biến đổi gamma từ 0,7 đến 1,5, làm mờ hoặc làm nét ngẫu nhiên, tương phản $\pm$35\%, độ sáng $\pm$0,15 và nhiễu Gauss tới 0,03.
+\textbf{M1b: thay đổi phía nguồn.} Ở nhiều CT dương, tổn thương gần như không thấy được trên DRR (mục~\ref{sec:dulieu-gap}). Biến thể \texttt{m1\_vis} vì vậy chỉ giữ ảnh dương có ít nhất 500 điểm ảnh mà tổn thương chiếm trên 3\% độ dài tia ($\pi^2 > 0{,}03$). Còn 237 trong 522 CT dương thoả điều kiện này. Biến thể \texttt{m1\_vis\_onepose} dùng cùng bộ lọc, nhưng mỗi epoch chỉ lấy một tư thế ngẫu nhiên cho mỗi CT và dùng các phép tăng cường mạnh hơn: co giãn riêng chiều rộng ($\pm$15\%) và chiều cao ($\pm$10\%), biến đổi gamma từ 0,7 đến 1,5, làm mờ hoặc làm nét ngẫu nhiên, tương phản $\pm$35\%, độ sáng $\pm$0,15 và nhiễu Gauss tới 0,03. Vì một epoch của \texttt{m1\_vis\_onepose} chỉ gồm một tư thế cho mỗi CT (khoảng 1/27 số ảnh của một epoch M1), biến thể này huấn luyện tối đa 400 epoch với dừng sớm sau 60 epoch. Mỗi biến thể chạy 4 fold $\times$ 3 seed = 12 lượt; do có hai biến thể cùng so với M1, khoảng tin cậy ghép cặp của $\Delta$ dùng mức 97,5\% (hiệu chỉnh Bonferroni).
 
 \textbf{T5: định vị tổn thương.} Nhóm huấn luyện một mạng U-Net có bộ mã hoá ResNet-18 trên DRR, với nhãn là mặt nạ tổn thương chiếu. Nhánh \texttt{S} chỉ học phân vùng. Nhánh \texttt{J} học đồng thời phân vùng và phân loại. Nhánh \texttt{S-dense} chỉ giữ phần mặt nạ có HU trung bình dọc tia từ $-300$ trở lên. Nhánh đối chứng \texttt{Null-S} học với mặt nạ bị hoán đổi ngẫu nhiên giữa các ảnh dương. Các nhánh được so với bản đồ Grad-CAM của M1 (\texttt{C-CAM}) trên 211 ảnh VinDr-PCXR có hộp đông đặc. Chỉ số chính là tỉ lệ ảnh mà điểm có giá trị cao nhất của bản đồ dự đoán nằm trong hộp của bác sĩ (\textit{pointing game}).
 
@@ -247,7 +247,7 @@ Khi có $K$ ảnh dương đích, kèm $3K$ ảnh âm lấy từ các fold đíc
 Để biết các mô hình nền chuyên y khoa đạt tới đâu trên cùng đích, nhóm thêm hai mốc đóng băng trên tập gộp VinDr-PCXR (6.261 ảnh: 211 dương, 6.050 âm), với phiên bản của mô hình được khoá trong tệp cấu hình.
 \begin{itemize}
     \item \textbf{M7 -- BiomedCLIP zero-shot} \cite{zhang2023biomedclip}: không huấn luyện gì. Điểm của ảnh là độ tương đồng cosin với câu \textit{``this is a photo of a chest X-ray with lung consolidation''} trừ độ tương đồng với câu \textit{``this is a photo of a normal chest X-ray''}. Câu mô tả được cố định trước khi xem kết quả. Vì không học nhãn, M7 không có đối chứng xáo nhãn.
-    \item \textbf{M8 -- Rad-DINO} \cite{perezgarcia2025raddino} \textbf{đóng băng + $K$ nhãn}: ảnh $518^2$, đặc trưng 1.536 chiều (ghép đặc trưng của cả ảnh (token CLS) với trung bình đặc trưng của các ô ảnh nhỏ (patch token)), hồi quy logistic L2 ($C = 1$) với cùng các bộ $K$ nhãn và cùng 15 lần ghép fold--seed như K1. Nhánh này có đối chứng xáo nhãn riêng ở $K = 20$.
+    \item \textbf{M8 -- Rad-DINO} \cite{perezgarcia2025raddino} \textbf{đóng băng + $K$ nhãn}: ảnh $518^2$, đặc trưng 1.536 chiều (ghép đặc trưng của cả ảnh (token CLS) với trung bình đặc trưng của các ô ảnh nhỏ (patch token)), hồi quy logistic L2 ($C = 1$) với cùng các bộ $K$ nhãn và cùng 15 lần ghép fold--seed như K1. Ở $K$ = tất cả, số ảnh dương là 151--153 tuỳ fold. Nhánh này có đối chứng xáo nhãn riêng ở $K = 20$.
 \end{itemize}
 
 Hai mốc này chỉ có vai trò tham chiếu. M7 (không nhãn đích) và M8 (có $K$ nhãn đích) khác ngân sách nhãn nên không được trừ trực tiếp cho nhau.
@@ -276,6 +276,7 @@ Các quy tắc dưới đây được cố định trước khi chạy từng th
     \item \textbf{``Mô hình học được tổn thương''} khi AUROC của M1 vượt \emph{cận trên} khoảng tin cậy 95\% của B0 trên cùng đích \textbf{và} hiệu giữa mô hình học nhãn thật và mô hình học nhãn xáo (gọi tắt là thật $-$ null) trên cùng fold là dương.
     \item \textbf{``Phương pháp X có hiệu quả''} (so với M1) khi chênh lệch AUROC $\Delta \geq +0{,}03$ ở ít nhất 3/4 fold nguồn, khoảng tin cậy bootstrap ghép cặp của $\Delta$ không chứa 0, và hiệu thật $-$ null của X dương. Cần ít nhất 12 lần chạy null.
     \item \textbf{Quy tắc phụ cho giao thức $K$ nhãn} (mục~\ref{sec:pp-k}, đơn vị thống kê là 15 ô gồm 5 fold đích $\times$ 3 seed, KTC 95\% bootstrap ghép cặp theo ảnh): \textbf{K1} khẳng định giá trị khởi tạo DRR tại $K{=}20$ khi thoả đồng thời năm tiêu chí: vượt nhánh tinh chỉnh từ ImageNet (\texttt{T}) tối thiểu $+0{,}03$ ở mức gộp, đạt $+0{,}03$ ở ít nhất 3/5 fold và có cận dưới KTC 95\% $> 0$; có cận dưới KTC 95\% $> 0$ khi so lần lượt với DRR xáo nhãn (\texttt{N}), ImageNet đóng băng (\texttt{L}) và metadata cùng ngân sách (\texttt{B0}); và không kém mô hình ghép M1 với B0 (\texttt{S}) với cận dưới KTC 95\% $> -0{,}02$. \textbf{K2} kết luận khởi tạo từ DRR không kém khởi tạo từ ảnh thật khi cận trên KTC 95\% của $\texttt{A} - \texttt{P}$ nhỏ hơn $+0{,}03$. \textbf{K3a2} kết luận hai nguồn bổ sung cho nhau khi tổ hợp P+A hơn \emph{cả hai} tổ hợp P+P2 và A+A2 ít nhất $0{,}01$, với KTC nằm trên 0 và đạt ở ít nhất 3/5 fold. \textbf{K3b} kết luận nhãn thật có đóng góp khi $\texttt{A} - \texttt{AN} \geq +0{,}03$, KTC nằm trên 0 và đạt ở ít nhất 3/5 fold. Hiệu $\texttt{AN} - \texttt{T}$ cho biết ảnh thật bị xáo nhãn có giúp thêm hay không. \textbf{K3c} kết luận trộn nguồn có ích khi hiệu so với R1 $\geq +0{,}03$ ở ít nhất 3/4 fold nguồn và KTC nằm trên 0.
+    \item \textbf{Quy tắc cho nguồn trộn (K3c)} (đơn vị thống kê là 12 lượt, KTC 95\% bootstrap ghép cặp theo ảnh): ``trộn có ích hơn nguồn đơn'' khi cận dưới KTC của $\Delta$(\texttt{MX} $-$ R1) $> 0$ và $\Delta \geq +0{,}03$ ở ít nhất 3/4 fold nguồn; ``trộn không giúp'' khi cận trên KTC của $\Delta$(\texttt{MX} $-$ R1) $< +0{,}03$. Việc \texttt{MX} vượt B0 chỉ được ghi nhận như một kết quả bổ sung, vì thí nghiệm này được chọn sau khi đã thấy kết quả của M1 và R1.
     \item Kết quả không rõ ràng được ghi là ``không kết luận'' và chỉ được bổ sung seed (tối đa từ 3 lên 5), \emph{không} được đổi ngưỡng sau khi thấy số.
     \item Mỗi thí nghiệm có một tệp đặc tả viết trước khi chạy (câu hỏi, giả thuyết, dữ liệu, cấu hình, chỉ số, quy tắc đọc, điều kiện dừng). Phân tích nảy sinh sau đó phải ghi rõ là ``phân tích sau khi có kết quả''. Kết luận bị bác bỏ được ghi rút lại, kèm ngày, trong nhật ký quyết định. R1, X1 và K1--K3 được đề xuất sau khi đã có kết quả T1 và T3. Quy tắc đọc của từng thí nghiệm vẫn được cố định trước khi chạy thí nghiệm đó.
 \end{itemize}
