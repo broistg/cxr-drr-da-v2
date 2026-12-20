@@ -30,7 +30,7 @@ Khi chuyển giao trực tiếp, AUROC đạt 0,615 với đông đặc phổi t
 VinDr-PCXR và 0,684 với tràn dịch màng phổi trên NIH sau khi cân bằng
 tư thế chụp. Cả hai kết quả đều chưa vượt ngưỡng tham chiếu đặt trước
 tương ứng là 0,688 và 0,697. Các ngưỡng này được lấy từ cận trên của
-khoảng tin cậy 95\% cho AUROC của B0. B0 dùng siêu dữ liệu, riêng
+khoảng tin cậy 95\% cho AUROC của mô hình tham chiếu B0. Trong đó, B0 dùng siêu dữ liệu, riêng
 VinDr-PCXR có thêm thống kê ảnh. Riêng trên NIH, AUROC của mô hình
 được tính có trọng số cân bằng tư thế, còn ngưỡng B0 được tính không
 trọng số. Vì vậy, phép đối chiếu trên NIH chỉ cho biết mô hình chưa
@@ -88,7 +88,7 @@ Direct transfer yielded an AUROC of 0.615 for consolidation on
 VinDr-PCXR and a view-weighted AUROC of 0.684 for pleural effusion
 on NIH. Neither exceeded its prespecified reference threshold
 (0.688 and 0.697, respectively). These thresholds were the upper
-95\% confidence limits for B0 AUROC. B0 uses metadata, with additional
+95\% confidence limits for the AUROC of the reference model B0. B0 uses metadata, with additional
 image statistics for VinDr-PCXR. On NIH, however, model AUROC was
 view-weighted whereas the B0 threshold was unweighted. This comparison
 therefore indicates that the prespecified criterion was not met;
