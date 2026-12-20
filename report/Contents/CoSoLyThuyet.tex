@@ -244,11 +244,11 @@ Mô hình tích phân đường ở mục~3.2.1 chưa mô phỏng đầy đủ p
 Theo công thức trên, chỉ cần tia đi qua tổn thương trên một đoạn có độ dài dương thì $\pi^2>0$. Vì $\pi^2$ không xét hệ số suy giảm của mô, vùng được gán nhãn có thể rộng hơn vùng quan sát được trên phim. Các khác biệt về phân bố dữ liệu giữa DRR và X-quang thực (\textit{domain shift}) có thể làm giảm hiệu quả của mô hình khi chuyển từ ảnh tổng hợp sang ảnh thực. Đây là cơ sở để nghiên cứu thích nghi miền (\textit{domain adaptation}) và đánh giá mô hình trên ảnh X-quang thực \cite{zhang2020drr4covid,gao2023synthex}.
 \subsection{Học sâu cho ảnh y khoa}
 \label{sec:lt-hocsau}
-$\indent$ Mục này trình bày các kiến thức học máy và học sâu làm nền cho đề tài: học có giám sát và hồi quy logistic, mạng nơ-ron tích chập và chuẩn hoá theo lô, kiến trúc ResNet-18, các kiến trúc thường dùng cho bài toán phân loại, phát hiện và phân vùng, hàm mất mát và thuật toán tối ưu, học chuyển giao và mô hình nền, tăng cường dữ liệu, và cuối cùng là việc chọn mô hình và phương sai huấn luyện. 
+Mục này trình bày các kiến thức học máy và học sâu làm nền cho đề tài: học có giám sát và hồi quy logistic, mạng nơ-ron tích chập và chuẩn hoá theo lô, kiến trúc ResNet-18, các kiến trúc thường dùng cho bài toán phân loại, phát hiện và phân vùng, hàm mất mát và thuật toán tối ưu, học chuyển giao và mô hình nền, tăng cường dữ liệu, và cuối cùng là việc chọn mô hình và phương sai huấn luyện. Mỗi ký hiệu chỉ có hiệu lực trong mục định nghĩa nó.
 
 \subsubsection{Học có giám sát và hồi quy logistic}
 \label{sec:lt-ml}
-$\indent$ Trong \textbf{học có giám sát}, mô hình học một hàm từ các cặp (đầu vào, nhãn) đã biết, rồi được dùng để dự đoán nhãn của mẫu mới. Mục tiêu là dự đoán đúng trên dữ liệu chưa thấy, không phải ghi nhớ dữ liệu huấn luyện. Khi mô hình khớp rất tốt với tập huấn luyện nhưng kém trên dữ liệu mới, ta nói mô hình bị \emph{khớp quá mức} (\textit{overfitting}) \cite{goodfellow2016deep}. Vì vậy dữ liệu thường được chia thành ba phần: tập huấn luyện để học tham số, tập kiểm định để chọn mô hình, và tập kiểm tra để báo cáo kết quả.
+Trong \textbf{học có giám sát}, mô hình học một hàm từ các cặp (đầu vào, nhãn) đã biết, rồi được dùng để dự đoán nhãn của mẫu mới. Mục tiêu là dự đoán đúng trên dữ liệu chưa thấy, không phải ghi nhớ dữ liệu huấn luyện. Khi mô hình khớp rất tốt với tập huấn luyện nhưng kém trên dữ liệu mới, ta nói mô hình bị \emph{khớp quá mức} (\textit{overfitting}) \cite{goodfellow2016deep}. Vì vậy dữ liệu thường được chia thành ba phần: tập huấn luyện để học tham số, tập kiểm định để chọn mô hình, và tập kiểm tra để báo cáo kết quả.
 
 \textbf{Hồi quy logistic} là bộ phân loại nhị phân đơn giản nhất được dùng trong đề tài. Với vectơ đặc trưng $\mathbf{x} \in \mathbb{R}^d$, mô hình tính một điểm tuyến tính rồi đưa qua hàm sigmoid để được xác suất:
 \begin{equation}
@@ -259,7 +259,7 @@ Tham số $\mathbf{w}, b$ được tìm bằng cách cực tiểu hoá entropy c
 
 \subsubsection{Mạng nơ-ron tích chập và chuẩn hoá theo lô}
 \label{sec:lt-cnn}
-$\indent$ Mạng nơ-ron tích chập (CNN) \cite{lecun1998gradient} xử lý ảnh bằng các tầng tích chập. Với ảnh (hoặc bản đồ đặc trưng) đầu vào $\mathbf{X} \in \mathbb{R}^{C \times H \times W}$, kênh đầu ra thứ $k$ của một tầng tích chập có nhân kích thước $r \times r$ là
+Mạng nơ-ron tích chập (CNN) \cite{lecun1998gradient} xử lý ảnh bằng các tầng tích chập. Với ảnh (hoặc bản đồ đặc trưng) đầu vào $\mathbf{X} \in \mathbb{R}^{C \times H \times W}$, kênh đầu ra thứ $k$ của một tầng tích chập có nhân kích thước $r \times r$ là
 \begin{equation}
 	\mathbf{Y}_k(i,j) = b_k + \sum_{c=1}^{C} \sum_{u=0}^{r-1} \sum_{v=0}^{r-1} \mathbf{W}_{k,c}(u,v)\, \mathbf{X}_c\big(s\,i+u,\; s\,j+v\big),
 	\label{eq:conv}
@@ -275,7 +275,7 @@ với $\mu_{\mathcal{B}}, \sigma^2_{\mathcal{B}}$ là trung bình và phương s
 
 \subsubsection{Mạng phần dư và ResNet-18}
 \label{sec:lt-resnet}
-$\indent$ Khi tăng độ sâu, các mạng ``thẳng'' gặp hiện tượng \emph{suy thoái}: sai số huấn luyện tăng dù mạng sâu hơn về lý thuyết biểu diễn được mọi hàm của mạng nông hơn. He và cộng sự \cite{he2016resnet} giải quyết bằng \emph{khối phần dư}
+Khi tăng độ sâu, các mạng ``thẳng'' gặp hiện tượng \emph{suy thoái}: sai số huấn luyện tăng dù mạng sâu hơn về lý thuyết biểu diễn được mọi hàm của mạng nông hơn. He và cộng sự \cite{he2016resnet} giải quyết bằng \emph{khối phần dư}
 \begin{equation}
 	\mathbf{y} = \mathrm{ReLU}\big(\mathcal{F}(\mathbf{x};\{\mathbf{W}_i\}) + \mathbf{W}_s\mathbf{x}\big),
 	\label{eq:residual}
@@ -286,7 +286,7 @@ Bảng~\ref{tab:resnet18} mô tả ResNet-18 như được dùng trong đề tà
 
 \begin{table}[H]
 	\centering
-	\caption{Kiến trúc ResNet-18 trong đề tài (đầu vào $3\times256\times256$; mỗi tích chập kèm BN và ReLU)}
+	\caption{Kiến trúc ResNet-18 trong đề tài (đầu vào $3\times256\times256$; mỗi tích chập kèm BN; ReLU theo sơ đồ khối phần dư)}
 	\label{tab:resnet18}
 	\small
 	\begin{tabular}{llc}
@@ -326,7 +326,7 @@ giá mức độ phụ thuộc của kết quả chuyển giao vào kiến trúc
 
 \subsubsection{Phân loại, phát hiện, phân vùng và định vị yếu}
 \label{sec:lt-tasks}
-$\indent$ Ba bài toán thường gặp trên ảnh y khoa khác nhau ở mức chi tiết của đầu ra và của nhãn cần có. Bảng~\ref{tab:tasks} tóm tắt ba bài toán cùng các kiến trúc tiêu biểu và phần mà đề tài đã thực hiện.
+Ba bài toán thường gặp trên ảnh y khoa khác nhau ở mức chi tiết của đầu ra và của nhãn cần có. Bảng~\ref{tab:tasks} tóm tắt ba bài toán cùng các kiến trúc tiêu biểu và phần mà đề tài đã thực hiện.
 
 \begin{table}[H]
 	\centering
@@ -349,6 +349,7 @@ $\indent$ Ba bài toán thường gặp trên ảnh y khoa khác nhau ở mức 
 	\item \textbf{Một mạng đa nhãn.} Các dấu hiệu dùng chung một bộ trích đặc trưng, và tầng cuối có $K$ đầu ra. Đưa ảnh qua mạng một lần thì được $K$ xác suất, ví dụ đông đặc 0,7 và tràn dịch 0,2. CheXNet phiên bản 14 bệnh \cite{rajpurkar2017chexnet} thuộc loại này.
 	\item \textbf{$K$ mạng nhị phân riêng.} Mỗi mạng chỉ trả lời có hay không có một dấu hiệu, được huấn luyện độc lập trên tập ca dương và ca âm của riêng dấu hiệu đó. Muốn nhận biết hai dấu hiệu thì phải huấn luyện và chạy hai mạng.
 \end{itemize}
+
 Đề tài dùng cách thứ hai: một mạng cho đông đặc và một mạng cho tràn dịch. Cách này tốn chi phí huấn luyện hơn, nhưng cho phép ghép cặp ca âm và đặt mức tham chiếu riêng cho từng dấu hiệu.
 
 \textbf{Phát hiện} cho biết vừa có dấu hiệu gì vừa nằm ở đâu, dưới dạng các hộp giới hạn. Các bộ phát hiện \emph{hai giai đoạn} như Faster R-CNN \cite{ren2017fasterrcnn} dùng một mạng con để đề xuất các vùng có khả năng chứa đối tượng, rồi phân loại và tinh chỉnh từng vùng. Các bộ phát hiện \emph{một giai đoạn} như YOLO \cite{redmon2016yolo} dự đoán trực tiếp hộp và lớp từ toàn ảnh trong một lần chạy. RetinaNet \cite{lin2017focal} cũng thuộc nhóm này và dùng hàm mất mát \textit{focal loss} để xử lý việc vùng nền nhiều hơn vùng đối tượng rất nhiều. DETR \cite{carion2020detr} dùng transformer để dự đoán trực tiếp một tập hộp, không cần bước loại hộp trùng. Một hộp dự đoán $B$ thường được coi là đúng khi độ chồng lấp với hộp thật $B^*$, đo bằng $\mathrm{IoU} = |B \cap B^*| / |B \cup B^*|$, vượt một ngưỡng cho trước.
@@ -366,11 +367,11 @@ Trong cài đặt của nhóm, phần âm của CAM được đặt về 0 rồi
 	\item \textbf{Che vùng ảnh} (\textit{occlusion}) \cite{zeiler2014visualizing}: thay vùng tổn thương bằng một mức xám rồi đo điểm của mô hình giảm bao nhiêu. Mức giảm này được so với khi che một hộp lấy từ ảnh khác.
 \end{itemize}
 
-DRR cung cấp sẵn nhãn mức điểm ảnh (mục~\ref{sec:lt-drr-weighted}) nên về nguyên tắc hỗ trợ cả ba bài toán; nhưng miền đích chỉ có hộp (VinDr-PCXR) hoặc nhãn mức ảnh (NIH). Câu hỏi nghiên cứu của giai đoạn 1 là \emph{tín hiệu tổn thương có chuyển giao từ DRR sang phim không}. Câu hỏi này cần được trả lời ở dạng đơn giản nhất, đo được trên cả hai đích. Vì vậy bài toán chính của giai đoạn này là \textbf{phân loại nhị phân theo từng dấu hiệu} $s$: ảnh dương là ảnh có $s$, ảnh âm là ảnh bình thường theo định nghĩa chặt (mục~\ref{sec:pp-protocol}). Định vị bằng U-Net và CAM là thí nghiệm bổ sung, chỉ thực hiện cho đông đặc trên VinDr-PCXR (mục~\ref{sec:pp-m1-ext}).
+DRR cung cấp sẵn nhãn mức điểm ảnh (mục~\ref{sec:lt-drr-weighted}) nên về nguyên tắc hỗ trợ cả ba bài toán; nhưng miền đích chỉ có hộp (VinDr-PCXR) hoặc nhãn mức ảnh (NIH). Câu hỏi nghiên cứu đầu tiên (RQ1) của giai đoạn 1 là \emph{tín hiệu tổn thương có chuyển giao từ DRR sang phim không}. Câu hỏi này cần được trả lời ở dạng đơn giản nhất, đo được trên cả hai đích. Vì vậy bài toán chính của giai đoạn này là \textbf{phân loại nhị phân theo từng dấu hiệu} $s$: ảnh dương là ảnh có $s$, ảnh âm là ảnh bình thường theo định nghĩa chặt (mục~\ref{sec:pp-protocol}). Định vị bằng U-Net và CAM là thí nghiệm bổ sung, chỉ thực hiện cho đông đặc trên VinDr-PCXR (mục~\ref{sec:pp-m1-ext}).
 
 \subsubsection{Hàm mất mát và thuật toán tối ưu}
 \label{sec:lt-opt}
-$\indent$ Huấn luyện là cực tiểu hoá rủi ro thực nghiệm trên tập nguồn $\{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$:
+Huấn luyện là cực tiểu hoá rủi ro thực nghiệm trên tập nguồn $\{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$:
 \begin{equation}
 	\hat{R}(\theta) = \frac{1}{n}\sum_{i=1}^{n} \ell\big(s_\theta(\mathbf{x}_i), y_i\big), \qquad
 	\ell(s, y) = -\big[\,w_{+}\, y \log\sigma(s) + (1-y)\log\big(1-\sigma(s)\big)\big],
@@ -399,7 +400,7 @@ Cosine annealing giữ tốc độ học gần $\eta_{\max}$ ở đầu để th
 
 \subsubsection{Học chuyển giao và mô hình nền}
 \label{sec:lt-transfer}
-$\indent$ \textbf{Học chuyển giao} khởi tạo mạng từ trọng số đã học trên một tập lớn rồi tinh chỉnh trên dữ liệu đích. Với ảnh y khoa, khởi tạo từ ImageNet \cite{deng2009imagenet} là lựa chọn mặc định. Raghu và cộng sự \cite{raghu2019transfusion} cho thấy trên ảnh y khoa, khởi tạo từ ImageNet chỉ cải thiện hiệu năng rất ít; đặc trưng được tái sử dụng chủ yếu ở các tầng đầu, và lợi ích rõ nhất là mạng hội tụ nhanh hơn. Trên CheXpert, Ke và cộng sự \cite{ke2021chextransfer} thấy khởi tạo từ ImageNet cải thiện hiệu năng có ý nghĩa thống kê, và mức cải thiện lớn hơn ở các mạng nhỏ. CheXNet \cite{rajpurkar2017chexnet} là ví dụ tiêu biểu: DenseNet-121 khởi tạo từ ImageNet, tinh chỉnh trên NIH ChestX-ray14.
+\textbf{Học chuyển giao} khởi tạo mạng từ trọng số đã học trên một tập lớn rồi tinh chỉnh trên dữ liệu đích. Với ảnh y khoa, khởi tạo từ ImageNet \cite{deng2009imagenet} là lựa chọn mặc định. Raghu và cộng sự \cite{raghu2019transfusion} cho thấy trên ảnh y khoa, khởi tạo từ ImageNet chỉ cải thiện hiệu năng rất ít; đặc trưng được tái sử dụng chủ yếu ở các tầng đầu, và lợi ích rõ nhất là mạng hội tụ nhanh hơn. Trên CheXpert, Ke và cộng sự \cite{ke2021chextransfer} thấy khởi tạo từ ImageNet cải thiện hiệu năng có ý nghĩa thống kê, và mức cải thiện lớn hơn ở các mạng nhỏ. CheXNet \cite{rajpurkar2017chexnet} là ví dụ tiêu biểu: DenseNet-121 khởi tạo từ ImageNet, tinh chỉnh trên NIH ChestX-ray14.
 
 Có hai cách dùng một mạng đã tiền huấn luyện: \emph{tinh chỉnh} toàn bộ tham số, hoặc \emph{thăm dò tuyến tính} (\textit{linear probe}), tức giữ nguyên bộ trích đặc trưng $f$ và chỉ học một hồi quy logistic trên $\mathbf{z} = f(\mathbf{x})$. Thăm dò tuyến tính rẻ, ít tham số, nên còn được dùng như \emph{công cụ đo}: nếu một hồi quy logistic trên đặc trưng đóng băng phân biệt được ca dương và ca âm, thì thông tin cần thiết có mặt trong biểu diễn đó.
 
@@ -410,33 +411,34 @@ Có hai cách dùng một mạng đã tiền huấn luyện: \emph{tinh chỉnh}
 	\item \textbf{Học tương phản ảnh và văn bản} theo kiểu CLIP \cite{radford2021clip}: bộ mã hoá ảnh $g$ và bộ mã hoá văn bản $t$ được học sao cho cặp (ảnh, chú thích) khớp nhau có độ tương tự cosin cao. Mô hình phân loại được \emph{không cần huấn luyện} (\textit{zero-shot}) bằng cách so ảnh với các câu mô tả lớp: $p(y = c \mid \mathbf{x}) = \mathrm{softmax}_c\big(\cos(g(\mathbf{x}), t(\text{câu}_c))/\tau\big)$. BiomedCLIP \cite{zhang2023biomedclip} áp dụng ý tưởng này cho 15 triệu cặp hình và chú thích từ tài liệu y sinh.
 	\item \textbf{Tự giám sát chỉ trên ảnh}: Rad-DINO \cite{perezgarcia2025raddino} học bộ mã hoá X-quang ngực bằng phương pháp tự chưng cất (DINOv2) trên hàng trăm nghìn phim, không dùng văn bản; giữ nguyên bộ mã hoá và chỉ học thêm một bộ phân loại tuyến tính, nó đạt kết quả tốt trên nhiều bộ X-quang ngực.
 \end{itemize}
+
 Cả hai đều dùng bộ mã hoá ảnh kiểu ViT. Trong đề tài, các mô hình nền không phải là phương pháp chính mà là \emph{mốc tham chiếu} để đặt cạnh các phương pháp dùng DRR. Trong giai đoạn 1, nhóm đánh giá độc lập hai mốc này trên VinDr-PCXR (mục~\ref{sec:kq-main}), gồm BiomedCLIP zero-shot (M7) và Rad-DINO đóng băng kèm $K$ nhãn đích (M8).
 
 \subsubsection{Tăng cường dữ liệu}
 \label{sec:lt-aug}
-$\indent$ Tăng cường dữ liệu áp các phép biến đổi ngẫu nhiên $T$ lên ảnh huấn luyện với giả định nhãn không đổi, $y(T(\mathbf{x})) = y(\mathbf{x})$, để mô hình bất biến với các yếu tố không liên quan đến bệnh. Nhóm dùng hai nhóm phép biến đổi, thực hiện trên GPU theo lô: \emph{hình học} (lật ngang, quay nhỏ, co giãn, tịnh tiến) mô phỏng khác biệt về tư thế và kích thước lồng ngực; \emph{cường độ} (tương phản, độ sáng, nhiễu Gauss, và ở biến thể mạnh: biến đổi gamma, làm mờ hoặc làm nét) mô phỏng khác biệt về máy chụp và hậu xử lý. Tham số của các phép cơ bản được liệt kê ở mục~\ref{sec:pp-model}, của biến thể mạnh ở mục~\ref{sec:pp-m1-ext}.
+Tăng cường dữ liệu áp các phép biến đổi ngẫu nhiên $T$ lên ảnh huấn luyện với giả định nhãn không đổi, $y(T(\mathbf{x})) = y(\mathbf{x})$, để mô hình bất biến với các yếu tố không liên quan đến bệnh. Nhóm dùng hai nhóm phép biến đổi, thực hiện trên GPU theo lô: \emph{hình học} (lật ngang, quay nhỏ, co giãn, tịnh tiến) mô phỏng khác biệt về tư thế và kích thước lồng ngực; \emph{cường độ} (tương phản, độ sáng, nhiễu Gauss, và ở biến thể mạnh: biến đổi gamma, làm mờ hoặc làm nét) mô phỏng khác biệt về máy chụp và hậu xử lý. Tham số của các phép cơ bản được liệt kê ở mục~\ref{sec:pp-model}, của biến thể mạnh ở mục~\ref{sec:pp-m1-ext}.
 
 Hai lưu ý khi chọn phép biến đổi cho X-quang ngực. Thứ nhất, \emph{lật ngang} đảo vị trí tim; với bài toán phân loại có/không có dấu hiệu, nhãn không đổi nên phép lật được chấp nhận, nhưng với bài toán định vị trái hay phải thì không. Thứ hai, biên độ biến đổi phải đủ nhỏ để không xoá dấu hiệu: tổn thương đông đặc trên DRR chỉ chiếm trung vị khoảng 1\% diện tích ảnh (mục~\ref{sec:dulieu-gap}), nên cắt xén mạnh có thể loại bỏ chính vùng tổn thương. Khi phép biến đổi được chọn \emph{rộng hơn} biến thiên thật để ảnh thật trở thành một biến thể khác của ảnh huấn luyện, tăng cường dữ liệu trở thành ngẫu nhiên hoá miền.
 
 \subsubsection{Chọn mô hình, phương sai huấn luyện và kết hợp mô hình}
 \label{sec:lt-select}
-$\indent$ Mạng học sâu có thể khớp quá mức dữ liệu huấn luyện, nên trong quá trình huấn luyện cần một tập kiểm định để chọn \emph{checkpoint} (trạng thái tại một epoch) và dừng sớm. Hai nguyên tắc chung được đề tài tuân thủ:
+Mạng học sâu có thể khớp quá mức dữ liệu huấn luyện, nên trong quá trình huấn luyện cần một tập kiểm định để chọn \emph{checkpoint} (trạng thái tại một epoch) và dừng sớm. Hai nguyên tắc chung được đề tài tuân thủ:
 \begin{itemize}
-	\item \textbf{Chia tập theo bệnh nhân.} Ảnh của cùng một bệnh nhân rất giống nhau; nếu chúng rơi vào cả tập huấn luyện lẫn tập kiểm tra, mô hình có thể nhận ra bệnh nhân thay vì nhận ra bệnh, và hiệu năng bị đánh giá quá cao. Vì vậy CT-RATE/ReX và NIH được chia fold theo mã bệnh nhân. Riêng VinDr-PCXR được chia theo ảnh, vì tệp kê khai của nhóm chưa có mã bệnh nhân.
+	\item \textbf{Chia tập theo bệnh nhân.} Ảnh của cùng một bệnh nhân rất giống nhau; nếu chúng rơi vào cả tập huấn luyện lẫn tập kiểm tra, mô hình có thể nhận ra bệnh nhân thay vì nhận ra bệnh, và hiệu năng bị đánh giá quá cao. Vì vậy CT-RATE/ReX và NIH được chia fold theo mã bệnh nhân. Riêng VinDr-PCXR được chia theo ảnh, vì dữ liệu phát hành không có mã bệnh nhân.
 	\item \textbf{Đánh giá chéo và \emph{cross-fit}.} Với $K$-fold, mỗi mẫu được dự đoán đúng một lần bởi mô hình không được huấn luyện (hay khớp) trên nó; ghép các dự đoán ngoài fold lại cho một ước lượng dùng toàn bộ dữ liệu mà không rò rỉ \cite{chernozhukov2018dml}. Đề tài dùng cách này cho đích VinDr-PCXR, nơi tập kiểm tra chính thức quá ít ca dương.
 \end{itemize}
 
-Khi bài toán có khoảng cách miền, việc chọn checkpoint trở nên khó hơn vì tập kiểm định nguồn và tập đích có thể ``bất đồng'' về epoch tốt nhất; vấn đề này được phân tích ở mục~\ref{sec:lt-da-select}. Ngoài ra, kết quả của một lần huấn luyện còn phụ thuộc seed và tập CT trong fold. Vì vậy mọi so sánh trong đề tài được báo cáo bằng trung bình và độ lệch chuẩn qua nhiều fold $\times$ seed, không dựa trên một lần chạy.
+Khi bài toán có khoảng cách miền, việc chọn checkpoint trở nên khó hơn vì tập kiểm định nguồn và tập đích có thể ``bất đồng'' về epoch tốt nhất; vấn đề này được phân tích ở mục~\ref{sec:lt-da-select}. Ngoài ra, kết quả của một lần huấn luyện còn phụ thuộc seed và tập CT trong fold. Vì vậy phần lớn so sánh trong đề tài được báo cáo bằng trung bình và độ lệch chuẩn qua nhiều fold $\times$ seed, không dựa trên một lần chạy.
 
-Một cách giảm phương sai là \textbf{kết hợp mô hình} (\textit{ensemble}), tức lấy trung bình điểm dự đoán của nhiều mô hình huấn luyện độc lập \cite{lakshminarayanan2017ensembles}. Các kết luận chính của đề tài dựa trên AUROC trung bình của từng lần chạy, trừ ba thí nghiệm lấy điểm ghép làm chỉ số chính, với tiêu chí đã được đặt ra trước khi chạy: T6 và X1a dùng trung bình điểm của 12 lượt M1, K3a2 so sánh các cặp mô hình ghép. Ở các chỗ khác, ensemble chỉ dùng trong phân tích bổ sung.
+Một cách giảm phương sai là \textbf{kết hợp mô hình} (\textit{ensemble}), tức lấy trung bình điểm dự đoán của nhiều mô hình huấn luyện độc lập \cite{lakshminarayanan2017ensembles}. Các kết luận chính của đề tài dựa trên AUROC trung bình của từng lần chạy, trừ ba thí nghiệm (mô tả ở Chương~\ref{sec:phuongphap}) lấy điểm ghép làm chỉ số chính, với tiêu chí đã được đặt ra trước khi chạy: T6 và X1a dùng trung bình điểm của 12 lượt M1, K3a2 so sánh các cặp mô hình ghép. Ở các chỗ khác, ensemble chỉ dùng trong phân tích bổ sung.
 
 \subsection{Khoảng cách miền và thích nghi miền}
 \label{sec:lt-da}
-$\indent$ Mục này hình thức hoá vấn đề chính của đề tài: một mô hình học trên DRR sinh từ CT phải hoạt động trên X-quang thật. Nhóm lần lượt trình bày phát biểu bài toán, các dạng dịch chuyển phân phối và ánh xạ chúng vào các khác biệt cụ thể giữa nguồn và đích, cận lý thuyết về sai số trên miền đích, các kỹ thuật thích nghi miền mà nhóm đã cài đặt (ở mức điểm ảnh và mức đặc trưng), ngẫu nhiên hoá miền, và cuối cùng là vấn đề chọn mô hình khi không có nhãn đích.
+Mục này hình thức hoá vấn đề chính của đề tài: một mô hình học trên DRR sinh từ CT phải hoạt động trên X-quang thật. Nhóm lần lượt trình bày phát biểu bài toán, các dạng dịch chuyển phân phối và ánh xạ chúng vào các khác biệt cụ thể giữa nguồn và đích, cận lý thuyết về sai số trên miền đích, các kỹ thuật thích nghi miền mà nhóm đã cài đặt (ở mức điểm ảnh và mức đặc trưng), ngẫu nhiên hoá miền, và cuối cùng là vấn đề chọn mô hình khi không có nhãn đích.
 
 \subsubsection{Phát biểu bài toán}
 \label{sec:lt-da-def}
-$\indent$ Theo Pan và Yang \cite{pan2010survey}, một \emph{miền} gồm không gian đặc trưng $\mathcal{X}$ và phân phối biên $P(X)$; một \emph{nhiệm vụ} gồm không gian nhãn $\mathcal{Y}$ và hàm cần học $P(Y \mid X)$. Mỗi mẫu dữ liệu là một cặp (ảnh, nhãn); gọi $\mathcal{D}_S$ là phân phối của các cặp này ở miền nguồn và $\mathcal{D}_T$ là phân phối ở miền đích. Trong \textbf{thích nghi miền không giám sát} (\textit{unsupervised domain adaptation}, UDA), ta có tập nguồn có nhãn $\{(\mathbf{x}_i^s, y_i^s)\}_{i=1}^{n_s} \sim \mathcal{D}_S$ và tập đích \emph{không nhãn} $\{\mathbf{x}_j^t\}_{j=1}^{n_t} \sim \mathcal{D}_T^X$, và cần một bộ phân loại $h$ có sai số đích
+Theo Pan và Yang \cite{pan2010survey}, một \emph{miền} gồm không gian đặc trưng $\mathcal{X}$ và phân phối biên $P(X)$; một \emph{nhiệm vụ} gồm không gian nhãn $\mathcal{Y}$ và hàm cần học $P(Y \mid X)$. Mỗi mẫu dữ liệu là một cặp (ảnh, nhãn); gọi $\mathcal{D}_S$ là phân phối của các cặp này ở miền nguồn và $\mathcal{D}_T$ là phân phối ở miền đích. Trong \textbf{thích nghi miền không giám sát} (\textit{unsupervised domain adaptation}, UDA), ta có tập nguồn có nhãn $\{(\mathbf{x}_i^s, y_i^s)\}_{i=1}^{n_s} \sim \mathcal{D}_S$ và tập đích \emph{không nhãn} $\{\mathbf{x}_j^t\}_{j=1}^{n_t} \sim \mathcal{D}_T^X$, và cần một bộ phân loại $h$ có sai số đích
 \begin{equation}
 	\epsilon_T(h) = \Pr_{(\mathbf{x}, y) \sim \mathcal{D}_T}\big[h(\mathbf{x}) \neq y\big]
 \end{equation}
@@ -444,12 +446,13 @@ nhỏ. Hai biến thể gần kề là \textbf{thích nghi bán giám sát}, khi
 
 \subsubsection{Các dạng dịch chuyển phân phối}
 \label{sec:lt-da-shift}
-$\indent$ Phân phối của cặp (ảnh, nhãn), ký hiệu $P(X,Y)$, có thể tách theo hai cách, $P(X,Y) = P(X)P(Y\mid X) = P(Y)P(X \mid Y)$, tương ứng với ba dạng dịch chuyển cơ bản \cite{quinonero2009datasetshift,moreno2012unifying}:
+Phân phối của cặp (ảnh, nhãn), ký hiệu $P(X,Y)$, có thể tách theo hai cách, $P(X,Y) = P(X)P(Y\mid X) = P(Y)P(X \mid Y)$, tương ứng với ba dạng dịch chuyển cơ bản \cite{quinonero2009datasetshift,moreno2012unifying}:
 \begin{itemize}
 	\item \textbf{Dịch chuyển hiệp biến} (\textit{covariate shift}): $P_S(X) \neq P_T(X)$ nhưng $P_S(Y\mid X) = P_T(Y \mid X)$: ảnh trông khác nhưng ``luật'' gán nhãn giống nhau. Đây là giả định ngầm của hầu hết các phương pháp căn chỉnh.
 	\item \textbf{Dịch chuyển nhãn} (\textit{label/prior shift}): $P_S(Y) \neq P_T(Y)$ nhưng $P_S(X \mid Y) = P_T(X \mid Y)$, nghĩa là tỉ lệ bệnh khác nhau. Nguồn của đề tài cân bằng 1:1, còn tỉ lệ ảnh đông đặc trong tập đánh giá VinDr-PCXR chỉ khoảng 3\%. AUROC không phụ thuộc tỉ lệ dương, nhưng ngưỡng quyết định và độ hiệu chuẩn thì có.
 	\item \textbf{Dịch chuyển khái niệm} (\textit{concept shift}): $P_S(Y\mid X) \neq P_T(Y \mid X)$: cùng một ảnh nhưng được gán nhãn khác nhau ở hai miền, ví dụ vì định nghĩa nhãn khác nhau.
 \end{itemize}
+
 Ngoài ra, khi một yếu tố $A$ (tuổi, tư thế, thiết bị) tương quan với nhãn \emph{khác nhau} ở hai miền, mô hình học được tương quan đó trên nguồn sẽ sai trên đích; Castro và cộng sự \cite{castro2020causality} gọi đây là dịch chuyển do lấy mẫu chọn lọc và nhấn mạnh rằng nó phải được nhận diện qua hiểu biết về quá trình sinh dữ liệu chứ không chỉ qua thống kê. Bảng~\ref{tab:shift} ánh xạ các khác biệt cụ thể giữa nguồn và đích của đề tài vào các dạng trên; số liệu minh hoạ được trình bày ở mục~\ref{sec:dulieu-gap}.
 
 \begin{table}[H]
@@ -463,17 +466,17 @@ Ngoài ra, khi một yếu tố $A$ (tuổi, tư thế, thiết bị) tương qu
 		\midrule
 		Vật lý tạo ảnh & DRR đơn năng, không tán xạ, không nhiễu đầu thu, không hậu xử lý của hãng máy (mục~\ref{sec:lt-drr}) & Hiệp biến & Thích nghi mức điểm ảnh; mô phỏng vật lý đầy đủ hơn; ngẫu nhiên hoá cường độ \\
 		Giải phẫu theo tuổi & CT nguồn trung vị 40 tuổi, VinDr-PCXR trung vị 12 tháng: tỉ lệ tim/lồng ngực, hình dạng lồng ngực, tuyến ức khác hẳn & Hiệp biến (có thể cả khái niệm) & Dữ liệu CT nhi bình thường; co giãn tỉ lệ thân; đích trung gian NIH trẻ lớn \\
-		Tư thế và sinh lý & CT nằm ngửa, hít sâu; phim nhi thường AP, hít vào không đủ, có thể xoay & Hiệp biến; với tràn dịch có thể là khái niệm & Ngẫu nhiên hoá tư thế; phân tầng theo tư thế khi đánh giá \\
+		Tư thế và sinh lý & CT nằm ngửa; phim VinDr-PCXR chụp PA, phim NIH có cả PA và AP & Hiệp biến; với tràn dịch có thể là khái niệm & Ngẫu nhiên hoá tư thế; phân tầng theo tư thế khi đánh giá \\
 		Tỉ lệ bệnh & Nguồn 1:1; đích đông đặc khoảng 3\% & Nhãn & Dùng AUROC; hiệu chỉnh ngưỡng khi triển khai \\
-		Định nghĩa nhãn & Mặt nạ ReX (câu báo cáo CT, nhóm 2b được tách) so với hộp của bác sĩ nhi (VinDr) và nhãn máy rút từ báo cáo (NIH) & Khái niệm & Định nghĩa dấu hiệu chặt, luật nhãn chiếu; không thể sửa bằng căn chỉnh \\
-		Yếu tố gây nhiễu & Tuổi, tư thế, ảnh MONOCHROME2, điện cực và dây trên phim thật, tương quan với nhãn ở đích & Tương quan giả & Mức tham chiếu B0, ghép cặp ca âm, phân tầng (mục~\ref{sec:lt-danhgia}) \\
+		Định nghĩa nhãn & Mặt nạ ReX (câu báo cáo CT, nhóm gộp xẹp phổi và đông đặc được tách) so với hộp của bác sĩ chẩn đoán hình ảnh nhi (VinDr) và nhãn máy rút từ báo cáo (NIH) & Khái niệm & Định nghĩa dấu hiệu chặt, luật nhãn chiếu; không thể sửa bằng căn chỉnh \\
+		Yếu tố gây nhiễu & Tuổi, tư thế, ảnh MONOCHROME2 tương quan với nhãn ở đích & Tương quan giả & Mức tham chiếu B0, ghép cặp ca âm, phân tầng (mục~\ref{sec:lt-danhgia}) \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
 
 \subsubsection{Cận sai số trên miền đích và hệ quả}
 \label{sec:lt-da-bound}
-$\indent$ Ben-David và cộng sự \cite{bendavid2010theory} cho một cận trên của sai số đích. Với họ giả thuyết $\mathcal{H}$, định nghĩa $\mathcal{H}\Delta\mathcal{H} = \{h \oplus h' : h, h' \in \mathcal{H}\}$ (tập các hàm chỉ ra chỗ hai giả thuyết bất đồng) và độ phân kỳ
+Ben-David và cộng sự \cite{bendavid2010theory} cho một cận trên của sai số đích. Với họ giả thuyết $\mathcal{H}$, định nghĩa $\mathcal{H}\Delta\mathcal{H} = \{h \oplus h' : h, h' \in \mathcal{H}\}$ (tập các hàm chỉ ra chỗ hai giả thuyết bất đồng) và độ phân kỳ
 \begin{equation}
 	d_{\mathcal{H}\Delta\mathcal{H}}(\mathcal{D}_S, \mathcal{D}_T) = 2 \sup_{g \in \mathcal{H}\Delta\mathcal{H}} \Big| \Pr_{\mathbf{x}\sim\mathcal{D}_S}[g(\mathbf{x}) = 1] - \Pr_{\mathbf{x}\sim\mathcal{D}_T}[g(\mathbf{x}) = 1] \Big|.
 \end{equation}
@@ -492,7 +495,7 @@ Bất đẳng thức \eqref{eq:bendavid} dẫn tới ba hệ quả định hư�
 
 \subsubsection{Thích nghi mức điểm ảnh}
 \label{sec:lt-da-pixel}
-$\indent$ Họ phương pháp này biến đổi ảnh nguồn cho ``giống'' ảnh đích rồi huấn luyện như bình thường, nên không phụ thuộc kiến trúc mạng.
+Họ phương pháp này biến đổi ảnh nguồn cho ``giống'' ảnh đích rồi huấn luyện như bình thường, nên không phụ thuộc kiến trúc mạng.
 
 \textbf{Khớp histogram.} Với $F_S, F_T$ là hàm phân phối tích luỹ của cường độ trên ảnh nguồn và một ảnh đích chọn ngẫu nhiên, mỗi giá trị cường độ $v$ của ảnh nguồn được thay bằng $F_T^{-1}(F_S(v))$. Phép biến đổi đơn điệu này khớp phân phối cường độ toàn ảnh nhưng không thay đổi cấu trúc không gian hay kết cấu (độ mịn, nhiễu).
 
@@ -505,7 +508,7 @@ Với $\beta = 0{,}05$ và ảnh $256\times256$, $b = 12$, tức chỉ $25\times
 
 \subsubsection{Thích nghi mức đặc trưng}
 \label{sec:lt-da-feat}
-$\indent$ Họ phương pháp này tác động lên biểu diễn bên trong mạng, để đặc trưng của ảnh nguồn và ảnh đích có phân phối gần nhau.
+Họ phương pháp này tác động lên biểu diễn bên trong mạng, để đặc trưng của ảnh nguồn và ảnh đích có phân phối gần nhau.
 
 \textbf{AdaBN} \cite{li2018adabn} giả thuyết rằng thông tin về nhãn nằm trong trọng số, còn thông tin về miền nằm trong thống kê của các tầng BN. Phương pháp không huấn luyện thêm: sau khi học trên nguồn, với mỗi tầng BN, thay $\mu, \sigma^2$ trong \eqref{eq:bn} bằng trung bình và phương sai của kênh tính trên \emph{ảnh đích}, giữ nguyên $\gamma, \beta$ và mọi trọng số tích chập. Hiện thực của nhóm (\texttt{Net.adapt\_bn}) đặt lại thống kê, chuyển sang trung bình tích luỹ đều (thay cho trung bình trượt) và cho tối đa 3.000 ảnh đích không nhãn đi qua mạng ở chế độ huấn luyện. AdaBN rẻ, không có siêu tham số đáng kể, và là phép thử tự nhiên đầu tiên cho câu hỏi ``khác biệt có nằm chủ yếu ở thống kê bậc một và bậc hai của đặc trưng không''.
 
@@ -515,7 +518,7 @@ $\indent$ Họ phương pháp này tác động lên biểu diễn bên trong m�
 	= \mathbb{E}\,k(\mathbf{z}, \tilde{\mathbf{z}}) + \mathbb{E}\,k(\mathbf{z}', \tilde{\mathbf{z}}') - 2\,\mathbb{E}\,k(\mathbf{z}, \mathbf{z}'),
 	\label{eq:mmd}
 \end{equation}
-với $\tilde{\mathbf{z}}, \tilde{\mathbf{z}}'$ là bản sao độc lập. Với nhân đặc trưng như nhân Gauss, $\mathrm{MMD} = 0$ khi và chỉ khi $P = Q$, và \eqref{eq:mmd} ước lượng được trực tiếp từ hai lô mẫu nên có thể cộng vào hàm mất mát và lan truyền ngược. Long và cộng sự \cite{long2015dan} đề xuất dùng tổng nhiều nhân Gauss với băng thông khác nhau để không phải chọn một băng thông duy nhất. Hiện thực của nhóm dùng 5 nhân với băng thông bằng $\{\tfrac14, \tfrac12, 1, 2, 4\}$ lần bình phương khoảng cách trung bình giữa các mẫu trong lô.
+với $\tilde{\mathbf{z}}, \tilde{\mathbf{z}}'$ là bản sao độc lập. Với nhân đặc trưng như nhân Gauss, $\mathrm{MMD} = 0$ khi và chỉ khi $P = Q$, và \eqref{eq:mmd} ước lượng được trực tiếp từ hai lô mẫu nên có thể cộng vào hàm mất mát và lan truyền ngược. Long và cộng sự \cite{long2015dan} đề xuất dùng tổng nhiều nhân Gauss với băng thông khác nhau để không phải chọn một băng thông duy nhất. Hiện thực của nhóm dùng 5 nhân với băng thông bằng $\{\tfrac14, \tfrac12, 1, 2, 4\}$ lần trung bình của bình phương khoảng cách giữa các mẫu trong lô.
 
 \textbf{MMD cục bộ} (LMMD) trong mạng DSAN \cite{zhu2021dsan} khắc phục điểm yếu của MMD toàn cục: căn chỉnh phân phối biên có thể kéo đặc trưng của ca dương đích về phía ca âm nguồn. LMMD căn chỉnh \emph{theo từng lớp} (từng ``miền con''):
 \begin{equation}
@@ -527,11 +530,11 @@ trong đó $y_{ic}$ là nhãn one-hot của ảnh nguồn; với ảnh đích kh
 
 \subsubsection{Ngẫu nhiên hoá miền}
 \label{sec:lt-dg}
-$\indent$ Thay vì nhìn vào ảnh đích, \textbf{ngẫu nhiên hoá miền} \cite{tobin2017domainrand} làm cho dữ liệu tổng hợp \emph{đa dạng hơn} thực tế (ngẫu nhiên hoá tham số kết xuất, kết cấu, ánh sáng) để ảnh thật chỉ còn là một biến thể trong số đó. SyntheX \cite{gao2023synthex} kiểm chứng ý tưởng này cho X-quang: mô hình học trên ảnh mô phỏng thực tế từ CT, kết hợp ngẫu nhiên hoá mạnh, đạt hiệu năng trên ảnh thật tương đương mô hình học trên tập ảnh thật được ghép cặp chính xác, và còn vượt khi tăng lượng dữ liệu tổng hợp. Trong quy trình của nhóm, hai thành phần đóng vai trò này là lấy mẫu tư thế ngẫu nhiên quanh tư thế thẳng khi sinh DRR (mục~\ref{sec:pp-drr}) và tăng cường cường độ, hình học khi huấn luyện (mục~\ref{sec:lt-aug}). Nhóm chưa mô phỏng ngẫu nhiên các yếu tố vật lý như phổ tia hay tán xạ.
+Thay vì nhìn vào ảnh đích, \textbf{ngẫu nhiên hoá miền} \cite{tobin2017domainrand} làm cho dữ liệu tổng hợp \emph{đa dạng hơn} thực tế (ngẫu nhiên hoá tham số kết xuất, kết cấu, ánh sáng) để ảnh thật chỉ còn là một biến thể trong số đó. SyntheX \cite{gao2023synthex} kiểm chứng ý tưởng này cho X-quang. Ở bài toán khớp háng, mô hình học trên ảnh mô phỏng thực tế từ CT, kết hợp ngẫu nhiên hoá mạnh, đạt hiệu năng trên ảnh thật tương đương mô hình học trên tập ảnh thật được ghép cặp chính xác, và còn vượt khi tăng lượng dữ liệu tổng hợp. Ở bài toán phân vùng tổn thương phổi COVID-19, mô hình học trên DRR lại kém mô hình học trên phim thật (mục~\ref{sec:lq-gap}). Trong quy trình của nhóm, hai thành phần đóng vai trò này là lấy mẫu tư thế ngẫu nhiên quanh tư thế thẳng khi sinh DRR (mục~\ref{sec:pp-drr}) và tăng cường cường độ, hình học khi huấn luyện (mục~\ref{sec:lt-aug}). Nhóm chưa mô phỏng ngẫu nhiên các yếu tố vật lý như phổ tia hay tán xạ.
 
 \subsubsection{Chọn mô hình khi không có nhãn đích}
 \label{sec:lt-da-select}
-$\indent$ Mọi phương pháp ở trên đều có siêu tham số ($\beta$ của FDA, $\gamma$ và số epoch khởi động của LMMD, epoch dừng), và trong UDA đúng nghĩa không có nhãn đích để chọn chúng. Đây là điểm yếu được thừa nhận rộng rãi của lĩnh vực: nhiều báo cáo chọn siêu tham số trên chính nhãn đích, làm kết quả lạc quan một cách có hệ thống \cite{you2019dev,gulrajani2021lost}. Các cách tiếp cận chính gồm: (i) \emph{kiểm định trên nguồn}: chọn theo hiệu năng trên một tập nguồn giữ lại, giả định hiệu năng nguồn và đích tương quan; (ii) \emph{kiểm định có trọng số độ quan trọng}: đánh trọng số mẫu nguồn theo tỉ số mật độ $p_T(\mathbf{x})/p_S(\mathbf{x})$ ước lượng từ một bộ phân biệt miền \cite{sugiyama2007iwcv,you2019dev}, cách này kém tin cậy khi hai miền gần như tách rời; (iii) cố định siêu tham số theo bài báo gốc và chỉ báo cáo một cấu hình.
+Phần lớn phương pháp ở trên có siêu tham số ($\beta$ của FDA, $\gamma$ và số epoch khởi động của LMMD, epoch dừng), và trong UDA đúng nghĩa không có nhãn đích để chọn chúng. Đây là điểm yếu được thừa nhận rộng rãi của lĩnh vực: nhiều báo cáo chọn siêu tham số trên chính nhãn đích, làm kết quả lạc quan một cách có hệ thống \cite{you2019dev,gulrajani2021lost}. Các cách tiếp cận chính gồm: (i) \emph{kiểm định trên nguồn}: chọn theo hiệu năng trên một tập nguồn giữ lại, giả định hiệu năng nguồn và đích tương quan; (ii) \emph{kiểm định có trọng số độ quan trọng}: đánh trọng số mẫu nguồn theo tỉ số mật độ $p_T(\mathbf{x})/p_S(\mathbf{x})$ ước lượng từ một bộ phân biệt miền \cite{sugiyama2007iwcv,you2019dev}, cách này kém tin cậy khi hai miền gần như tách rời; (iii) cố định siêu tham số theo bài báo gốc và chỉ báo cáo một cấu hình.
 
 Đề tài chọn (i) kết hợp (iii) và thêm ba quy tắc. Thứ nhất, checkpoint được chọn bằng AUROC trên DRR của fold CT giữ lại (\texttt{source\_val}); không có nhãn đích nào tham gia chọn mô hình, vì nếu dùng nhãn đích để chọn mô hình rồi đánh giá trên chính các nhãn đó thì AUROC thu được sẽ lạc quan hơn thực tế. Thứ hai, tương quan giữa AUROC trên \texttt{source\_val} và AUROC trên đích không được bảo đảm, nên kết quả được đọc trên trung bình nhiều fold và seed chứ không trên một lần chạy (mục~\ref{sec:lt-select}). Thứ ba, khi một phương pháp dùng ảnh đích không nhãn lúc huấn luyện (FDA, LMMD) hay lúc suy luận (AdaBN), các ảnh đó chỉ được lấy từ các fold đích \emph{khác} fold đang được chấm, để không có ảnh nào vừa được ``nhìn thấy'' vừa được đánh giá. Với các lần tinh chỉnh bằng $K$ nhãn đích, số bước huấn luyện được cố định trước (300 bước) và mô hình ở bước cuối được dùng để chấm, nên cũng không cần nhãn đích để chọn checkpoint.
 
@@ -548,6 +551,7 @@ $\indent$ Mọi phương pháp ở trên đều có siêu tham số ($\beta$ c�
 		\midrule
 		M2 & FDA, $\beta = 0{,}05$ \cite{yang2020fda} & Điểm ảnh & Ảnh không nhãn, mỗi lô huấn luyện và \texttt{source\_val} & Giữ nguyên pha của ảnh nguồn, tức giữ cấu trúc; không có tham số cần học & Chỉ đổi phong cách toàn cục, không đổi giải phẫu \\
 		M3 & Khớp histogram & Điểm ảnh & Ảnh không nhãn, mỗi lô huấn luyện và \texttt{source\_val} & Đơn giản nhất, không có siêu tham số & Chỉ đổi phân phối cường độ, không đổi kết cấu hay giải phẫu \\
+		\addlinespace
 		M4 & AdaBN \cite{li2018adabn} & Đặc trưng & Tối đa 3.000 ảnh không nhãn, chỉ lúc suy luận & Không phải huấn luyện lại, dùng được ngay trên mô hình nguồn đã có & Không giúp nếu khác biệt không nằm ở thống kê BN \\
 		M5 & LMMD \cite{zhu2021dsan} & Đặc trưng & Ảnh không nhãn và nhãn giả mềm, mỗi lô sau khởi động & Căn chỉnh theo từng lớp, học đồng thời với bộ phân loại & Nhãn giả sai khi mô hình nguồn yếu \\
 		\bottomrule
@@ -558,7 +562,7 @@ $\indent$ Mọi phương pháp ở trên đều có siêu tham số ($\beta$ c�
 \label{sec:lt-danhgia}
 
 \subsubsection{Các chỉ số phân loại và định vị}
-$\indent$ Nhóm đánh giá mô hình phân loại bằng AUROC, AP và độ nhạy tại một mức độ đặc hiệu xác định.
+Nhóm đánh giá mô hình phân loại bằng AUROC, AP và độ nhạy tại một mức độ đặc hiệu xác định.
 \begin{itemize}[topsep=4pt,itemsep=3pt]
     \item \textbf{AUROC} đo khả năng mô hình xếp ca dương cao hơn ca âm. AUROC là diện tích dưới đường cong ROC \cite{fawcett2006roc} và có thể viết dưới dạng $\Pr(s^+ > s^-) + \tfrac{1}{2}\Pr(s^+ = s^-)$, trong đó $s^+$ và $s^-$ lần lượt là điểm của một ca dương và một ca âm lấy ngẫu nhiên. Vì cách tính này dựa trên thứ tự của điểm dự đoán, nhóm không cần chọn ngưỡng phân loại. Nếu chỉ thay đổi tỉ lệ ca dương mà phân bố điểm trong từng lớp vẫn như cũ thì AUROC giữ nguyên, với 0,5 là mức tham chiếu cho cách xếp hạng ngẫu nhiên.
     \item Nhóm dùng \textbf{AP} (\textit{average precision}) ở mức ảnh để đo độ chính xác dương trung bình khi thay đổi ngưỡng, tính theo trung bình của độ chính xác dương (\textit{precision}) với trọng số là phần tăng tương ứng của độ nhạy (\textit{recall}) (phân biệt với AP50 trong phát hiện hộp). Với cách xếp hạng ngẫu nhiên, tỉ lệ ca dương trong tập đánh giá là mức tham chiếu của AP. Trong các bảng có đồng thời tư thế chụp AP, chỉ số \textit{average precision} được ghi rõ là AP (chỉ số) để tránh nhầm lẫn.
@@ -573,7 +577,7 @@ Với thí nghiệm định vị \texttt{T5}, mỗi chỉ số định vị đo 
 \end{itemize}
 
 \subsubsection{Khoảng tin cậy và so sánh ghép cặp}
-$\indent$ Để ước lượng độ bất định trên tập đích, nhóm lấy mẫu có hoàn lại từ 1.000 đến 2.000 lần và tính lại chỉ số trên từng mẫu. Khoảng tin cậy (KTC) 95\% được lấy từ phân vị 2,5\% đến phân vị 97,5\% của các giá trị thu được \cite{efron1993bootstrap}. VinDr-PCXR thiếu mã bệnh nhân nên ảnh là đơn vị lấy mẫu. Với NIH, nhóm lấy mẫu theo bệnh nhân và giữ toàn bộ ảnh của mỗi bệnh nhân được chọn.
+Để ước lượng độ bất định trên tập đích, nhóm lấy mẫu có hoàn lại từ 1.000 đến 2.000 lần và tính lại chỉ số trên từng mẫu. Khoảng tin cậy (KTC) 95\% được lấy từ phân vị 2,5\% đến phân vị 97,5\% của các giá trị thu được \cite{efron1993bootstrap}. VinDr-PCXR thiếu mã bệnh nhân nên ảnh là đơn vị lấy mẫu. Với NIH, nhóm lấy mẫu theo bệnh nhân và giữ toàn bộ ảnh của mỗi bệnh nhân được chọn.
 
 Khi so sánh hai mô hình, nhóm dùng chung các mẫu lặp ID ảnh hoặc bệnh nhân cho cả hai rồi tính hiệu giữa hai chỉ số trên từng mẫu để ước lượng KTC của hiệu. Khi đối chiếu một mô hình zero-shot cố định (như \texttt{M7}, mục~\ref{sec:pp-fm}) với 12 lượt huấn luyện \texttt{M1} (mục~\ref{sec:pp-model}) trên cùng tập ảnh, mỗi mẫu lặp tính lại AUROC của từng lượt rồi lấy trung bình 12 lượt \texttt{M1} trước khi lấy hiệu, không thay bằng AUROC của điểm dự đoán trung bình.
 
@@ -593,7 +597,7 @@ Trong toàn bộ báo cáo, kết quả được phân tách rõ giữa bốn lo
 \end{itemize}
 
 \subsubsection{Đo lường đường tắt}
-$\indent$ Do tuổi, tư thế chụp, độ sáng ảnh hoặc đặc trưng thiết bị có thể tương quan với nhãn \cite{geirhos2020shortcut,degrave2021shortcuts}, nhóm dùng mức tham chiếu B0 để ước lượng khả năng phân biệt của các yếu tố ngoài tổn thương. B0 là mô hình hồi quy logistic dùng metadata và, tuỳ tập đích, một số thống kê cường độ ảnh toàn cục hoặc vùng trung tâm. B0 không sử dụng nhãn vị trí hay đặc trưng tổn thương được thiết kế chuyên biệt, nhưng các thống kê cường độ ảnh vẫn có thể chịu ảnh hưởng gián tiếp từ tổn thương hoặc cấu trúc giải phẫu. Vì vậy, ngưỡng của B0 là mốc đối chiếu thực nghiệm theo giao thức, chưa bảo đảm loại trừ toàn bộ đường tắt.
+Do tuổi, tư thế chụp, độ sáng ảnh hoặc đặc trưng thiết bị có thể tương quan với nhãn \cite{geirhos2020shortcut,degrave2021shortcuts}, nhóm dùng mức tham chiếu B0 để ước lượng khả năng phân biệt của các yếu tố ngoài tổn thương. B0 là mô hình hồi quy logistic dùng metadata và, tuỳ tập đích, một số thống kê cường độ ảnh toàn cục hoặc vùng trung tâm. B0 không sử dụng nhãn vị trí hay đặc trưng tổn thương được thiết kế chuyên biệt, nhưng các thống kê cường độ ảnh vẫn có thể chịu ảnh hưởng gián tiếp từ tổn thương hoặc cấu trúc giải phẫu. Vì vậy, ngưỡng của B0 là mốc đối chiếu thực nghiệm theo giao thức, chưa bảo đảm loại trừ toàn bộ đường tắt.
 
 Trên tập CT nguồn, nhóm cũng dùng hồi quy logistic để phân biệt ca dương và ca âm từ những biến đã đo như tuổi, hãng máy và khoảng cách điểm ảnh. AUROC gần 0,5 cho thấy mô hình này phân biệt yếu hai nhóm. Nhóm đọc kết quả đó cùng SMD để xem từng đặc trưng còn chênh lệch bao nhiêu giữa hai nhóm.
 

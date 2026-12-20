@@ -1,7 +1,7 @@
 \section{PHỤ LỤC}
 
 \subsection{Định nghĩa dấu hiệu trong tệp cấu hình}
-$\indent$ Bảng~\ref{tab:sign-config} trình bày các trường của tệp \texttt{configs/signs/consolidation.yaml}. Tệp cấu hình này quy định nhãn dương và âm cho bài toán chính cùng các biến thể sau:
+Bảng~\ref{tab:sign-config} trình bày các trường của tệp \texttt{configs/signs/consolidation.yaml}. Tệp cấu hình này quy định nhãn dương và âm cho bài toán chính cùng các biến thể sau:
 \begin{itemize}
     \item \textbf{Dấu hiệu tràn dịch (\texttt{pleural\_effusion.yaml}):} Có cùng cấu trúc với nhóm mã \texttt{2e} (154 CT dương). Đích định lượng chính là \texttt{nih\_peds} (nhãn \texttt{Effusion}, tuổi $< 18$, gồm 453 ảnh / 139 bệnh nhân dương), còn VinDr-PCXR (17 ảnh mang hộp tràn dịch màng phổi, gồm 14 ảnh huấn luyện và 3 ảnh kiểm tra) chỉ dùng để mô tả do chưa đạt ngưỡng cỡ mẫu.
     \item \textbf{Biến thể lọc tổn thương nhìn thấy (\texttt{consolidation\_vis.yaml}):} Phục vụ thí nghiệm M1b, giữ nguyên cấu trúc của \texttt{consolidation.yaml} nhưng nâng ngưỡng nhãn dương lên \texttt{min\_mask\_px} = 500 và $T_2 = 0{,}03$. Quy tắc này giữ lại 237/522 CT dương (45\%) có vùng tổn thương nhìn thấy rõ hơn.

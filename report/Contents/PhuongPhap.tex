@@ -1,7 +1,7 @@
 \textit{Trong chương này, nhóm trình bày quy trình đề xuất theo thứ tự dữ liệu đi qua: chuẩn hoá CT, xây dựng nhãn và chọn ca âm, sinh DRR và nhãn chiếu, tiền xử lý X-quang đích, mô hình phân loại cơ sở và giao thức đánh giá. Các tham số được lấy từ tệp cấu hình của kho mã. Chỗ nào là giả định chưa được kiểm chứng đều được ghi rõ.}
 
 \subsection{Tổng quan quy trình}
-$\indent$ Hình~\ref{fig:pipeline} mô tả toàn bộ quy trình. Phần nét liền là những gì đã được xây dựng trong giai đoạn 1, khối nét đứt là nội dung của giai đoạn đồ án tốt nghiệp. Một nguyên tắc thiết kế xuyên suốt: định nghĩa nhãn dương/âm của mỗi dấu hiệu chỉ nằm ở một tệp cấu hình duy nhất (\texttt{configs/signs/<dấu hiệu>.yaml}), nên thêm một dấu hiệu mới là thêm một tệp cấu hình chứ không phải sửa mã.
+Hình~\ref{fig:pipeline} mô tả toàn bộ quy trình. Phần nét liền là những gì đã được xây dựng trong giai đoạn 1, khối nét đứt là nội dung của giai đoạn đồ án tốt nghiệp. Một nguyên tắc thiết kế xuyên suốt: định nghĩa nhãn dương/âm của mỗi dấu hiệu chỉ nằm ở một tệp cấu hình duy nhất (\texttt{configs/signs/<dấu hiệu>.yaml}), nên thêm một dấu hiệu mới là thêm một tệp cấu hình chứ không phải sửa mã.
 
 \begin{figure}[H]
 \centering
@@ -47,7 +47,7 @@ $\indent$ Hình~\ref{fig:pipeline} mô tả toàn bộ quy trình. Phần nét l
 
 \subsection{Các phương án cân nhắc và lý do lựa chọn}
 \label{sec:pp-options}
-$\indent$ Bài toán là phát hiện bệnh trên X-quang ngực khi có rất ít nhãn ở miền đích (nhi khoa). Nhóm cân nhắc năm hướng. Bảng~\ref{tab:options} nêu ưu điểm, hạn chế và quyết định.
+Bài toán là phát hiện bệnh trên X-quang ngực khi có rất ít nhãn ở miền đích (nhi khoa). Nhóm cân nhắc năm hướng. Bảng~\ref{tab:options} nêu ưu điểm, hạn chế và quyết định.
 
 \begin{table}[H]
 \centering
@@ -66,11 +66,12 @@ $\indent$ Bài toán là phát hiện bệnh trên X-quang ngực khi có rất 
 \bottomrule
 \end{tabularx}
 \end{table}
+
 \emph{Lý do chọn (c) cùng giao thức hai tầng.} (1) Dữ liệu nhi có nhãn quá ít nên cần nguồn mở rộng. (2) CT-RATE/ReX cho phép sinh DRR cho cả ca dương và ca âm ghép cặp theo metadata bằng cùng một cách lấy mẫu tư thế, hạn chế đường tắt metadata (mục~\ref{sec:pp-neg}). (3) Mô hình phải vượt mức tham chiếu B0, vốn chỉ dùng thông tin ngoài tổn thương, thì nhóm mới xem là có bằng chứng mô hình học được tổn thương. (4) Các nghiên cứu liên quan (mục~\ref{sec:lq-gapsummary}) cho thấy DRR dùng được cho COVID-19 và phổi, nhưng nhóm chưa tìm thấy công trình nào học nhận biết dấu hiệu bệnh trên DRR từ CT người lớn rồi kiểm tra trên X-quang trẻ em. Các công trình này cũng chưa có mức tham chiếu chỉ dùng thông tin ngoài tổn thương. Hai tầng đánh giá (không có nhãn đích và có $K$ nhãn đích) cho phép trả lời riêng hai câu hỏi: mô hình học từ nguồn có nhận biết được dấu hiệu trên phim thật không, và nguồn đó có giúp ích khi có ít nhãn đích không.
 
 \subsection{Chuẩn hoá khối ảnh CT}
 \label{sec:pp-ct}
-$\indent$ Trước khi sinh DRR, nhóm kiểm tra kỹ hai ca đầu tiên tải về (một ca dương, một ca âm) và phát hiện ba vấn đề trong tệp NIfTI phát hành của CT-RATE. Nếu không sửa, cả ba đều làm DRR sai mà không gây lỗi chương trình.
+Trước khi sinh DRR, nhóm kiểm tra kỹ hai ca đầu tiên tải về (một ca dương, một ca âm) và phát hiện ba vấn đề trong tệp NIfTI phát hành của CT-RATE. Nếu không sửa, cả ba đều làm DRR sai mà không gây lỗi chương trình.
 
 \begin{enumerate}
     \item \textbf{Giá trị voxel chưa phải HU.} Dải giá trị đo được là 7.012--10.406 (ca âm) và 0--17.038 (ca dương). Hệ số đổi nằm trong tệp CSV metadata (\texttt{RescaleSlope} = 1, \texttt{RescaleIntercept} = $-8192$), không nằm trong header. Sau khi đổi $\mathrm{HU} = \text{giá trị} \times \text{slope} + \text{intercept}$, không khí ngoài cơ thể về đúng khoảng $-1000$. Voxel ngoài vùng quét (giá trị gốc 0, tức $-8192$ HU) và voxel kim loại/nhiễu (tới $+8846$ HU) được cắt về $[-1024, 3071]$.
@@ -84,10 +85,10 @@ Sau bước chuẩn hoá, mỗi ca gồm hai tệp. Tệp thứ nhất là CT ki
 \label{sec:pp-neg}
 
 \subsubsection{Vì sao chọn ca âm là vấn đề}
-$\indent$ Bộ phân loại nhị phân cần ca âm, nhưng ReX chỉ cho biết ca \emph{có} finding. Ở tập huấn luyện, mỗi finding chỉ được phân vùng tối đa ba tổn thương đại diện, nên ``không có mặt nạ đông đặc'' \emph{không} đồng nghĩa ``không có đông đặc''. Đồng thời, giao thức yêu cầu ca dương và ca âm phải đến từ cùng phân phối nguồn, nếu không mô hình có thể học cách nhận ra ``nguồn'' (máy chụp, độ tuổi, độ phân giải) thay vì nhận ra bệnh. Nhóm đã cân nhắc bốn phương án: (A) CT-RATE bình thường theo tiêu chí chặt, (B) ca thuộc tập kiểm định và kiểm tra của ReX không có finding (chú giải đầy đủ nhưng chỉ vài ca), (C) ca thuộc tập huấn luyện của ReX không có finding của dấu hiệu, (D) xoá tổn thương trên chính CT bệnh như DRR4Covid. Phương án D bị loại làm nguồn chính vì mạng có thể học dấu vết của việc xoá, phần tổn thương chưa chú giải vẫn còn, và ca ``âm'' vẫn mang các bệnh khác.
+Bộ phân loại nhị phân cần ca âm, nhưng ReX chỉ cho biết ca \emph{có} finding. Ở tập huấn luyện, mỗi finding chỉ được phân vùng tối đa ba tổn thương đại diện, nên ``không có mặt nạ đông đặc'' \emph{không} đồng nghĩa ``không có đông đặc''. Đồng thời, giao thức yêu cầu ca dương và ca âm phải đến từ cùng phân phối nguồn, nếu không mô hình có thể học cách nhận ra ``nguồn'' (máy chụp, độ tuổi, độ phân giải) thay vì nhận ra bệnh. Nhóm đã cân nhắc bốn phương án: (A) CT-RATE bình thường theo tiêu chí chặt, (B) ca thuộc tập kiểm định và kiểm tra của ReX không có finding (chú giải đầy đủ nhưng chỉ vài ca), (C) ca thuộc tập huấn luyện của ReX không có finding của dấu hiệu, (D) xoá tổn thương trên chính CT bệnh như DRR4Covid. Phương án D bị loại làm nguồn chính vì mạng có thể học dấu vết của việc xoá, phần tổn thương chưa chú giải vẫn còn, và ca ``âm'' vẫn mang các bệnh khác.
 
 \subsubsection{Phân mức ca âm từ báo cáo}
-$\indent$ Phương án được chọn là C có kiểm soát. Với mỗi dấu hiệu $s$, mỗi CT của ReX được xếp vào một trong năm mức:
+Phương án được chọn là C có kiểm soát. Với mỗi dấu hiệu $s$, mỗi CT của ReX được xếp vào một trong năm mức:
 \begin{itemize}
     \item \texttt{positive}: có finding thuộc nhóm mã của $s$ (đông đặc: \texttt{2b} sau tách; tràn dịch: \texttt{2e}; tràn khí: \texttt{2g});
     \item \texttt{excluded\_finding}: có finding cùng nhóm mã nhưng không phải dương của $s$ (ví dụ \texttt{2b} mơ hồ);
@@ -95,10 +96,11 @@ $\indent$ Phương án được chọn là C có kiểm soát. Với mỗi dấu
     \item \texttt{negative\_confirmed}: không có finding, báo cáo có câu phủ định rõ (``No pleural effusion\dots'') và không có câu khẳng định;
     \item \texttt{negative\_unmentioned}: không có finding, báo cáo không nhắc tới $s$.
 \end{itemize}
+
 Ca âm là hợp của hai mức cuối, đồng thời loại các CT dương tính với dấu hiệu khác trong danh sách. Chỉ báo cáo của ReX được dùng ở bước này, không dùng nhãn của CT-RATE.
 
 \subsubsection{Ghép cặp theo metadata}
-$\indent$ Đo cân bằng (mục~\ref{sec:kq-balance}) cho thấy ca âm chọn ngẫu nhiên (nhánh \textbf{R}) trẻ hơn ca dương rõ rệt. Nhóm vì vậy xây dựng nhánh \textbf{Rm}: mỗi ca dương $i$ được ghép 1:1, không hoàn lại, với ca âm $j$ chưa dùng có khoảng cách nhỏ nhất
+Đo cân bằng (mục~\ref{sec:kq-balance}) cho thấy ca âm chọn ngẫu nhiên (nhánh \textbf{R}) trẻ hơn ca dương rõ rệt. Nhóm vì vậy xây dựng nhánh \textbf{Rm}: mỗi ca dương $i$ được ghép 1:1, không hoàn lại, với ca âm $j$ chưa dùng có khoảng cách nhỏ nhất
 \begin{equation}
     d(i,j) = \sum_{k \in \{\text{tuổi},\, s_{xy},\, s_z\}} \frac{|f_{ik} - f_{jk}|}{\sigma_k}
     \;+\; \mathbb{1}[\text{hãng máy}_i \neq \text{hãng máy}_j]
@@ -108,7 +110,7 @@ $\indent$ Đo cân bằng (mục~\ref{sec:kq-balance}) cho thấy ca âm chọn 
 trong đó $\sigma_k$ là độ lệch chuẩn của đặc trưng $k$ trên nhóm ứng viên, các ca dương được duyệt theo thứ tự ngẫu nhiên với seed cố định, và có thể đặt ràng buộc chênh tuổi tối đa (\textit{caliper}). Phép ghép chỉ dùng metadata kỹ thuật, không dùng nhãn hay ảnh. Mã nguồn lưu danh sách cặp (khoá \texttt{pairs}) cùng tệp chia fold để khi lấy tập con theo số CT (thí nghiệm đường cong $N$) vẫn giữ nguyên cặp. Với tệp chia fold không có khoá này, ca âm của tập con được lấy ngẫu nhiên (seed cố định) từ ca âm Rm cùng fold, khi đó không còn ghép 1:1 ở mức tập con.
 
 \subsubsection{Nhánh đối chứng CT-RATE bình thường theo tiêu chí chặt (N)}
-$\indent$ Ca âm của ReX là CT \emph{bất thường} (mọi CT của ReX có ít nhất một finding), trong khi ca âm ở đích là ảnh ``No finding''. Để kiểm tra lệch phân phối này, nhóm chuẩn bị nhánh \textbf{N}: một CT-RATE được coi là bình thường khi (a) 12 nhãn liên quan X-quang trong 18 nhãn của CT-RATE đều bằng 0 (bỏ qua vật liệu y tế, vôi hoá thành động mạch và động mạch vành, thoát vị hoành, hạch, tràn dịch màng ngoài tim, là các nhãn không biểu hiện hoặc khó thấy trên X-quang); (b) báo cáo không nhắc dấu hiệu đang xét theo kiểu khẳng định hay không chắc chắn; (c) không cùng bệnh nhân với ca dương; (d) được ghép cặp theo \eqref{eq:match} có thêm giới tính, caliper tuổi 5 năm. Nhãn và báo cáo CT-RATE chỉ dùng để \emph{chọn} ca, không dùng cho huấn luyện hay đánh giá.
+Ca âm của ReX là CT \emph{bất thường} (mọi CT của ReX có ít nhất một finding), trong khi ca âm ở đích là ảnh ``No finding''. Để kiểm tra lệch phân phối này, nhóm chuẩn bị nhánh \textbf{N}: một CT-RATE được coi là bình thường khi (a) 12 nhãn liên quan X-quang trong 18 nhãn của CT-RATE đều bằng 0 (bỏ qua vật liệu y tế, vôi hoá thành động mạch và động mạch vành, thoát vị hoành, hạch, tràn dịch màng ngoài tim, là các nhãn không biểu hiện hoặc khó thấy trên X-quang); (b) báo cáo không nhắc dấu hiệu đang xét theo kiểu khẳng định hay không chắc chắn; (c) không cùng bệnh nhân với ca dương; (d) được ghép cặp theo \eqref{eq:match} có thêm giới tính, caliper tuổi 5 năm. Nhãn và báo cáo CT-RATE chỉ dùng để \emph{chọn} ca, không dùng cho huấn luyện hay đánh giá.
 
 Điều kiện (b) đòi hỏi một bộ lọc báo cáo phù hợp với văn phong CT-RATE, vốn có nhiều câu phủ định dạng liệt kê. Bộ lọc được phát triển qua ba lần, mỗi lần xem các câu làm báo cáo bị loại để sửa luật (mục~\ref{sec:kq-filter}). Luật cuối cùng xét theo từng mệnh đề. Danh sách ``no A, B or C'' và ``A or B \dots is not detected'' được coi là phủ định. Một mệnh đề chỉ được coi là khẳng định khi ngay sau thuật ngữ là một trong các từ \textit{seen}, \textit{observed}, \textit{present}, \textit{noted}, \textit{evident}. Với tràn dịch, mệnh đề chỉ nói về màng ngoài tim được bỏ qua. Việc xem các câu bị loại chỉ kiểm được phía ``loại nhầm''. Phía ``bỏ sót'' được đo bằng cách \textbf{đọc và gán nhãn thủ công}: với mỗi dấu hiệu, nhóm lấy ngẫu nhiên (seed 0) 100 báo cáo được giữ cùng các báo cáo bị loại, rồi hai thành viên đọc độc lập và đánh dấu có, không hoặc nghi ngờ. Ngưỡng chấp nhận đặt trước là tỉ lệ có hoặc nghi ngờ trong nhóm được giữ $\leq 5\%$.
 
@@ -118,7 +120,7 @@ Nhánh N được dùng cho thí nghiệm đối chứng nguồn ca âm (NEG). T
 \label{sec:pp-drr}
 
 \subsubsection{Tham số hình học và tư thế}
-$\indent$ Bảng~\ref{tab:drr-params} liệt kê các tham số. Tư thế của khối ảnh CT được lấy mẫu ngẫu nhiên quanh tư thế thẳng AP gốc theo quy ước góc Euler ZXY: góc $a_0$ quay quanh trục dọc, $a_1$ quanh trục trái--phải, $a_2$ quay trong mặt phẳng ảnh.
+Bảng~\ref{tab:drr-params} liệt kê các tham số. Tư thế của khối ảnh CT được lấy mẫu ngẫu nhiên quanh tư thế thẳng AP gốc theo quy ước góc Euler ZXY: góc $a_0$ quay quanh trục dọc, $a_1$ quanh trục trái--phải, $a_2$ quay trong mặt phẳng ảnh.
 
 \begin{table}[H]
 \centering
@@ -184,37 +186,38 @@ Gốc & 4,35 s & 4.635 MiB & -- & -- \\
 \end{table}
 
 \subsubsection{DRR thường là giao thức chính}
-$\indent$ Lưới 9 bộ trọng số $\times$ 7 ngưỡng của DRR4Covid được thiết kế để mô phỏng tổn thương COVID-19 với nhiều mức độ đậm nhạt. Với các dấu hiệu mới, việc ``khuếch đại'' tổn thương bằng $w_2 > 1$ không có cơ sở vật lý (tràn dịch là dịch thật, không cần làm đậm hơn), và tạo ảnh âm bằng cách làm nhạt tổn thương có thể để lại dấu vết. Vì vậy giao thức chính dùng \textbf{DRR thường} $w = (1,1,1)$: ảnh là tích phân đường thuần tuý \eqref{eq:drr}, và nhãn chiếu là các điểm ảnh mà tia đi qua tổn thương ($\pi^2 > 0$). Một DRR của CT dương chỉ được gán nhãn dương nếu có ít nhất 25 điểm ảnh như vậy, tư thế không đạt bị loại. Với trọng số bằng nhau, ảnh và nhãn \emph{không phụ thuộc} vào việc có mặt nạ phổi hay không, nên quy trình không cần chạy phân vùng phổi. DRR có trọng số ($w_2 = 3$ và 6) chỉ được giữ làm thí nghiệm phụ cho riêng đông đặc.
+Lưới 9 bộ trọng số $\times$ 7 ngưỡng của DRR4Covid được thiết kế để mô phỏng tổn thương COVID-19 với nhiều mức độ đậm nhạt. Với các dấu hiệu mới, việc ``khuếch đại'' tổn thương bằng $w_2 > 1$ không có cơ sở vật lý (tràn dịch là dịch thật, không cần làm đậm hơn), và tạo ảnh âm bằng cách làm nhạt tổn thương có thể để lại dấu vết. Vì vậy giao thức chính dùng \textbf{DRR thường} $w = (1,1,1)$: ảnh là tích phân đường thuần tuý \eqref{eq:drr}, và nhãn chiếu là các điểm ảnh mà tia đi qua tổn thương ($\pi^2 > 0$). Một DRR của CT dương chỉ được gán nhãn dương nếu có ít nhất 25 điểm ảnh như vậy, tư thế không đạt bị loại. Với trọng số bằng nhau, ảnh và nhãn \emph{không phụ thuộc} vào việc có mặt nạ phổi hay không, nên quy trình không cần chạy phân vùng phổi. DRR có trọng số ($w_2 = 3$ và 6) chỉ được giữ làm thí nghiệm phụ cho riêng đông đặc.
 
 \subsubsection{Lưu sẵn phép chiếu và vai trò của từng ca}
 \label{sec:pp-cache}
-$\indent$ Dựa trên khai triển \eqref{eq:decomp}, với mỗi tư thế, quy trình chỉ chiếu sáu khối dữ liệu ($[m = c]$ và $\rho\cdot[m = c]$, $c \in \{0,1,2\}$) bằng cách thay khối mật độ mà DiffDRR dùng để chiếu. Kết quả $M$ và $R$ (\texttt{float32}, $3 \times 256 \times 256$ mỗi loại) được lưu vào một tệp nén cho mỗi (ca, hồ sơ, góc nhìn), gọi là tệp phép chiếu lưu sẵn (\textit{cache}). Ảnh và nhãn cho bất kỳ trọng số hay ngưỡng nào được suy ra từ tệp này trên CPU, không cần GPU. Khi huấn luyện, mỗi ca mang một \emph{vai trò} lấy từ tệp chia fold: CT dương chỉ đóng góp các tư thế ``dương'', CT âm chỉ đóng góp các tư thế ``thường''. Với DRR thường, hai loại tư thế được sinh bằng cùng một công thức và cùng phạm vi ngẫu nhiên. Khác biệt duy nhất trong cách tạo ảnh là ảnh dương phải có ít nhất 25 điểm ảnh tổn thương, nên một số tư thế của CT dương bị loại.
+Dựa trên khai triển \eqref{eq:decomp}, với mỗi tư thế, quy trình chỉ chiếu sáu khối dữ liệu ($[m = c]$ và $\rho\cdot[m = c]$, $c \in \{0,1,2\}$) bằng cách thay khối mật độ mà DiffDRR dùng để chiếu. Kết quả $M$ và $R$ (\texttt{float32}, $3 \times 256 \times 256$ mỗi loại) được lưu vào một tệp nén cho mỗi (ca, hồ sơ, góc nhìn), gọi là tệp phép chiếu lưu sẵn (\textit{cache}). Ảnh và nhãn cho bất kỳ trọng số hay ngưỡng nào được suy ra từ tệp này trên CPU, không cần GPU. Khi huấn luyện, mỗi ca mang một \emph{vai trò} lấy từ tệp chia fold: CT dương chỉ đóng góp các tư thế ``dương'', CT âm chỉ đóng góp các tư thế ``thường''. Với DRR thường, hai loại tư thế được sinh bằng cùng một công thức và cùng phạm vi ngẫu nhiên. Khác biệt duy nhất trong cách tạo ảnh là ảnh dương phải có ít nhất 25 điểm ảnh tổn thương, nên một số tư thế của CT dương bị loại.
 
 \subsubsection{Chạy theo lô}
 \label{sec:pp-batch}
-$\indent$ Nguồn của nhánh Rm gồm 1.216 CT khác nhau. Mỗi CT thô nặng trung bình khoảng 172 MB, nên không lưu được toàn bộ trên đĩa của máy chạy cùng lúc. Vì vậy quy trình chạy theo các lô 20 ca: trong khi GPU sinh DRR cho lô $i$, một luồng nền tải và chuẩn hoá lô $i+1$. CT thô, mặt nạ thô và bản chuẩn hoá của một ca chỉ bị xoá \emph{sau khi} mọi tệp phép chiếu của ca đó đọc lại được và toàn giá trị hữu hạn. Khi chạy lại, script bỏ qua các ca đã có đủ tệp phép chiếu. Ca lỗi giữ nguyên CT thô và được ghi vào danh sách lỗi. Tệp phép chiếu chỉ phụ thuộc (dấu hiệu, seed, hồ sơ, góc nhìn), nên ca có mặt ở cả nhánh Rm và N chỉ cần chiếu một lần. DRR được sinh trên một máy cá nhân (GTX 1660 Ti 6 GB). Các tệp phép chiếu được chia sẻ trong nhóm qua một kho riêng tư thuộc tổ chức Hugging Face của nhóm, kèm tệp danh sách (\textit{manifest}) ghi mã băm SHA-256 của từng tệp và của các tệp cấu hình đã dùng. Thao tác tải về sẽ dừng nếu cấu hình hiện tại khác cấu hình lúc sinh, để tránh trộn dữ liệu từ hai cấu hình khác nhau.
+Nguồn của nhánh Rm gồm 1.216 CT khác nhau. Mỗi CT thô nặng trung bình khoảng 172 MB, nên không lưu được toàn bộ trên đĩa của máy chạy cùng lúc. Vì vậy quy trình chạy theo các lô 20 ca: trong khi GPU sinh DRR cho lô $i$, một luồng nền tải và chuẩn hoá lô $i+1$. CT thô, mặt nạ thô và bản chuẩn hoá của một ca chỉ bị xoá \emph{sau khi} mọi tệp phép chiếu của ca đó đọc lại được và toàn giá trị hữu hạn. Khi chạy lại, script bỏ qua các ca đã có đủ tệp phép chiếu. Ca lỗi giữ nguyên CT thô và được ghi vào danh sách lỗi. Tệp phép chiếu chỉ phụ thuộc (dấu hiệu, seed, hồ sơ, góc nhìn), nên ca có mặt ở cả nhánh Rm và N chỉ cần chiếu một lần. DRR được sinh trên một máy cá nhân (GTX 1660 Ti 6 GB). Các tệp phép chiếu được chia sẻ trong nhóm qua một kho riêng tư thuộc tổ chức Hugging Face của nhóm, kèm tệp danh sách (\textit{manifest}) ghi mã băm SHA-256 của từng tệp và của các tệp cấu hình đã dùng. Thao tác tải về sẽ dừng nếu cấu hình hiện tại khác cấu hình lúc sinh, để tránh trộn dữ liệu từ hai cấu hình khác nhau.
 
 Nhãn vị trí từ mặt nạ chiếu chỉ được dùng để huấn luyện ở thí nghiệm định vị (T5). Ở bài toán phân loại, mô hình học từ nhãn có hoặc không có dấu hiệu của từng ảnh.
 
 \subsection{Tiền xử lý X-quang đích}
-$\indent$ Mọi ảnh X-quang thật đi qua cùng một công thức cố định, áp dụng cho mọi nhánh thí nghiệm: (1) đảo ảnh MONOCHROME1 (giá trị thấp là vùng sáng) để xương và mô mềm sáng như trong DRR; (2) cửa sổ theo phân vị 1--99\% của ảnh và đưa về 8 bit; (3) đệm thành ảnh vuông giữ tỉ lệ khung rồi đổi kích thước về $256 \times 256$. Một phần DICOM của VinDr-PCXR được nén JPEG Lossless và cần thư viện giải mã bổ sung. Toàn bộ 9.125 ảnh đã được xử lý thành công. Ảnh NIH đã ở dạng PNG $1024 \times 1024$ 8 bit.
+Mọi ảnh X-quang thật đi qua cùng một công thức cố định, áp dụng cho mọi nhánh thí nghiệm: (1) đảo ảnh MONOCHROME1 (giá trị thấp là vùng sáng) để xương và mô mềm sáng như trong DRR; (2) cửa sổ theo phân vị 1--99\% của ảnh và đưa về 8 bit; (3) đệm thành ảnh vuông giữ tỉ lệ khung rồi đổi kích thước về $256 \times 256$. Một phần DICOM của VinDr-PCXR được nén JPEG Lossless và cần thư viện giải mã bổ sung. Toàn bộ 9.125 ảnh đã được xử lý thành công. Ảnh NIH đã ở dạng PNG $1024 \times 1024$ 8 bit.
 
 \subsection{Mô hình phân loại cơ sở}
 \label{sec:pp-model}
-$\indent$ Mô hình cơ sở \textbf{M1} (chỉ học từ nguồn) là ResNet-18 khởi tạo từ ImageNet, tầng cuối thay bằng một nơ-ron đầu ra. Ảnh xám được nhân thành ba kênh và chuẩn hoá theo thống kê ImageNet. Các thiết lập:
+Mô hình cơ sở \textbf{M1} (chỉ học từ nguồn) là ResNet-18 khởi tạo từ ImageNet, tầng cuối thay bằng một nơ-ron đầu ra. Ảnh xám được nhân thành ba kênh và chuẩn hoá theo thống kê ImageNet. Các thiết lập:
 \begin{itemize}
     \item \textbf{Tăng cường trên GPU} (giống nhau cho mọi nhánh): lật ngang xác suất 0,5; quay $\pm$8°; co giãn $\pm$10\%; tịnh tiến $\pm$10\%; tương phản $\pm$20\%; độ sáng $\pm$0,1; nhiễu Gauss với độ lệch chuẩn ngẫu nhiên tới 0,02.
     \item \textbf{Tối ưu}: entropy chéo nhị phân, AdamW (tốc độ học $10^{-4}$, suy giảm trọng số $10^{-4}$), lô 32, tối đa 60 epoch và dừng sớm khi \texttt{source\_val} không cải thiện 20 epoch liên tiếp, cosine annealing, mixed precision fp16.
     \item \textbf{Chọn checkpoint bằng \texttt{source\_val}}: sau mỗi epoch, tính AUROC trên DRR của fold CT giữ lại (cố định tư thế, cố định seed tăng cường) và giữ epoch tốt nhất. \emph{Không} nhãn đích nào được dùng để chọn mô hình. Lý do: chọn theo tập kiểm định đích làm kết quả lạc quan hơn so với tình huống thực tế không có nhãn đích.
     \item \textbf{Đối chứng xáo nhãn (null)}: cùng cấu hình, cùng fold, nhưng xáo ngẫu nhiên nhãn của ảnh nguồn.
 \end{itemize}
+
 Mã nguồn có sẵn các nhánh thích nghi miền (FDA, khớp histogram, AdaBN, LMMD). Trong giai đoạn 1, nhóm chưa thực hiện thí nghiệm thích nghi miền chính thức trên VinDr-PCXR, vì điều kiện mở chưa đạt (mục~\ref{sec:kq-main}). Phần này được chuyển sang giai đoạn 2 (mục~\ref{sec:pp-options}).
 % Ngoại lệ duy nhất là phép kiểm bổ sung M5A: LMMD từ DRR người lớn sang X-quang người lớn của NIH (57 lượt), kết quả \textbf{không kết luận} và không suy ra cho đích nhi (mục~\ref{sec:pl-detail}). 
 Giao thức tinh chỉnh với $K$ nhãn đích (mục~\ref{sec:pp-k}) là học có giám sát với ít nhãn, \emph{không} phải thích nghi miền không giám sát.
 
 \subsubsection{Các thí nghiệm mở rộng từ M1}
 \label{sec:pp-m1-ext}
-$\indent$ Ngoài đánh giá chính (T1 với đông đặc, T3 với tràn dịch), nhóm thực hiện bốn thí nghiệm để tìm hiểu kết quả của M1. Mỗi cấu hình M1 được huấn luyện 12 lượt, gồm 4 fold nguồn $\times$ 3 seed. Riêng phép so sánh M1 với \texttt{m1\_vis} được bổ sung hai seed, thành 20 lượt mỗi bên.
+Ngoài đánh giá chính (T1 với đông đặc, T3 với tràn dịch), nhóm thực hiện bốn thí nghiệm để tìm hiểu kết quả của M1. Mỗi cấu hình M1 được huấn luyện 12 lượt, gồm 4 fold nguồn $\times$ 3 seed. Riêng phép so sánh M1 với \texttt{m1\_vis} được bổ sung hai seed, thành 20 lượt mỗi bên.
 
 \textbf{M1b: thay đổi phía nguồn.} Ở nhiều CT dương, tổn thương gần như không thấy được trên DRR (mục~\ref{sec:dulieu-gap}). Biến thể \texttt{m1\_vis} vì vậy chỉ giữ ảnh dương có ít nhất 500 điểm ảnh mà tổn thương chiếm trên 3\% độ dài tia ($\pi^2 > 0{,}03$). Còn 237 trong 522 CT dương thoả điều kiện này. Biến thể \texttt{m1\_vis\_onepose} dùng cùng bộ lọc, nhưng mỗi epoch chỉ lấy một tư thế ngẫu nhiên cho mỗi CT và dùng các phép tăng cường mạnh hơn: co giãn riêng chiều rộng ($\pm$15\%) và chiều cao ($\pm$10\%), biến đổi gamma từ 0,7 đến 1,5, làm mờ hoặc làm nét ngẫu nhiên, tương phản $\pm$35\%, độ sáng $\pm$0,15 và nhiễu Gauss tới 0,03.
 
@@ -226,11 +229,11 @@ $\indent$ Ngoài đánh giá chính (T1 với đông đặc, T3 với tràn dị
 
 \subsection{Nguồn X-quang người lớn thật (R1)}
 \label{sec:pp-r1}
-$\indent$ R1 dùng cùng kiến trúc và cùng các phép tăng cường như M1, nhưng học từ ảnh X-quang người lớn thật của NIH ChestX-ray14: 2.023 ảnh đông đặc và 6.069 ảnh ``No Finding'', mỗi bệnh nhân một ảnh (Bảng~\ref{tab:nih-adult}). Vì nguồn khác nhau, một số thiết lập cũng khác M1: tối đa 30 epoch, dừng sớm sau 5 epoch không cải thiện, trọng số lớp dương bằng 3, và checkpoint được chọn theo AUROC trên fold NIH giữ lại. Mô hình được chấm trên cùng tập gộp VinDr-PCXR như M1. Kết quả R1 chỉ được đọc khi thoả hai điều kiện đặt trước: AUROC trên fold NIH giữ lại, chỉ tính ảnh PA, đạt ít nhất 0,70, và mô hình học từ nhãn xáo đạt không quá 0,60 trên VinDr-PCXR. Chỉ tính ảnh PA vì riêng tuổi, giới và tư thế đã cho AUROC 0,706 trên nguồn này. R1 trả lời hai câu hỏi: học từ ảnh thật có tốt hơn học từ DRR không (Q1), và có vượt B0 không (Q2).
+R1 dùng cùng kiến trúc và cùng các phép tăng cường như M1, nhưng học từ ảnh X-quang người lớn thật của NIH ChestX-ray14: 2.023 ảnh đông đặc và 6.069 ảnh ``No Finding'', mỗi bệnh nhân một ảnh (Bảng~\ref{tab:nih-adult}). Vì nguồn khác nhau, một số thiết lập cũng khác M1: tối đa 30 epoch, dừng sớm sau 5 epoch không cải thiện, trọng số lớp dương bằng 3, và checkpoint được chọn theo AUROC trên fold NIH giữ lại. Mô hình được chấm trên cùng tập gộp VinDr-PCXR như M1. Kết quả R1 chỉ được đọc khi thoả hai điều kiện đặt trước: AUROC trên fold NIH giữ lại, chỉ tính ảnh PA, đạt ít nhất 0,70, và mô hình học từ nhãn xáo đạt không quá 0,60 trên VinDr-PCXR. Chỉ tính ảnh PA vì riêng tuổi, giới và tư thế đã cho AUROC 0,706 trên nguồn này. R1 trả lời hai câu hỏi: học từ ảnh thật có tốt hơn học từ DRR không (Q1), và có vượt B0 không (Q2).
 
 \subsection{Tiền huấn luyện rồi tinh chỉnh với $K$ nhãn đích}
 \label{sec:pp-k}
-$\indent$ Khi có $K$ ảnh dương đích, kèm $3K$ ảnh âm lấy từ các fold đích khác với fold được chấm, mô hình được khởi tạo từ nguồn rồi tinh chỉnh toàn mạng đúng 300 bước (lô 32, AdamW $10^{-4}$, cosine annealing, trọng số lớp dương $w_+ = 3$, lấy trọng số ở bước cuối nên không dùng nhãn đích để chọn checkpoint). $K \in \{10,20,40,\text{tất cả}\}$, $K{=}20$ là mức chính, chọn trước khi chạy. Mọi nhánh trong cùng một ô dùng chung bộ $K$ nhãn. Ký hiệu các nhánh (hậu tố $-K$ là ngân sách nhãn):
+Khi có $K$ ảnh dương đích, kèm $3K$ ảnh âm lấy từ các fold đích khác với fold được chấm, mô hình được khởi tạo từ nguồn rồi tinh chỉnh toàn mạng đúng 300 bước (lô 32, AdamW $10^{-4}$, cosine annealing, trọng số lớp dương $w_+ = 3$, lấy trọng số ở bước cuối nên không dùng nhãn đích để chọn checkpoint). $K \in \{10,20,40,\text{tất cả}\}$, $K{=}20$ là mức chính, chọn trước khi chạy. Mọi nhánh trong cùng một ô dùng chung bộ $K$ nhãn. Ký hiệu các nhánh (hậu tố $-K$ là ngân sách nhãn):
 \begin{itemize}
     \item \textbf{Tinh chỉnh toàn mạng}: \texttt{P-K} khởi tạo từ M1 (DRR); \texttt{A-K} từ R1 (ảnh thật); \texttt{T-K} từ ImageNet; \texttt{N-K} từ M1 huấn luyện với nhãn xáo; \texttt{AN-K} từ R1 huấn luyện với nhãn xáo.
     \item \textbf{Đối chứng hồi quy logistic trên cùng $K$ nhãn}: \texttt{L-K} dùng đặc trưng ResNet-18 ImageNet đóng băng; \texttt{PL-K} dùng đặc trưng M1 đóng băng (chỉ mô tả); \texttt{B0-K} dùng bảy yếu tố ngoài tổn thương của B0; \texttt{S-K} dùng logit của M1 cùng bảy yếu tố đó; \texttt{R-K} dùng đặc trưng Rad-DINO (M8, mục~\ref{sec:pp-fm}).
@@ -241,11 +244,12 @@ $\indent$ Khi có $K$ ảnh dương đích, kèm $3K$ ảnh âm lấy từ các 
 
 \subsection{Mô hình nền tham chiếu (M7, M8)}
 \label{sec:pp-fm}
-$\indent$ Để biết các mô hình nền chuyên y khoa đạt tới đâu trên cùng đích, nhóm thêm hai mốc đóng băng trên tập gộp VinDr-PCXR (6.261 ảnh: 211 dương, 6.050 âm), với phiên bản của mô hình được khoá trong tệp cấu hình.
+Để biết các mô hình nền chuyên y khoa đạt tới đâu trên cùng đích, nhóm thêm hai mốc đóng băng trên tập gộp VinDr-PCXR (6.261 ảnh: 211 dương, 6.050 âm), với phiên bản của mô hình được khoá trong tệp cấu hình.
 \begin{itemize}
     \item \textbf{M7 -- BiomedCLIP zero-shot} \cite{zhang2023biomedclip}: không huấn luyện gì. Điểm của ảnh là độ tương đồng cosin với câu \textit{``this is a photo of a chest X-ray with lung consolidation''} trừ độ tương đồng với câu \textit{``this is a photo of a normal chest X-ray''}. Câu mô tả được cố định trước khi xem kết quả. Vì không học nhãn, M7 không có đối chứng xáo nhãn.
     \item \textbf{M8 -- Rad-DINO} \cite{perezgarcia2025raddino} \textbf{đóng băng + $K$ nhãn}: ảnh $518^2$, đặc trưng 1.536 chiều (ghép đặc trưng của cả ảnh (token CLS) với trung bình đặc trưng của các ô ảnh nhỏ (patch token)), hồi quy logistic L2 ($C = 1$) với cùng các bộ $K$ nhãn và cùng 15 lần ghép fold--seed như K1. Nhánh này có đối chứng xáo nhãn riêng ở $K = 20$.
 \end{itemize}
+
 Hai mốc này chỉ có vai trò tham chiếu. M7 (không nhãn đích) và M8 (có $K$ nhãn đích) khác ngân sách nhãn nên không được trừ trực tiếp cho nhau.
 
 \subsection{Giao thức đánh giá}
@@ -264,10 +268,10 @@ Hai mốc này chỉ có vai trò tham chiếu. M7 (không nhãn đích) và M8 
 \end{itemize}
 
 \subsubsection{Mức tham chiếu B0}
-$\indent$ \textbf{B0 trên VinDr-PCXR} là hồi quy logistic có điều chuẩn L2 (tối ưu Newton toàn lô) trên bảy yếu tố không phải tổn thương: tuổi (tháng), cờ MONOCHROME1, logarit số điểm ảnh gốc, độ sáng trung bình, độ lệch chuẩn độ sáng, độ sáng vùng trung tâm, tỉ lệ điểm ảnh bằng 0. Giá trị thiếu được điền bằng trung vị của tập khớp kèm cột chỉ báo thiếu. B0 được tính theo cùng fold cross-fit với mô hình, có thêm biến thể bỏ tuổi để đo vai trò riêng của tuổi. \textbf{B0 trên NIH nhi} dùng tuổi, giới và tư thế.
+\textbf{B0 trên VinDr-PCXR} là hồi quy logistic có điều chuẩn L2 (tối ưu Newton toàn lô) trên bảy yếu tố không phải tổn thương: tuổi (tháng), cờ MONOCHROME1, logarit số điểm ảnh gốc, độ sáng trung bình, độ lệch chuẩn độ sáng, độ sáng vùng trung tâm, tỉ lệ điểm ảnh bằng 0. Giá trị thiếu được điền bằng trung vị của tập khớp kèm cột chỉ báo thiếu. B0 được tính theo cùng fold cross-fit với mô hình, có thêm biến thể bỏ tuổi để đo vai trò riêng của tuổi. \textbf{B0 trên NIH nhi} dùng tuổi, giới và tư thế.
 
 \subsubsection{Quy tắc đọc kết quả}
-$\indent$ Các quy tắc dưới đây được cố định trước khi chạy từng thí nghiệm.
+Các quy tắc dưới đây được cố định trước khi chạy từng thí nghiệm.
 \begin{itemize}
     \item \textbf{``Mô hình học được tổn thương''} khi AUROC của M1 vượt \emph{cận trên} khoảng tin cậy 95\% của B0 trên cùng đích \textbf{và} hiệu giữa mô hình học nhãn thật và mô hình học nhãn xáo (gọi tắt là thật $-$ null) trên cùng fold là dương.
     \item \textbf{``Phương pháp X có hiệu quả''} (so với M1) khi chênh lệch AUROC $\Delta \geq +0{,}03$ ở ít nhất 3/4 fold nguồn, khoảng tin cậy bootstrap ghép cặp của $\Delta$ không chứa 0, và hiệu thật $-$ null của X dương. Cần ít nhất 12 lần chạy null.
@@ -277,7 +281,7 @@ $\indent$ Các quy tắc dưới đây được cố định trước khi chạy
 \end{itemize}
 
 \subsubsection{Kế hoạch thí nghiệm}
-$\indent$ Bảng~\ref{tab:plan} liệt kê các thí nghiệm giai đoạn 1 cùng câu hỏi nghiên cứu và tập đích tương ứng. Mỗi thí nghiệm có một tệp đặc tả trong kho mã. Nhánh ca âm N (NEG) và thích nghi miền (DA) chỉ được mở khi M1 vượt cận trên khoảng tin cậy của B0 và vượt đối chứng xáo nhãn, vì trước đó các so sánh này chưa diễn giải được. Kết quả và kết luận của các thí nghiệm được tổng hợp ở Bảng~\ref{tab:reg-summary}.
+Bảng~\ref{tab:plan} liệt kê các thí nghiệm giai đoạn 1 cùng câu hỏi nghiên cứu và tập đích tương ứng. Mỗi thí nghiệm có một tệp đặc tả trong kho mã. Nhánh ca âm N (NEG) và thích nghi miền (DA) chỉ được mở khi M1 vượt cận trên khoảng tin cậy của B0 và vượt đối chứng xáo nhãn, vì trước đó các so sánh này chưa diễn giải được. Kết quả và kết luận của các thí nghiệm được tổng hợp ở Bảng~\ref{tab:reg-summary}.
 
 \begin{table}[H]
 \centering
@@ -310,4 +314,4 @@ DA & FDA, AdaBN, LMMD trên đích nhi; giảm xương & VinDr \\
 \end{table}
 
 \subsection{Kỹ thuật phần mềm và tái lập}
-$\indent$ Kho mã được tổ chức thành một thư viện Python (\texttt{src/drr\_pipeline}, khoảng 6.900 dòng) và các script dòng lệnh. Phần lớn thư viện là hàm thuần numpy kiểm thử được không cần GPU hay dữ liệu thật. PyTorch chỉ xuất hiện ở khâu chiếu DRR, huấn luyện và thích nghi. Các hàm này có kiểm thử đơn vị chạy bằng \texttt{pytest}. Mỗi lần chạy ghi cấu hình đầy đủ đã dùng, seed, mã commit và thông tin môi trường cạnh kết quả. Các cờ mới mặc định tắt và không làm thay đổi dãy số ngẫu nhiên, để tên và kết quả của các lần chạy cũ vẫn tái lập được. Cấu hình tính toán được khai báo thành hồ sơ trong kho mã để chuyển máy mà không phải sửa mã. Mọi quyết định thiết kế được ghi vào nhật ký quyết định đánh số, kèm bối cảnh, số liệu căn cứ và giới hạn.
+Kho mã được tổ chức thành một thư viện Python (\texttt{src/drr\_pipeline}, khoảng 6.900 dòng) và các script dòng lệnh. Phần lớn thư viện là hàm thuần numpy kiểm thử được không cần GPU hay dữ liệu thật. PyTorch chỉ xuất hiện ở khâu chiếu DRR, huấn luyện và thích nghi. Các hàm này có kiểm thử đơn vị chạy bằng \texttt{pytest}. Mỗi lần chạy ghi cấu hình đầy đủ đã dùng, seed, mã commit và thông tin môi trường cạnh kết quả. Các cờ mới mặc định tắt và không làm thay đổi dãy số ngẫu nhiên, để tên và kết quả của các lần chạy cũ vẫn tái lập được. Cấu hình tính toán được khai báo thành hồ sơ trong kho mã để chuyển máy mà không phải sửa mã. Mọi quyết định thiết kế được ghi vào nhật ký quyết định đánh số, kèm bối cảnh, số liệu căn cứ và giới hạn.

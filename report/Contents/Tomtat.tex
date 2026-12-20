@@ -4,14 +4,14 @@
 
 \vspace{1cm}
 
-\noindent\textbf{Mục tiêu.}
+\textbf{Mục tiêu.}
 Đánh giá khả năng chuyển giao trực tiếp từ ảnh X-quang tái tạo số (DRR) 
 sang ảnh X-quang ngực trẻ em để nhận diện đông đặc phổi và tràn dịch 
 màng phổi. Riêng với đông đặc phổi, nhóm khảo sát lợi ích của tiền 
 huấn luyện trên DRR khi chỉ có ít ảnh nhi được gán nhãn.
 
 \medskip
-\noindent\textbf{Dữ liệu và phương pháp.}
+\textbf{Dữ liệu và phương pháp.}
 Trong nghiên cứu này, nhóm dùng DiffDRR để tạo DRR từ ảnh cắt lớp 
 vi tính (CT) ngực người lớn trong bộ CT-RATE và sử dụng chú thích 
 tổn thương từ ReXGroundingCT. Nhóm huấn luyện ResNet-18 trên DRR, 
@@ -25,7 +25,7 @@ Nhóm ước tính khoảng tin cậy 95\% cho chênh lệch AUROC bằng bootst
 ghép cặp.
 
 \medskip
-\noindent\textbf{Kết quả.}
+\textbf{Kết quả.}
 Khi chuyển giao trực tiếp, AUROC đạt 0,615 với đông đặc phổi và 0,684 
 với tràn dịch màng phổi sau khi tính trọng số theo tư thế chụp. Hai 
 giá trị này đều thấp hơn ngưỡng tham chiếu tương ứng (0,688 và 0,697) 
@@ -37,7 +37,7 @@ tiêu chí không kém hơn so với tiền huấn luyện trên ảnh X-quang t
 của người lớn (AUROC 0,743) với biên một chiều 0,03.
 
 \medskip
-\noindent\textbf{Kết luận.}
+\textbf{Kết luận.}
 Khi chỉ có 80 ảnh nhi có nhãn để tinh chỉnh, tiền huấn luyện trên DRR 
 giúp cải thiện khả năng nhận diện đông đặc phổi trên VinDr-PCXR so với 
 tiền huấn luyện trên ImageNet. Kết quả chưa đủ để khẳng định hiệu quả 
@@ -46,7 +46,7 @@ thích nghi miền không giám sát trên dữ liệu nhi chưa được đánh
 trong giai đoạn này.
 
 \medskip
-\noindent\textbf{Từ khoá:} X-quang ngực trẻ em, ảnh X-quang tái tạo số, học chuyển giao, đông đặc phổi, tràn dịch màng phổi.
+\textbf{Từ khoá:} X-quang ngực trẻ em, ảnh X-quang tái tạo số, học chuyển giao, đông đặc phổi, tràn dịch màng phổi.
 
 \newpage
 \begin{flushleft}
@@ -55,7 +55,7 @@ trong giai đoạn này.
 
 \vspace{1cm}
 
-\noindent\textbf{Objective.}
+\textbf{Objective.}
 To assess whether models trained on digitally reconstructed radiographs 
 (DRRs) can detect pulmonary consolidation and pleural effusion on paediatric 
 chest radiographs without fine-tuning. For consolidation, we also 
@@ -63,7 +63,7 @@ evaluated whether DRR pretraining improves performance when few labelled
 paediatric images are available.
 
 \medskip
-\noindent\textbf{Materials and Methods.}
+\textbf{Materials and Methods.}
 In this study, we used DiffDRR to generate DRRs from adult chest 
 computed tomography (CT) scans in CT-RATE with lesion annotations 
 from ReXGroundingCT. We trained ResNet-18 models on DRRs and evaluated 
@@ -77,7 +77,7 @@ receiver operating characteristic curve (AUROC). We estimated 95\%
 confidence intervals for AUROC differences by paired bootstrapping.
 
 \medskip
-\noindent\textbf{Results.}
+\textbf{Results.}
 Direct transfer yielded an AUROC of 0.615 for consolidation and a 
 view-weighted AUROC of 0.684 for pleural effusion. Both fell below the 
 respective thresholds of 0.688 and 0.697 derived from a reference model 
@@ -89,7 +89,7 @@ criterion relative to pretraining on real adult radiographs (AUROC, 0.743)
 at a margin of 0.03.
 
 \medskip
-\noindent\textbf{Conclusion.}
+\textbf{Conclusion.}
 With 80 labelled paediatric radiographs for fine-tuning, DRR pretraining 
 improved consolidation detection on VinDr-PCXR compared with ImageNet 
 pretraining. Direct transfer did not meet the reference criteria for 
@@ -97,4 +97,4 @@ either finding. Unsupervised domain adaptation on paediatric data
 remains to be evaluated.
 
 \medskip
-\noindent\textbf{Keywords:} paediatric chest radiography, digitally reconstructed radiographs, transfer learning, pulmonary consolidation, pleural effusion.
+\textbf{Keywords:} paediatric chest radiography, digitally reconstructed radiographs, transfer learning, pulmonary consolidation, pleural effusion.

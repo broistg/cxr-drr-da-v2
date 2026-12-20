@@ -1,7 +1,7 @@
 \textit{Trong chương này, nhóm trình bày kết quả đo được ở từng khâu của quy trình, các mức tham chiếu trên hai miền đích, kết quả các thí nghiệm chính (không có nhãn đích và có $K$ nhãn đích), và phân tích tính khả thi của hướng tiếp cận. Mọi con số được chép từ đầu ra của các script và nhật ký quyết định của kho mã. Số nào phụ thuộc lựa chọn sau khi đã thấy dữ liệu đều được ghi chú.}
 
 \subsection{Môi trường thực nghiệm}
-$\indent$ Nhóm dùng hai máy cá nhân và dịch vụ đám mây Modal cho phần lớn công việc. Bảng~\ref{tab:env} liệt kê cấu hình và phần việc của từng nơi.
+Nhóm dùng hai máy cá nhân và dịch vụ đám mây Modal cho phần lớn công việc. Bảng~\ref{tab:env} liệt kê cấu hình và phần việc của từng nơi.
 \begin{table}[H]
 \centering
 \caption{Cấu hình các môi trường chạy thực nghiệm}
@@ -18,11 +18,12 @@ Vai trò & Phát triển và chạy thử quy trình, chạy T1, T3, X1, R1 và 
 \bottomrule
 \end{tabularx}
 \end{table}
+
 Mỗi lượt chạy trên Modal dùng 4 nhân CPU và 16 GB RAM. M7 và M8 được chạy ở độ chính xác FP32 trên một máy cá nhân khác (RTX 3050 4 GB). T6 chỉ chấm lại các mô hình đã huấn luyện nên được chạy bằng CPU trên máy cá nhân. Theo quy định sử dụng dữ liệu của nhóm, VinDr-PCXR chỉ được xử lý trên máy hoặc Volume Modal của người đã ký thoả thuận, không đưa lên Kaggle hay Colab, và Volume chứa ảnh phải được xoá sau thí nghiệm.
 
 \subsection{Kết quả chuẩn hoá CT}
 \label{sec:kq-ct}
-$\indent$ Bảng~\ref{tab:ct-fix} tóm tắt các thông số của hai ca kiểm tra trước và sau khi chuẩn hoá. Sau khi ghi lại, mặt nạ ReX của ca dương nằm đúng trong phế trường ở cả ba mặt cắt và không khí ngoài cơ thể về khoảng $-1000$ HU. Hướng giải phẫu ban đầu được xác định bằng mắt trên hai ca, nên nhóm kiểm tra thêm ảnh DRR của 24 ca, gồm 12 ca dương và 12 ca âm. Nhóm không thấy lỗi lật trái--phải hay trước--sau. Kết quả này chưa được bác sĩ xác nhận.
+Bảng~\ref{tab:ct-fix} tóm tắt các thông số của hai ca kiểm tra trước và sau khi chuẩn hoá. Sau khi ghi lại, mặt nạ ReX của ca dương nằm đúng trong phế trường ở cả ba mặt cắt và không khí ngoài cơ thể về khoảng $-1000$ HU. Hướng giải phẫu ban đầu được xác định bằng mắt trên hai ca, nên nhóm kiểm tra thêm ảnh DRR của 24 ca, gồm 12 ca dương và 12 ca âm. Nhóm không thấy lỗi lật trái--phải hay trước--sau. Kết quả này chưa được bác sĩ xác nhận.
 
 \begin{table}[H]
 \centering
@@ -45,7 +46,7 @@ Kích thước tệp & CT thô $\approx$ 113 MB (ca kiểm tra) & CT chuẩn ho�
 
 \subsection{Tài nguyên cho quy trình sinh DRR}
 \label{sec:kq-drr}
-$\indent$ DRR của nguồn được sinh trên máy cá nhân. Sau đó các tệp phép chiếu được đưa lên kho riêng tư của nhóm để các thành viên dùng chung (mục~\ref{sec:pp-batch}). Mỗi ca gồm 40 tư thế (20 thường và 20 dương), mỗi tư thế có sáu phép chiếu. Mỗi tệp lưu kết quả chiếu của một CT cho một dấu hiệu, trung bình 14,5 MB. Thời gian và bộ nhớ theo độ phân giải lấy mẫu lại đã được so sánh trên GPU 6 GB ở Bảng~\ref{tab:resample}. Bảng~\ref{tab:cost} tóm tắt tài nguyên cần dùng.
+DRR của nguồn được sinh trên máy cá nhân. Sau đó các tệp phép chiếu được đưa lên kho riêng tư của nhóm để các thành viên dùng chung (mục~\ref{sec:pp-batch}). Mỗi ca gồm 40 tư thế (20 thường và 20 dương), mỗi tư thế có sáu phép chiếu. Mỗi tệp lưu kết quả chiếu của một CT cho một dấu hiệu, trung bình 14,5 MB. Thời gian và bộ nhớ theo độ phân giải lấy mẫu lại đã được so sánh trên GPU 6 GB ở Bảng~\ref{tab:resample}. Bảng~\ref{tab:cost} tóm tắt tài nguyên cần dùng.
 
 \begin{table}[H]
 \centering
@@ -70,10 +71,10 @@ Dung lượng CT thô lớn là lý do quy trình được tổ chức thành c�
 \label{sec:kq-balance}
 
 \subsubsection{Kiểm tra độ sạch của ca âm ReX}
-$\indent$ Bước kiểm tra chỉ dùng metadata (không tải CT) và cho hai kết quả. Thứ nhất, tỉ lệ CT không có finding nhưng báo cáo vẫn nhắc dấu hiệu không vượt quá 8,6\% ở mọi dấu hiệu và mọi tập. Tỉ lệ ca dương ở tập huấn luyện cũng ngang với tập kiểm định và kiểm tra. Hai số đo này chưa cho thấy dấu hiệu thiếu ca dương do chú giải từng phần, nhưng không loại trừ được khả năng đó. Thứ hai, \emph{mọi} CT của ReX có ít nhất một finding. Vì vậy ca âm ReX là CT \emph{bất thường} không có dấu hiệu $s$, không phải CT bình thường. Đây là lý do nhóm chuẩn bị nhánh N làm đối chứng.
+Bước kiểm tra chỉ dùng metadata (không tải CT) và cho hai kết quả. Thứ nhất, tỉ lệ CT không có finding nhưng báo cáo vẫn nhắc dấu hiệu không vượt quá 8,6\% ở mọi dấu hiệu và mọi tập. Tỉ lệ ca dương ở tập huấn luyện cũng ngang với tập kiểm định và kiểm tra. Hai số đo này chưa cho thấy dấu hiệu thiếu ca dương do chú giải từng phần, nhưng không loại trừ được khả năng đó. Thứ hai, \emph{mọi} CT của ReX có ít nhất một finding. Vì vậy ca âm ReX là CT \emph{bất thường} không có dấu hiệu $s$, không phải CT bình thường. Đây là lý do nhóm chuẩn bị nhánh N làm đối chứng.
 
 \subsubsection{Cân bằng giữa ca dương và ca âm}
-$\indent$ Bảng~\ref{tab:balance} và Hình~\ref{fig:balance} cho AUROC phân biệt ca dương và ca âm \emph{chỉ bằng metadata} (tuổi, giới, đường kính tái tạo, khoảng cách điểm ảnh, khoảng cách giữa các lát, số lát, hãng máy), dùng hồi quy logistic kiểm chứng chéo 5 fold.
+Bảng~\ref{tab:balance} và Hình~\ref{fig:balance} cho AUROC phân biệt ca dương và ca âm \emph{chỉ bằng metadata} (tuổi, giới, đường kính tái tạo, khoảng cách điểm ảnh, khoảng cách giữa các lát, số lát, hãng máy), dùng hồi quy logistic kiểm chứng chéo 5 fold.
 
 \begin{table}[H]
 \centering
@@ -104,7 +105,7 @@ Ba nhận xét. \textbf{Thứ nhất}, chọn ca âm ngẫu nhiên tạo ra mộ
 
 \subsection{Kiểm định bộ lọc báo cáo cho nhánh N}
 \label{sec:kq-filter}
-$\indent$ Trong 6.924 khối ảnh CT-RATE thoả định nghĩa ``bình thường'' theo nhãn, số khối ảnh bị bộ lọc báo cáo loại thay đổi mạnh qua các lần sửa luật (Hình~\ref{fig:filter}). Luật ban đầu (mượn từ nhánh R) loại tới 5.840 khối ảnh (84\%) đối với tràn dịch. Lý do không phải là 84\% ca có dịch (nhãn đã bằng 0), mà vì luật coi mọi câu phủ định có dấu phẩy là khẳng định, và khớp cả ``pericardial effusion''. Lần 2 xử lý danh sách phủ định và loại trừ màng ngoài tim. Lần 3 sửa trường hợp thuật ngữ đứng cuối danh sách phủ định (``no nodule, \dots or consolidation is detected''). Ở lần 3, số khối ảnh bị loại còn 14 với đông đặc và 18 với tràn dịch. Một phần trong số này bị loại nhầm, ví dụ tiền sử đã khỏi, tràn dịch màng ngoài tim hoặc tràn dịch tai giữa (Bảng~\ref{tab:review}). Loại nhầm chỉ làm giảm số ca âm, không đưa ca có dấu hiệu vào nhóm âm.
+Trong 6.924 khối ảnh CT-RATE thoả định nghĩa ``bình thường'' theo nhãn, số khối ảnh bị bộ lọc báo cáo loại thay đổi mạnh qua các lần sửa luật (Hình~\ref{fig:filter}). Luật ban đầu (mượn từ nhánh R) loại tới 5.840 khối ảnh (84\%) đối với tràn dịch. Lý do không phải là 84\% ca có dịch (nhãn đã bằng 0), mà vì luật coi mọi câu phủ định có dấu phẩy là khẳng định, và khớp cả ``pericardial effusion''. Lần 2 xử lý danh sách phủ định và loại trừ màng ngoài tim. Lần 3 sửa trường hợp thuật ngữ đứng cuối danh sách phủ định (``no nodule, \dots or consolidation is detected''). Ở lần 3, số khối ảnh bị loại còn 14 với đông đặc và 18 với tràn dịch. Một phần trong số này bị loại nhầm, ví dụ tiền sử đã khỏi, tràn dịch màng ngoài tim hoặc tràn dịch tai giữa (Bảng~\ref{tab:review}). Loại nhầm chỉ làm giảm số ca âm, không đưa ca có dấu hiệu vào nhóm âm.
 
 \begin{figure}[H]
     \centering
@@ -137,7 +138,7 @@ Bảng này đếm theo báo cáo. Nhiều khối ảnh có thể được tái 
 
 \subsection{Mức tham chiếu trên miền đích}
 \label{sec:kq-b0}
-$\indent$ Nhằm xác định mức phân biệt mà các yếu tố ngoài tổn thương có thể đạt được trên từng miền đích, nhóm xây dựng mô hình hồi quy logistic đường tắt B0 bằng cross-fit 5 fold: trên VinDr-PCXR đánh giá theo ảnh trên tập gộp 6.261 ảnh (211 ảnh dương, 6.050 ảnh bình thường; dùng 3 đặc trưng metadata DICOM và 4 thống kê cường độ ảnh toàn cục hoặc trung tâm); trên NIH dưới 18 tuổi chia fold theo bệnh nhân với tuổi, giới tính và tư thế chụp (AP/PA). Kết quả tổng hợp các ngưỡng đối chiếu nêu ở Bảng~\ref{tab:b0-summary}.
+Nhằm xác định mức phân biệt mà các yếu tố ngoài tổn thương có thể đạt được trên từng miền đích, nhóm xây dựng mô hình hồi quy logistic đường tắt B0 bằng cross-fit 5 fold: trên VinDr-PCXR đánh giá theo ảnh trên tập gộp 6.261 ảnh (211 ảnh dương, 6.050 ảnh bình thường; dùng 3 đặc trưng metadata DICOM và 4 thống kê cường độ ảnh toàn cục hoặc trung tâm); trên NIH dưới 18 tuổi chia fold theo bệnh nhân với tuổi, giới tính và tư thế chụp (AP/PA). Kết quả tổng hợp các ngưỡng đối chiếu nêu ở Bảng~\ref{tab:b0-summary}.
 
 \begin{table}[!htbp]
 \centering
@@ -176,7 +177,7 @@ Hai điểm lưu ý cần ghi nhận khi dùng các ngưỡng B0 để đọc k�
 
 \subsection{Kết quả các thí nghiệm chính trên CT-RATE/ReX}
 \label{sec:kq-main}
-$\indent$ Bám theo thiết kế ở Chương 6, các thí nghiệm được trình bày theo \textbf{ba chặng lập luận} xoay quanh bài toán phân loại: (1) đánh giá chuyển giao trực tiếp từ DRR, (2) tìm nguyên nhân khi hiệu năng chưa vượt đường tắt, và (3) kiểm chứng DRR trong vai trò khởi tạo với ít nhãn đích. Để tránh lặp lại câu hỏi nghiên cứu và tập đích đã liệt kê ở Bảng~\ref{tab:plan}, Bảng~\ref{tab:reg-summary} chỉ đối chiếu mã thí nghiệm với kết quả chính và kết luận theo quy tắc đặt trước; toàn bộ bảng số liệu chi tiết đặt tại Phụ lục~\ref{sec:pl-detail}.
+Bám theo thiết kế ở Chương 6, các thí nghiệm được trình bày theo \textbf{ba chặng lập luận} xoay quanh bài toán phân loại: (1) đánh giá chuyển giao trực tiếp từ DRR, (2) tìm nguyên nhân khi hiệu năng chưa vượt đường tắt, và (3) kiểm chứng DRR trong vai trò khởi tạo với ít nhãn đích. Để tránh lặp lại câu hỏi nghiên cứu và tập đích đã liệt kê ở Bảng~\ref{tab:plan}, Bảng~\ref{tab:reg-summary} chỉ đối chiếu mã thí nghiệm với kết quả chính và kết luận theo quy tắc đặt trước; toàn bộ bảng số liệu chi tiết đặt tại Phụ lục~\ref{sec:pl-detail}.
 
 \begin{table}[!htbp]
 \centering
@@ -212,7 +213,7 @@ DA & Chuyển giai đoạn 2 (cổng M1 $> 0{,}688$ chưa đạt) \\
 \end{table}
 
 \subsubsection{Chặng 1: Kết quả chuyển giao trực tiếp (T1 và T3)}
-$\indent$ Chặng 1 báo cáo kết quả đánh giá trực tiếp (zero-shot) mô hình ResNet-18 huấn luyện từ DRR người lớn sang hai tập đích nhi mà không dùng nhãn đích để tinh chỉnh. Đường cong quy mô nguồn của T1 minh hoạ ở Hình~\ref{fig:p1-t1}, còn toàn bộ bảng chi tiết các mốc $N$, phân tầng T3 và kết quả nhánh phân đoạn T5 đặt tại Phụ lục~\ref{sec:pl-detail} (Bảng~\ref{tab:t1}, Bảng~\ref{tab:t3}, Bảng~\ref{tab:t5} và Hình~\ref{fig:p1-t3}).
+Chặng 1 báo cáo kết quả đánh giá trực tiếp (zero-shot) mô hình ResNet-18 huấn luyện từ DRR người lớn sang hai tập đích nhi mà không dùng nhãn đích để tinh chỉnh. Đường cong quy mô nguồn của T1 minh hoạ ở Hình~\ref{fig:p1-t1}, còn toàn bộ bảng chi tiết các mốc $N$, phân tầng T3 và kết quả nhánh phân đoạn T5 đặt tại Phụ lục~\ref{sec:pl-detail} (Bảng~\ref{tab:t1}, Bảng~\ref{tab:t3}, Bảng~\ref{tab:t5} và Hình~\ref{fig:p1-t3}).
 
 \begin{figure}[!htbp]
 \centering
@@ -229,7 +230,7 @@ $\indent$ Chặng 1 báo cáo kết quả đánh giá trực tiếp (zero-shot) 
 
 \FloatBarrier
 \subsubsection{Chặng 2: Kiểm tra các nguyên nhân khả dĩ khiến chuyển giao trực tiếp chưa vượt B0}
-$\indent$ Để giải thích vì sao M1 chưa vượt B0 (0,688 trên 6.261 ảnh tập gộp cross-fit, quyết định D59, Phụ lục~\ref{sec:pl-decisions}), Chặng 2 kiểm tra bốn hướng đối chứng và chẩn đoán; số liệu tổng hợp ở Bảng~\ref{tab:stage2} và trực quan hoá ở Hình~\ref{fig:stage2-diag}.
+Để giải thích vì sao M1 chưa vượt B0 (0,688 trên 6.261 ảnh tập gộp cross-fit, quyết định D59, Phụ lục~\ref{sec:pl-decisions}), Chặng 2 kiểm tra bốn hướng đối chứng và chẩn đoán; số liệu tổng hợp ở Bảng~\ref{tab:stage2} và trực quan hoá ở Hình~\ref{fig:stage2-diag}.
 
 \begin{table}[H]
 \centering
@@ -280,7 +281,7 @@ Các thí nghiệm chuyển giao trực tiếp chưa đáp ứng tiêu chí đ�
 
 \FloatBarrier
 \subsubsection{Chặng 3 (Trọng tâm): DRR làm khởi tạo khi có ít nhãn đích (K1, K2, K3b, K3a2 và M8)}
-$\indent$ Khác với kiểm định phân loại trực tiếp ở T1, Chặng 3 đánh giá giá trị của trạng thái khởi tạo trọng số theo giao thức tinh chỉnh với $K$ nhãn đích đã trình bày ở Chương~6 (mục~\ref{sec:pp-k} và mục~\ref{sec:pp-protocol}, bỏ ngưỡng B0 toàn tập 0,688 do khác ngân sách nhãn). Các nhánh \texttt{P}, \texttt{A}, \texttt{T}, \texttt{N}, \texttt{AN}, \texttt{L}, \texttt{PL}, \texttt{B0}, \texttt{S} và \texttt{R} tương ứng với bộ nhánh ở Chương 6, với bảng AUROC đầy đủ đặt tại Phụ lục~\ref{sec:pl-detail} (Bảng~\ref{tab:k1}).
+Khác với kiểm định phân loại trực tiếp ở T1, Chặng 3 đánh giá giá trị của trạng thái khởi tạo trọng số theo giao thức tinh chỉnh với $K$ nhãn đích đã trình bày ở Chương~6 (mục~\ref{sec:pp-k} và mục~\ref{sec:pp-protocol}, bỏ ngưỡng B0 toàn tập 0,688 do khác ngân sách nhãn). Các nhánh \texttt{P}, \texttt{A}, \texttt{T}, \texttt{N}, \texttt{AN}, \texttt{L}, \texttt{PL}, \texttt{B0}, \texttt{S} và \texttt{R} tương ứng với bộ nhánh ở Chương 6, với bảng AUROC đầy đủ đặt tại Phụ lục~\ref{sec:pl-detail} (Bảng~\ref{tab:k1}).
 
 \begin{figure}[H]
 \centering
@@ -380,7 +381,7 @@ Năm kết quả chính của Chặng 3 (Bảng~\ref{tab:k1-delta}--\ref{tab:k3a
     % (không kiểm định ghép cặp trực tiếp với các nhánh K1 do khác kiến trúc, độ phân giải và quy mô tiền huấn luyện, đồng thời chưa xác minh khả năng trùng lặp dữ liệu tiền huấn luyện của Rad-DINO).
 \end{itemize}
 
-\paragraph{Trạng thái mảng thích nghi miền:}
+\textbf{Trạng thái mảng thích nghi miền:}
 theo quy tắc cổng đặt trước ở Chương 6, các nhánh thích nghi miền không nhãn trên VinDr-PCXR chỉ được mở khi M1 vượt ngưỡng B0 (0,688) và đối chứng xáo nhãn. Cả ba cấu hình nguồn, M1 (0,615), \texttt{m1\_vis} (0,637) và \texttt{m1\_vis\_onepose} (0,621), đều có AUROC trung bình dưới 0,688. Vì vậy, các thí nghiệm thích nghi miền (M2 FDA, M4 AdaBN, M5 LMMD) chưa được mở trên đích nhi trong giai đoạn 1 và được chuyển sang giai đoạn đồ án tốt nghiệp.
 
 \FloatBarrier
@@ -388,7 +389,7 @@ theo quy tắc cổng đặt trước ở Chương 6, các nhánh thích nghi mi
 \label{sec:kq-khathi}
 
 \subsubsection{Tính khả thi kỹ thuật và thảo luận tổng hợp}
-$\indent$ Bốn luận điểm xuyên suốt rút ra từ toàn bộ giai đoạn 1 gồm:
+Bốn luận điểm xuyên suốt rút ra từ toàn bộ giai đoạn 1 gồm:
 \begin{enumerate}[topsep=4pt,itemsep=2pt]
     \item \textbf{Chuyển giao trực tiếp chưa đáp ứng ngưỡng B0 (0,688):} cả DRR (M1: 0,615) lẫn X-quang người lớn thật (R1: 0,684) đều dưới 0,688; riêng nguồn trộn \texttt{MX} đạt điểm ước lượng 0,695 nhưng KTC 95\% [0,663; 0,723] còn chứa ngưỡng 0,688 và chưa có đủ bằng chứng vượt R1 ($+0{,}011$, 1/4 fold).
     \item \textbf{DRR phát huy rõ hiệu quả khi làm trọng số khởi tạo ít nhãn:} tại $K = 20$, \texttt{P} đạt 0,755, vượt trọn 5/5 đối chứng quy định của K1 (\texttt{T}, \texttt{L}, \texttt{N}, \texttt{B0}, \texttt{S}) và không kém nguồn ảnh thật theo biên một chiều 0,03 (K2).
@@ -399,7 +400,7 @@ $\indent$ Bốn luận điểm xuyên suốt rút ra từ toàn bộ giai đoạ
 Về hạ tầng kỹ thuật, quy trình sinh DRR từ CT đã chạy xong trên máy cá nhân cho toàn bộ 1.216 CT duy nhất của nhánh Rm (Bảng~\ref{tab:cost}). Nhánh Rm hạ AUROC đường tắt metadata phía nguồn xuống dưới 0,5 (Bảng~\ref{tab:balance}), và kiểm định độc lập bộ lọc văn bản nhánh N ghi nhận độ nhiễm ước lượng 1/100 (Bảng~\ref{tab:review}). Các mốc mô hình nền trên D59 bổ sung góc nhìn tham chiếu độc lập: BiomedCLIP zero-shot đạt 0,729 (M7), còn Rad-DINO tại $K = 20$ (20 ảnh dương và 60 ảnh âm có nhãn) đạt 0,835 và vượt đối chứng xáo nhãn $+0{,}364$ (M8).
 
 \subsubsection{Giới hạn của kết quả}
-$\indent$ \textbf{Độ tin cậy của nhãn và yếu tố nhiễu chưa bao phủ.} Ở nguồn CT, nhóm mã ReX \texttt{2b} ban đầu gộp chung đông đặc và xẹp phổi, được tách bằng từ khoá trong mô tả nên còn nguy cơ lẫn nhãn do chưa được bác sĩ xác nhận toàn bộ; nhánh Rm tràn dịch còn dư lệch giới ($\mathrm{SMD} = -0{,}20$), và kiểm tra 12 CT dương đông đặc ghi nhận 2 ca có thiết bị kim loại hoặc dây dẫn (0/12 ở ca âm). Ở đích, nhãn VinDr-PCXR do một bác sĩ đọc với tỉ lệ ``No finding'' chênh mạnh giữa các mã người đọc \texttt{rad\_ID} (24--32\% ở \texttt{R1}, \texttt{R2} so với 89--92\% ở \texttt{R6}) mà nhóm chưa đánh giá độ nhạy theo người đọc, nên B0 chưa bao phủ toàn bộ yếu tố nhiễu tiềm ẩn. Còn NIH ChestX-ray14 rút nhãn tự động từ báo cáo nên có sai sót, tỉ lệ đồng mắc cao (72\% ảnh dương R1 kèm bệnh khác) và tồn tại sai số metadata (13 ảnh đổi phía mốc 18 tuổi theo metadata bản 2020, lệch AP/PA mạnh). Riêng ở K3b, \texttt{Null-R1} xáo nhãn huấn luyện nhưng chọn checkpoint theo nhãn NIH giữ ra thật nên mang nghĩa nhãn vô nghĩa thay vì tự giám sát thuần tuý.
+\textbf{Độ tin cậy của nhãn và yếu tố nhiễu chưa bao phủ.} Ở nguồn CT, nhóm mã ReX \texttt{2b} ban đầu gộp chung đông đặc và xẹp phổi, được tách bằng từ khoá trong mô tả nên còn nguy cơ lẫn nhãn do chưa được bác sĩ xác nhận toàn bộ; nhánh Rm tràn dịch còn dư lệch giới ($\mathrm{SMD} = -0{,}20$), và kiểm tra 12 CT dương đông đặc ghi nhận 2 ca có thiết bị kim loại hoặc dây dẫn (0/12 ở ca âm). Ở đích, nhãn VinDr-PCXR do một bác sĩ đọc với tỉ lệ ``No finding'' chênh mạnh giữa các mã người đọc \texttt{rad\_ID} (24--32\% ở \texttt{R1}, \texttt{R2} so với 89--92\% ở \texttt{R6}) mà nhóm chưa đánh giá độ nhạy theo người đọc, nên B0 chưa bao phủ toàn bộ yếu tố nhiễu tiềm ẩn. Còn NIH ChestX-ray14 rút nhãn tự động từ báo cáo nên có sai sót, tỉ lệ đồng mắc cao (72\% ảnh dương R1 kèm bệnh khác) và tồn tại sai số metadata (13 ảnh đổi phía mốc 18 tuổi theo metadata bản 2020, lệch AP/PA mạnh). Riêng ở K3b, \texttt{Null-R1} xáo nhãn huấn luyện nhưng chọn checkpoint theo nhãn NIH giữ ra thật nên mang nghĩa nhãn vô nghĩa thay vì tự giám sát thuần tuý.
 
 \textbf{Độc lập dữ liệu và khả năng rò rỉ tiền huấn luyện.} VinDr-PCXR thiếu \texttt{patient\_id} nên phải chia fold và bootstrap theo ảnh. Trong phép kiểm gần trùng (tính tương quan Pearson trên ảnh thu nhỏ $32\times32$ giữa từng ảnh trong 211 ảnh dương với toàn bộ ảnh ở các fold khác, ngưỡng $r > 0{,}98$), có 0/211 ảnh dương xuất hiện cặp gần trùng ở fold khác ($r$ lớn nhất 0,975); kiểm tra mô tả bổ sung bằng đặc trưng ImageNet và xem mắt 16 cặp giống nhất đều là các trẻ khác nhau. Tuy nhiên, dịch 8 điểm ảnh làm $r$ giảm còn khoảng 0,87 nên phép kiểm chỉ bắt bản sao gần y hệt, chưa loại trừ ảnh tái khám; đồng thời KTC theo ảnh chưa phản ánh khả năng phụ thuộc giữa các ảnh của cùng bệnh nhân, nên kết quả K1--K3 cần được xác nhận trên tập độc lập có mã bệnh nhân. Ngoài ra, nhóm chưa có dữ liệu Bệnh viện Nhi đồng 2. Năm bộ phim công khai dùng tiền huấn luyện Rad-DINO (M8) không gồm VinDr-PCXR (mục~\ref{sec:lq-arch}), nhưng nhóm không kiểm tra được bộ dữ liệu riêng của mô hình này và tập PMC-15M của BiomedCLIP (M7).
 
@@ -408,4 +409,4 @@ $\indent$ \textbf{Độ tin cậy của nhãn và yếu tố nhiễu chưa bao p
 \textbf{Phạm vi chưa thực hiện ở giai đoạn 1.} Đối chứng nhánh âm NEG, B0 cho toàn bộ dấu hiệu còn lại và các nhánh thích nghi miền không nhãn (M2, M4, M5) chưa được triển khai trên đích nhi; kiểm tra hình ảnh DRR bằng mắt chưa có bác sĩ xác nhận; đồng thời kết quả K1 đến K3 mới áp dụng cho đông đặc trên VinDr-PCXR ở mức $K = 20$.
 
 \subsubsection{Định hướng phát triển cho giai đoạn đồ án tốt nghiệp}
-$\indent$ Từ các kết luận và giới hạn trên, giai đoạn đồ án tốt nghiệp ưu tiên hoàn thiện và khoá đặc tả kiểm định ngoài trên dữ liệu Bệnh viện Nhi đồng 2 (bản nháp \texttt{EXT}, hiện chưa khoá trước khi có dữ liệu) với hai ngưỡng dự kiến cho \texttt{P} ở $K = 20$: $\mathrm{AUROC} \geq 0{,}70$ (cận dưới KTC theo bệnh nhân $> 0{,}60$) và cận dưới KTC của $\texttt{P} - \texttt{T} > 0$. Trước khi mở dữ liệu bệnh viện, nhóm sẽ cố định bộ mô hình \texttt{P}, \texttt{A}, \texttt{T} ($K=20$), chia tập theo bệnh nhân và tách rời hoàn toàn dữ liệu kiểm định ngoài khỏi mọi tập dùng để thích nghi miền (nếu triển khai thích nghi miền trên đích nhi sau khi đáp ứng điều kiện mở mới từ đặc tả riêng). Trong trường hợp chưa tiếp cận được dữ liệu bệnh viện đúng tiến độ, phương án dự phòng là kiểm định ngoài trên một tập X-quang nhi công khai độc lập có mã bệnh nhân. Chi tiết lộ trình 15 tuần và phân công thực hiện trình bày tại Chương~8 (mục~\ref{sec:tongket}, Bảng~\ref{tab:datn-plan} và Bảng~\ref{tab:datn-staff}).
+Từ các kết luận và giới hạn trên, giai đoạn đồ án tốt nghiệp ưu tiên hoàn thiện và khoá đặc tả kiểm định ngoài trên dữ liệu Bệnh viện Nhi đồng 2 (bản nháp \texttt{EXT}, hiện chưa khoá trước khi có dữ liệu) với hai ngưỡng dự kiến cho \texttt{P} ở $K = 20$: $\mathrm{AUROC} \geq 0{,}70$ (cận dưới KTC theo bệnh nhân $> 0{,}60$) và cận dưới KTC của $\texttt{P} - \texttt{T} > 0$. Trước khi mở dữ liệu bệnh viện, nhóm sẽ cố định bộ mô hình \texttt{P}, \texttt{A}, \texttt{T} ($K=20$), chia tập theo bệnh nhân và tách rời hoàn toàn dữ liệu kiểm định ngoài khỏi mọi tập dùng để thích nghi miền (nếu triển khai thích nghi miền trên đích nhi sau khi đáp ứng điều kiện mở mới từ đặc tả riêng). Trong trường hợp chưa tiếp cận được dữ liệu bệnh viện đúng tiến độ, phương án dự phòng là kiểm định ngoài trên một tập X-quang nhi công khai độc lập có mã bệnh nhân. Chi tiết lộ trình 15 tuần và phân công thực hiện trình bày tại Chương~8 (mục~\ref{sec:tongket}, Bảng~\ref{tab:datn-plan} và Bảng~\ref{tab:datn-staff}).
